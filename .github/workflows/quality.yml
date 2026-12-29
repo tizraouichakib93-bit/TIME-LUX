@@ -55,6 +55,8 @@ jobs:
           const policy = fs.readFileSync('SECURITY.md', 'utf8');
           const dependabot = fs.readFileSync('.github/dependabot.yml', 'utf8');
           const codeql = fs.readFileSync('.github/workflows/codeql.yml', 'utf8');
+          const serverOnly = fs.readFileSync('supabase/migrations/202612290005_server_only_order_rpc.sql', 'utf8');
+          const edge = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
@@ -65,7 +67,10 @@ jobs:
             ['Cart quantity cap', app.includes('item.qty>=5') && sql.includes('v_qty>5')],
             ['Safe checkout error handling', app.includes('Réponse serveur invalide') && !app.includes('message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message')],
             ['Dependabot Actions updates', dependabot.includes('package-ecosystem: github-actions')],
-            ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')]
+            ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')],
+            ['Server-only order RPC', serverOnly.includes('revoke all on function public.place_order') && serverOnly.includes('to service_role') && !serverOnly.includes('to anon, authenticated')],
+            ['Edge gateway requires Turnstile', edge.includes('TURNSTILE_SECRET_KEY') && edge.includes('siteverify') && edge.includes('ALLOWED_ORIGIN')],
+            ['Edge gateway keeps service key server-side', edge.includes('SUPABASE_SERVICE_ROLE_KEY') && !fs.readFileSync('supabase-config.js', 'utf8').includes('SUPABASE_SERVICE_ROLE_KEY')]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error('Security check failed: ' + name); console.log('PASS:', name); }
           NODE
