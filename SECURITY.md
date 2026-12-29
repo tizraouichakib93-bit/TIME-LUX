@@ -4,7 +4,7 @@
 - Supabase RLS is enabled for products, orders and order items.
 - Browser roles can read active catalogue rows only; direct browser access to customer orders and order items is revoked.
 - Order creation validation checks JSON shape and size, customer fields, email format, duplicate items, quantity, active products and server-side prices.
-- Migration 005 closes the anonymous RPC path: only the Supabase service_role may execute place_order.
+- Migration 005 closes the anonymous RPC path: only the Supabase service_role may execute place_order. Migration 006 adds an atomic limit of five accepted order attempts per hashed IP address per 15-minute window.
 - A server-side create-order Edge Function is provided. It checks the exact allowed origin, request size, payload shape and Cloudflare Turnstile before invoking the RPC with a server-only key.
 - The browser cart validates stored data before rendering, caps quantities, and does not expose raw database errors to visitors.
 - The browser must contain only the public Supabase anon/publishable key. Never put a service-role or secret key in frontend files.
@@ -13,8 +13,8 @@
 ## Required deployment actions
 1. Apply migrations 001, 002, 003, 004, then 005 in that order. A GitHub commit does not apply SQL to Supabase.
 2. Deploy supabase/functions/create-order as the Supabase Edge Function named create-order.
-3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY and ALLOWED_ORIGIN (the exact production origin). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser.
-4. Configure the public Cloudflare Turnstile site key in the frontend and connect checkout to the Edge Function. Until the frontend challenge is wired and tested, keep live order intake disabled.
+3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (the exact production origin), and ALLOWED_HOSTNAME (the exact host returned by Turnstile, e.g. tizraouichakib93-bit.github.io). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser.
+4. Set the public Cloudflare Turnstile site key in supabase-config.js. The checkout is wired to the Edge Function and fails closed when the public site key or Supabase public key is missing. Test the challenge on the deployed Pages origin before enabling orders.
 5. Test that anon/authenticated cannot execute place_order, read orders, or insert order rows. Test valid and invalid CAPTCHA, wrong Origin, malformed payload, oversized request and duplicate submission.
 6. In Supabase, enable backups/PITR where available, review database and API logs, restrict dashboard access, enable MFA, and rotate any key that may have been exposed.
 7. In GitHub repository Settings, enable Secret scanning and Push protection (if available), Dependabot alerts and security updates, MFA for maintainers, and branch rules requiring successful checks.
