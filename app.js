@@ -9,12 +9,12 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-let cart=[],active="Tous";
+let cart=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]"),active="Tous";
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
  const q=(document.querySelector("#search-input")?.value||"").toLowerCase();
  const list=products.filter(p=>(active==="Tous"||p.category===active)&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
- document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="IWC Portugieser Chronograph — visuel officiel">':'<div class="watch-art" aria-hidden="true"><span class="watch-strap"></span><span class="watch-face"><i></i><b></b></span></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
+ document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="IWC Portugieser Chronograph — visuel officiel">' : '<div class="reference-art"><span>TIME LUX · ARCHIVE</span><b>'+p.brand+'</b><small>RÉF. '+p.reference+'</small><em>PHOTO OFFICIELLE SUR LE SITE DE LA MANUFACTURE</em></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
 }
 function openDetails(id){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -33,7 +33,7 @@ function openDetails(id){
  modal.querySelector("#detail-source").href=p.source;
  modal.classList.add("show");
 }
-function save(){localStorage.setItem("timelux-cart",JSON.stringify(cart));renderCart()}
+function save(){localStorage.setItem("timelux-cart-v2",JSON.stringify(cart));renderCart()}
 function renderCart(){
  const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
  document.querySelector("#cart-count").textContent=count;
