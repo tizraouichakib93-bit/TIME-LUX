@@ -34,7 +34,7 @@ jobs:
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count < 6) throw new Error('Expected at least six reviewed catalogue entries');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-8')) throw new Error('Asset cache version was not refreshed');
+          if (!html.includes('app.js?v=20261229-9')) throw new Error('Asset cache version was not refreshed');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
