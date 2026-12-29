@@ -9,7 +9,8 @@
 - The browser cart validates stored data before rendering, caps quantities, and does not expose raw database errors to visitors.
 - The browser must contain only the public Supabase anon/publishable key. Never put a service-role or secret key in frontend files.
 - The storefront avoids parsing dynamic strings as HTML: catalogue cards, cart lines and specification rows are built with document.createElement(), append() and textContent. No innerHTML or insertAdjacentHTML sink is used for application data.
-- A restrictive Content Security Policy and strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
+- The HTML includes a Content Security Policy and `strict-origin-when-cross-origin` referrer meta policy as browser-level fallbacks.
+- The repository root contains `_headers` with the intended production response headers: HSTS, CSP with `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy`. These are applied by Cloudflare Pages, not by GitHub Pages.
 
 ## Required deployment actions
 1. Apply migrations 001, 002, 003, 004, 005, then 006 in that order. Migration 006 is required for the database-backed per-IP rate limiter. A GitHub commit does not apply SQL to Supabase.
@@ -22,7 +23,7 @@
 8. Integrate Visa/PayPal only through a trusted server-side payment flow with verified signed webhooks. Never collect or store card numbers or CVV in this static site.
 
 ## Platform limitations
-GitHub Pages is static hosting: it cannot protect server secrets, provide an application firewall, rate-limit requests, or set custom HTTP security headers. HTML CSP is defense-in-depth only. The frame-ancestors directive is intentionally not claimed as enforced from a meta tag. A public Supabase anon/publishable key is designed to be visible; RLS, grants and server-side validation provide the security boundary.
+GitHub Pages is static hosting: it cannot protect server secrets, provide an application firewall, rate-limit requests, or set custom HTTP security headers. It ignores `_headers`; therefore the five response-header findings cannot be marked fixed while the site is served directly from GitHub Pages. The HTML CSP is only a partial fallback: `frame-ancestors` is not enforced from a meta tag, and meta tags cannot set HSTS, `X-Content-Type-Options`, or `X-Frame-Options`. To activate all five headers, connect this repository to Cloudflare Pages (or another host/proxy that supports response headers), ensure `_headers` is included in the published output, and serve the production domain through that host. Verify the live response with `curl -I https://<production-host>/` and a security-header scanner before declaring the findings resolved. HSTS is configured for one year without `includeSubDomains` because that directive must not be enabled until every subdomain is confirmed HTTPS-only. A public Supabase anon/publishable key is designed to be visible; RLS, grants and server-side validation provide the security boundary.
 
 ## Incident response
 If a secret key is committed, revoke/rotate it immediately in the provider dashboard, inspect logs, remove it from current files and history as appropriate, and verify no other credentials were exposed. Never share service-role keys, passwords, private tokens or payment-card data in chat or source control.
