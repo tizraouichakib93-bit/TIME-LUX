@@ -25,11 +25,23 @@ const photoSet=[
 "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=85",
 "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85"
 ];
-const products=catalog.flatMap(([brand,models,base,step,group],bi)=>models.map((model,mi)=>({
+let products=catalog.flatMap(([brand,models,base,step,group],bi)=>models.map((model,mi)=>({
 id:bi*10+mi+1,brand,name:model,category:mi%4===0?"Femme":mi%4===1?"Homme":group,
 type:brand.toUpperCase(),price:base+step*mi,image:photoSet[(bi*3+mi)%photoSet.length],
 desc:"Montre traditionnelle · "+(mi%2?"Mouvement automatique":"Finition horlogère soignée")+" · Référence à confirmer"
 })));
+const dbConfig=window.TIME_LUX_DB||{};
+const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
+async function loadDatabaseProducts(){
+ if(!dbReady)return;
+ try{
+  const response=await fetch(dbConfig.url.replace(/\\/$/, "")+"/rest/v1/products?select=id,brand,name,category,price,image,description&is_active=eq.true&order=id",{headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey}});
+  if(!response.ok)throw new Error("Database products request failed: "+response.status);
+  const data=await response.json();
+  if(Array.isArray(data)&&data.length){products=data.map(p=>({id:p.id,brand:p.brand,name:p.name,category:p.category,type:p.brand.toUpperCase(),price:Number(p.price),image:p.image,desc:p.description}));renderProducts();}
+ }catch(error){console.error(error);document.querySelector("#form-message").textContent="La base de données est configurée mais momentanément inaccessible. Le catalogue local est affiché."}
+}
+
 let cart=JSON.parse(localStorage.getItem("timelux-cart")||"[]"),active="Tous";
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
@@ -54,7 +66,7 @@ function openCart(){drawer.classList.add("open");overlay.classList.add("show")}f
 document.querySelector("#cart-open").onclick=openCart;document.querySelector("#cart-close").onclick=closeCart;overlay.onclick=closeCart;
 document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart()};
 document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
-document.querySelector("#checkout-form").addEventListener("submit",e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));let order={customer:data,items:cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})),total:cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0),created:new Date().toISOString()};let orders=JSON.parse(localStorage.getItem("timelux-demo-orders")||"[]");orders.push(order);localStorage.setItem("timelux-demo-orders",JSON.stringify(orders));document.querySelector("#form-message").textContent="Demande enregistrée sur cet appareil. Aucun paiement n’a été effectué et la boutique ne reçoit pas encore les commandes.";cart=[];save();e.target.reset()});
+document.querySelector("#checkout-form").addEventListener("submit",async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));const message=document.querySelector("#form-message");if(dbReady){try{const response=await fetch(dbConfig.url.replace(/\\/$/,"")+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))})});const result=await response.json();if(!response.ok)throw new Error(result.message||"Database order failed");message.textContent="Votre demande a été enregistrée dans la base de données. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";cart=[];save();e.target.reset()}catch(error){console.error(error);message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message}}else{let order={customer:data,items:cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})),total:cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0),created:new Date().toISOString()};let orders=JSON.parse(localStorage.getItem("timelux-demo-orders")||"[]");orders.push(order);localStorage.setItem("timelux-demo-orders",JSON.stringify(orders));message.textContent="الوضع التجريبي: لم تُحفظ الطلبية في قاعدة بيانات بعد. اربط Supabase لإتمام التفعيل.";cart=[];save();e.target.reset()}});
 document.querySelector("#menu-toggle").onclick=()=>{let n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
 document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
-renderProducts();renderCart();
+renderProducts();renderCart();loadDatabaseProducts();
