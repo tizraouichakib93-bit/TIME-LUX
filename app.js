@@ -63,9 +63,15 @@ function el(tag,attrs={},...children){
  return node;
 }
 function productCard(p){
- const visual=p.image
-  ?el("img",{loading:"lazy",src:p.image,alt:"Photographie réelle de "+p.brand+" "+p.name})
-  :el("div",{class:"reference-art"},el("span",{},"TIME LUX · ARCHIVE"),el("b",{},p.brand),el("small",{},"RÉF. "+p.reference),el("em",{},"IMAGE OFFICIELLE À CONSULTER CHEZ LA MANUFACTURE"));
+ const fallback=()=>el("div",{class:"reference-art image-unavailable"},
+  el("span",{},"TIME LUX · "+p.brand.toUpperCase()),
+  el("b",{},p.name),
+  el("small",{},"RÉF. "+p.reference),
+  el("em",{},"PHOTO INDISPONIBLE · CONSULTER LA FICHE OFFICIELLE"));
+ let visual=p.image
+  ?el("img",{loading:"lazy",src:p.image,alt:"Photo de "+p.brand+" "+p.name})
+  :fallback();
+ if(visual.tagName==="IMG")visual.addEventListener("error",()=>visual.replaceWith(fallback()),{once:true});
  return el("article",{class:"product-card"},
   el("button",{class:"product-open","data-detail":p.id,"aria-label":"Voir les détails de "+p.brand+" "+p.name},
    el("div",{class:"product-image"},visual,el("span",{class:"tag"},p.brand)),
@@ -100,11 +106,24 @@ function renderDetailGallery(){
  const root=ui.modal.querySelector("#detail-image");
  const src=activeGallery[activeGalleryIndex];
  const image=el("img",{class:"detail-main-image",src,alt:"Vue "+(activeGalleryIndex+1)+" de la montre",loading:"eager"});
+ image.addEventListener("error",()=>{
+  const failed=activeGallery[activeGalleryIndex];
+  activeGallery=activeGallery.filter(url=>url!==failed);
+  if(activeGallery.length){activeGalleryIndex=Math.min(activeGalleryIndex,activeGallery.length-1);renderDetailGallery();}
+  else root.replaceChildren(el("div",{class:"reference-art image-unavailable detail-image-unavailable"},
+   el("span",{},"TIME LUX · "+(products.find(p=>p.gallery?.includes(failed)||p.image===failed)?.brand||"ARCHIVE").toUpperCase()),
+   el("b",{},"Photo indisponible"),
+   el("small",{},"La fiche officielle de la manufacture reste accessible ci-contre.")));
+ },{once:true});
  const controls=el("div",{class:"gallery-controls"},
   el("button",{type:"button","data-gallery":"prev",disabled:activeGallery.length<2,"aria-label":"Image précédente"},"‹"),
   el("span",{class:"gallery-counter"},(activeGalleryIndex+1)+" / "+activeGallery.length),
   el("button",{type:"button","data-gallery":"next",disabled:activeGallery.length<2,"aria-label":"Image suivante"},"›"));
- const thumbs=el("div",{class:"gallery-thumbs"},...activeGallery.map((url,i)=>el("button",{type:"button",class:"gallery-thumb"+(i===activeGalleryIndex?" active":""),"data-gallery-index":i,"aria-label":"Afficher la photo "+(i+1)},el("img",{src:url,alt:"Miniature "+(i+1),loading:"lazy"}))));
+ const thumbs=el("div",{class:"gallery-thumbs"},...activeGallery.map((url,i)=>{
+  const thumb=el("img",{src:url,alt:"Miniature "+(i+1),loading:"lazy"});
+  thumb.addEventListener("error",()=>thumb.closest("button")?.remove(),{once:true});
+  return el("button",{type:"button",class:"gallery-thumb"+(i===activeGalleryIndex?" active":""),"data-gallery-index":i,"aria-label":"Afficher la photo "+(i+1)},thumb);
+ }));
  const stage=el("div",{class:"gallery-stage"},image,controls);
  let touchStartX=0;
  stage.addEventListener("touchstart",event=>{touchStartX=event.changedTouches[0]?.screenX||0;},{passive:true});
@@ -119,7 +138,7 @@ function openDetails(id){
  set("#detail-price",p.priceLabel);set("#detail-history",p.history);set("#detail-year",p.year);set("#detail-confidence",p.confidence);
  const specs=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]];
  modal.querySelector("#detail-specs").replaceChildren(...specs.map(([k,v])=>el("div",{class:"spec-row"},el("span",{},k),el("b",{},v))));
- activeGallery=[...new Set((p.gallery||[p.image]).filter(Boolean))];activeGalleryIndex=0;
+ activeGallery=[...new Set((p.gallery?.length?p.gallery:[p.image]).filter(Boolean))];activeGalleryIndex=0;
  if(activeGallery.length)renderDetailGallery();
  else modal.querySelector("#detail-image").textContent="Consultez la galerie officielle de la manufacture.";
  const add=modal.querySelector("#detail-add");add.hidden=p.orderable!==true;add.dataset.add=String(p.id);
