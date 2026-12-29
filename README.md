@@ -1,36 +1,33 @@
 # TIME LUX
 
-**Le temps a du style.** TIME LUX est une vitrine e-commerce de haute horlogerie traditionnelle, conçue avec une direction artistique sobre et premium.
+**Le temps a du style.** TIME LUX est une vitrine e-commerce de haute horlogerie traditionnelle, avec une interface en français et des prix affichés en euros (EUR).
 
-- **Site en ligne :** https://tizraouichakib93-bit.github.io/TIME-LUX/
+- **Site :** https://tizraouichakib93-bit.github.io/TIME-LUX/
 - **Dépôt :** https://github.com/tizraouichakib93-bit/TIME-LUX
-- **Langue de l’interface :** français
-- **Devise d’affichage :** euro (EUR)
+- **Branche de production :** `main`
+- **Devise :** EUR (€)
 
-## Présentation
+## Fonctionnalités
 
-Le site présente une sélection de montres mécaniques, automatiques et à quartz issues de grandes manufactures. Il ne propose pas de montres connectées.
+- Présentation de la maison TIME LUX et de sa sélection horlogère.
+- Catalogue avec recherche et filtres.
+- Fiches produit avec référence, caractéristiques et lien vers la manufacture.
+- Panier local dans le navigateur.
+- Enregistrement d'une demande de commande via Supabase lorsque la base est configurée.
+- Mise en page responsive pour mobile et ordinateur.
 
-Fonctionnalités présentes dans l’interface :
-- page d’accueil et présentation de la maison TIME LUX ;
-- catalogue avec filtres par catégorie et recherche ;
-- fiches détaillées : marque, modèle, référence, caractéristiques et lien vers la manufacture ;
-- panier côté navigateur ;
-- formulaire de commande prévu pour être relié à Supabase.
-
-> **État du projet :** le catalogue actuellement intégré au front-end contient six références documentées. Les informations de prix, de disponibilité, les visuels et l’authenticité commerciale doivent être reconfirmés auprès des vendeurs/manufactures avant toute vente. Une fiche affichant « Prix sur demande » ne constitue pas une offre de vente.
+Le catalogue front-end contient actuellement **six références documentées**. Il n'est volontairement pas rempli avec de faux modèles, des références inventées, des prix estimés ou des photos génériques présentées comme les montres exactes. L'objectif de 100 références reste à réaliser au fur et à mesure de la vérification des références et des sources officielles.
 
 ## Technologies
 
-- HTML5
-- CSS3 (mise en page responsive)
-- JavaScript vanilla
-- Supabase / PostgreSQL (intégration prévue pour les commandes)
-- GitHub Pages (hébergement statique)
+- HTML5, CSS3 et JavaScript natif
+- Supabase / PostgreSQL pour les demandes de commande
+- GitHub Pages pour l'hébergement statique
+- GitHub Actions pour les contrôles automatiques
 
-Aucun framework JavaScript ni étape de compilation n’est nécessaire pour la version statique actuelle.
+Aucune compilation n'est nécessaire pour le site statique.
 
-## Structure du dépôt
+## Structure
 
 ```text
 TIME-LUX/
@@ -38,69 +35,67 @@ TIME-LUX/
 ├── styles.css
 ├── app.js
 ├── supabase-config.js
-└── supabase/
-    └── migrations/
-        ├── 202612290001_timelux.sql
-        └── 202612290002_verified_catalogue.sql
+├── supabase/
+│   └── migrations/
+│       ├── 202612290001_timelux.sql
+│       ├── 202612290002_verified_catalogue.sql
+│       └── 202612290003_disable_legacy_demo_products.sql
+└── .github/
+    └── workflows/
+        └── quality.yml
 ```
 
-## Lancer le site en local
+## Exécution locale
 
-1. Clonez le dépôt :
-   ```bash
-   git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
-   cd TIME-LUX
-   ```
-2. Lancez un serveur HTTP local depuis le dossier :
-   ```bash
-   python -m http.server 8000
-   ```
-3. Ouvrez http://localhost:8000 dans votre navigateur.
+```bash
+git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
+cd TIME-LUX
+python -m http.server 8000
+``
 
-Vous pouvez aussi utiliser l’extension Live Server de Visual Studio Code. L’ouverture directe de `index.html` peut limiter certaines fonctionnalités du navigateur.
+Ouvrir ensuite http://localhost:8000.
 
 ## Configuration Supabase
 
-Le fichier `supabase-config.js` contient l’URL du projet Supabase et une clé publique à renseigner. Le projet ne sera connecté depuis le navigateur que lorsque les deux valeurs seront correctement configurées.
+Le fichier `supabase-config.js` contient l'URL du projet. La clé publique `anonKey` est actuellement vide : le site ne peut donc pas encore enregistrer les commandes dans Supabase.
 
-1. Ouvrez votre projet dans Supabase.
-2. Dans **Project Settings → API Keys**, copiez l’URL du projet et la clé **anon/publicable**.
-3. Renseignez ces valeurs dans `supabase-config.js` :
-   ```js
-   window.TIME_LUX_DB = {
-     url: "https://VOTRE-PROJET.supabase.co",
-     anonKey: "VOTRE_CLE_PUBLIQUE"
-   };
-   ```
-4. Dans **SQL Editor**, examinez puis exécutez les migrations du dossier `supabase/migrations/`, dans l’ordre chronologique.
-5. Vérifiez dans Supabase que les tables et la fonction RPC attendues ont bien été créées.
+1. Dans Supabase, ouvrir **Project Settings → API Keys**.
+2. Copier l'URL du projet et la clé publique **anon/publishable**.
+3. Les renseigner dans `supabase-config.js`.
+4. Dans **SQL Editor**, examiner et exécuter les migrations dans l'ordre :
+   - `202612290001_timelux.sql`
+   - `202612290002_verified_catalogue.sql`
+   - `202612290003_disable_legacy_demo_products.sql`
+5. Vérifier que les tables `products`, `orders`, `order_items` et la fonction RPC `place_order` existent.
 
-**Sécurité :** ne placez jamais une clé `service_role`, une clé secrète ou un mot de passe dans le code front-end ou dans Git. La clé publique doit être utilisée avec des politiques RLS correctement configurées. Vérifiez les migrations et les règles d’accès avant d’accepter des commandes réelles.
+La migration 003 désactive les anciennes entrées de démonstration. Elle ne rend actifs que les produits dont le prix avait été renseigné dans la migration du catalogue vérifié. Les références dont le prix est « sur demande » ne sont pas disponibles au panier.
 
-## Paiements et commandes
+**Sécurité :** ne jamais publier une clé `service_role`, une clé secrète ou un mot de passe. Seule la clé publique prévue pour le navigateur peut être utilisée, avec les règles RLS et les contrôles SQL adaptés.
 
-Le parcours de commande affiché sur le site ne signifie pas que l’encaissement est opérationnel. **Visa et PayPal ne sont pas activés par ce dépôt seul.** Avant d’accepter des paiements, il faut notamment :
+## Paiements : état réel
 
-- connecter et tester la base Supabase ;
-- configurer un prestataire de paiement et un compte marchand vérifié ;
-- créer le traitement de paiement côté serveur (ou via une fonction sécurisée), avec vérification des webhooks ;
-- ne jamais faire confiance à un total ou à un prix envoyé uniquement par le navigateur ;
-- tester les scénarios de paiement accepté, refusé, annulé et remboursé.
+**Visa et PayPal ne sont pas activés.** Le formulaire actuel enregistre une demande de commande ; il ne prélève aucun paiement. Avant toute vente réelle, il faudra :
 
-Ne demandez et ne stockez jamais les numéros de carte bancaire ou le CVV dans les formulaires du site.
+- connecter et tester Supabase ;
+- disposer d'un compte marchand accepté par le prestataire choisi ;
+- intégrer le paiement côté serveur ou via une fonction sécurisée ;
+- vérifier les signatures des webhooks côté serveur ;
+- recalculer les prix côté serveur et tester les paiements acceptés, refusés, annulés et remboursés.
 
-## Déploiement
+Ne jamais collecter ni stocker les numéros de carte ou le CVV dans le site.
 
-Le dépôt est destiné à être publié avec **GitHub Pages** depuis la branche `main`. Après un changement, vérifiez l’exécution du workflow GitHub Actions et l’état du déploiement Pages. Le navigateur peut conserver d’anciens fichiers en cache ; actualisez la page ou utilisez un rechargement forcé si nécessaire.
+## Tests et déploiement
 
-## Catalogue et sources
+Le workflow **TIME LUX quality checks** s'exécute lors des pushes sur `main` et des pull requests. Il vérifie la syntaxe JavaScript et quelques règles de base du dépôt. Un contrôle réussi ne signifie pas à lui seul que Supabase ou les paiements sont configurés.
 
-Les fiches produits sont actuellement définies dans `app.js`. Pour ajouter une référence, renseignez uniquement des données vérifiables : marque, nom exact, référence, catégorie, caractéristiques, prix (ou `null` si non confirmé), image pertinente et URL officielle de la manufacture. Ne remplacez pas une image manquante par une photo générique présentée comme le modèle exact.
+Le site est publié via GitHub Pages. Vérifier l'état de Pages et des Actions dans GitHub après chaque modification avant de considérer la nouvelle version comme en ligne.
 
-## Licence et marques
+## Catalogue, prix et images
 
-Les marques, noms de modèles, photographies et contenus des manufactures appartiennent à leurs titulaires respectifs. Leur présence dans ce projet sert à identifier les références horlogères présentées. Elle ne signifie pas que TIME LUX est un revendeur agréé, ni que les marques sponsorisent ou approuvent le site. Vérifiez les autorisations nécessaires avant tout usage commercial des visuels et contenus.
+Les fiches affichées par le site sont actuellement définies dans `app.js`. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, conserver `price: null` et « Prix sur demande ». Ne jamais associer une photographie générique à une référence précise.
+
+Les marques, photographies et contenus restent la propriété de leurs titulaires. TIME LUX n'affirme pas être revendeur agréé et ne prétend pas être affilié aux manufactures citées. Obtenir les autorisations nécessaires avant tout usage commercial des visuels.
 
 ---
 
-© 2026 TIME LUX.
+© 2026 TIME LUX
