@@ -7,7 +7,7 @@ const catalog = [
 ["Audemars Piguet",["Royal Oak Selfwinding","Royal Oak Chronograph","Royal Oak Offshore","Code 11.59","Royal Oak Perpetual Calendar","Royal Oak Jumbo","Royal Oak Concept","Royal Oak Dual Time","Royal Oak Tourbillon","Royal Oak Mini"],14000,2600,"Homme"],
 ["Omega",["Speedmaster Moonwatch","Seamaster Diver 300M","Aqua Terra 150M","Constellation","De Ville Prestige","Planet Ocean","Seamaster 300","Speedmaster 38","De Ville Trésor","Railmaster"],3200,420,"Classique"],
 ["Cartier",["Santos de Cartier","Tank Française","Ballon Bleu","Panthère de Cartier","Tank Must","Pasha de Cartier","Santos-Dumont","Baignoire","Ronde Must","Clé de Cartier"],2800,350,"Femme"],
-["TAG Heuer",["Carrera Chronograph","Monaco Chronograph","Aquaracer Professional 300","Formula 1","Autavia","Connected Calibre E4 (non proposé)","Carrera Date","Link","Monza","Aquaracer GMT"],1900,240,"Sport"],
+["TAG Heuer",["Carrera Chronograph","Monaco Chronograph","Aquaracer Professional 300","Formula 1","Autavia","Carrera Glassbox","Carrera Date","Link","Monza","Aquaracer GMT"],1900,240,"Sport"],
 ["Tudor",["Black Bay 58","Pelagos 39","Black Bay Chrono","Ranger","Royal","1926","Black Bay GMT","Black Bay Pro","Clair de Rose","Pelagos FXD"],2600,260,"Homme"],
 ["Breitling",["Navitimer B01 Chronograph","Superocean Heritage","Chronomat","Premier B09 Chronograph","Avenger","Top Time","Superocean","Endurance Pro (quartz)","Navitimer Automatic","Classic AVI"],3900,480,"Sport"],
 ["IWC Schaffhausen",["Pilot's Watch Mark XX","Portugieser Chronograph","Portofino Automatic","Big Pilot's Watch","Ingenieur Automatic","Pilot's Watch Chronograph","Portugieser Automatic","Aquatimer","Da Vinci Automatic","Pilot's Watch UTC"],4200,650,"Homme"],
@@ -21,7 +21,7 @@ const photoSet=[
 "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=85",
 "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=800&q=85",
 "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1508685096489-7aacd43bd1b?auto=format&fit=crop&w=800&q=85",
+"https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=85",
 "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=85",
 "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85"
 ];
