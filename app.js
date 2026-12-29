@@ -9,17 +9,9 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-async function loadDatabaseProducts(){
- if(!dbReady)return;
- try{
-  const response=await fetch(dbConfig.url.replace(/\/$/, "")+"/rest/v1/products?select=id,brand,name,category,price,image,description&is_active=eq.true&order=id",{headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey}});
-  if(!response.ok)throw new Error("Database products request failed: "+response.status);
-  const data=await response.json();
-  if(Array.isArray(data)&&data.length){products=data.map(p=>({id:p.id,brand:p.brand,name:p.name,category:p.category,type:p.brand.toUpperCase(),price:Number(p.price),image:p.image,desc:p.description}));renderProducts();}
- }catch(error){console.error(error);document.querySelector("#form-message").textContent="La base de données est configurée mais momentanément inaccessible. Le catalogue local est affiché."}
-}
+async function loadDatabaseProducts(){ /* Catalogue vérifié localement ; aucune ligne de démonstration en base ne peut l'écraser. */ }
 
-let cart=JSON.parse(localStorage.getItem("timelux-cart")||"[]"),active="Tous";
+localStorage.removeItem("timelux-cart");\nlet cart=[],active="Tous";
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
  const q=(document.querySelector("#search-input")?.value||"").toLowerCase();
@@ -42,7 +34,7 @@ function openDetails(id){
  modal.querySelector("#detail-specs").innerHTML=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]].map(([k,v])=>'<div class="spec-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
  const img=modal.querySelector("#detail-image");
  if(p.image){img.innerHTML='<img src="'+p.image+'" alt="IWC Portugieser Chronograph">'}else{img.innerHTML='<div class="official-visual-note">VISUEL OFFICIEL À CONSULTER<br><small>Ouvrez la fiche de la manufacture pour voir les photos du modèle exact.</small></div>'}
- modal.querySelector("#detail-source").href=p.source;
+ const add=modal.querySelector("#detail-add");add.hidden=p.price===null;add.dataset.add=String(p.id);\n modal.querySelector("#detail-source").href=p.source;
  modal.querySelector("#detail-source").textContent="CONSULTER LA FICHE OFFICIELLE ↗";
  modal.classList.add("show");
 }
