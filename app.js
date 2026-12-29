@@ -78,7 +78,7 @@ function productCard(p){
    el("div",{class:"product-info"},
     el("div",{class:"product-meta"},p.category+" · Réf. "+p.reference),
     el("h3",{},p.name),
-    el("div",{class:"product-desc"},p.movement),
+    el("div",{class:"product-desc"},[p.movement,p.power?"Réserve : "+p.power:"",p.water?"Étanchéité : "+p.water:""].filter(Boolean).join(" · ")),
     el("div",{class:"product-bottom"},el("span",{class:"price"},p.priceLabel|| (p.price===null?p.priceLabel:euro(p.price))),el("span",{class:"detail-link"},"DÉTAILS ↗")))));
 }
 function renderProducts(){
