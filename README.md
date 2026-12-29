@@ -16,7 +16,7 @@
 - Enregistrement d'une demande de commande via Supabase lorsque la base est configurée.
 - Mise en page responsive pour mobile et ordinateur.
 
-Le catalogue front-end contient actuellement **six références documentées**. Il n'est volontairement pas rempli avec de faux modèles, des références inventées, des prix estimés ou des photos génériques présentées comme les montres exactes. L'objectif de 50 références reste à réaliser au fur et à mesure de la vérification des références et des sources officielles.
+Le catalogue front-end contient actuellement **25 fiches réparties entre 10 maisons**. Il ne répond pas encore à l'objectif demandé : au moins 10 maisons, 10 montres par maison (100 montres minimum) et 10 photographies différentes, exactes et stockées localement pour chaque montre (1 000 fichiers image minimum). Les galeries actuelles sont incomplètes et reposent encore sur des URL externes ; elles ne doivent pas être considérées comme conformes à cet objectif.
 
 ## Technologies
 
@@ -104,7 +104,7 @@ Le site est publié via GitHub Pages. Vérifier l'état de Pages et des Actions 
 
 ## Catalogue, prix et images
 
-Les fiches affichées par le site sont actuellement définies dans `app.js`. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, conserver `price: null` et « Prix sur demande ». Ne jamais associer une photographie générique à une référence précise.
+Les fiches affichées par le site sont actuellement définies dans `app.js`. L'objectif de catalogue est de 100 montres minimum, réparties sur au moins 10 maisons, avec 10 photographies distinctes par montre, soit au moins 1 000 images locales sous `assets/watches/`. Chaque image doit correspondre réellement à la référence affichée et être utilisable légalement ; ne pas compter les PDF, doublons, images génériques ou liens distants comme photos locales. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, l'indiquer comme estimation ou « Prix sur demande » sans le présenter comme prix officiel.
 
 Les marques, photographies et contenus restent la propriété de leurs titulaires. TIME LUX n'affirme pas être revendeur agréé et ne prétend pas être affilié aux manufactures citées. Obtenir les autorisations nécessaires avant tout usage commercial des visuels.
 
