@@ -16,7 +16,7 @@
 - Enregistrement d'une demande de commande via Supabase lorsque la base est configurée.
 - Mise en page responsive pour mobile et ordinateur.
 
-Le catalogue front-end contient actuellement **six références documentées**. Il n'est volontairement pas rempli avec de faux modèles, des références inventées, des prix estimés ou des photos génériques présentées comme les montres exactes. L'objectif de 100 références reste à réaliser au fur et à mesure de la vérification des références et des sources officielles.
+Le catalogue front-end contient actuellement **six références documentées**. Il n'est volontairement pas rempli avec de faux modèles, des références inventées, des prix estimés ou des photos génériques présentées comme les montres exactes. L'objectif de 50 références reste à réaliser au fur et à mesure de la vérification des références et des sources officielles.
 
 ## Technologies
 
@@ -66,6 +66,7 @@ Le fichier `supabase-config.js` contient l'URL du projet. La clé publique `anon
    - `202612290001_timelux.sql`
    - `202612290002_verified_catalogue.sql`
    - `202612290003_disable_legacy_demo_products.sql`
+   - `202612290004_security_hardening.sql`
 5. Vérifier que les tables `products`, `orders`, `order_items` et la fonction RPC `place_order` existent.
 
 La migration 003 désactive les anciennes entrées de démonstration. Elle ne rend actifs que les produits dont le prix avait été renseigné dans la migration du catalogue vérifié. Les références dont le prix est « sur demande » ne sont pas disponibles au panier.
