@@ -39,7 +39,7 @@ jobs:
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count < 6) throw new Error('Expected at least six reviewed catalogue entries');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-11')) throw new Error('Asset cache version was not refreshed');
+          if (!html.includes('app.js?v=20261229-12')) throw new Error('Asset cache version was not refreshed');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
@@ -57,6 +57,8 @@ jobs:
           const codeql = fs.readFileSync('.github/workflows/codeql.yml', 'utf8');
           const serverOnly = fs.readFileSync('supabase/migrations/202612290005_server_only_order_rpc.sql', 'utf8');
           const edge = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
+          const rateLimit = fs.readFileSync('supabase/migrations/202612290006_order_rate_limit.sql', 'utf8');
+          const supabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
@@ -69,7 +71,11 @@ jobs:
             ['Dependabot Actions updates', dependabot.includes('package-ecosystem: github-actions')],
             ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')],
             ['Server-only order RPC', serverOnly.includes('revoke all on function public.place_order') && serverOnly.includes('to service_role') && !serverOnly.includes('to anon, authenticated')],
-            ['Edge gateway requires Turnstile', edge.includes('TURNSTILE_SECRET_KEY') && edge.includes('siteverify') && edge.includes('ALLOWED_ORIGIN')],
+            ['Edge gateway requires Turnstile', edge.includes('TURNSTILE_SECRET_KEY') && edge.includes('siteverify') && edge.includes('ALLOWED_ORIGIN') && edge.includes('ALLOWED_HOSTNAME')],
+            ['Per-IP rate limiting', edge.includes('consume_order_rate_limit') && rateLimit.includes('request_count + 1') && rateLimit.includes('interval \'15 minutes\'')],
+            ['Edge Function JWT mode explicitly configured', supabaseConfig.includes('verify_jwt = false')],
+            ['Checkout uses Edge Function, not public RPC', app.includes('/functions/v1/create-order') && !app.includes('/rest/v1/rpc/place_order')],
+            ['Turnstile allowed by CSP', html.includes('https://challenges.cloudflare.com') && html.includes('turnstile/v0/api.js')],
             ['Edge gateway keeps service key server-side', edge.includes('SUPABASE_SERVICE_ROLE_KEY') && !fs.readFileSync('supabase-config.js', 'utf8').includes('SUPABASE_SERVICE_ROLE_KEY')]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error('Security check failed: ' + name); console.log('PASS:', name); }
