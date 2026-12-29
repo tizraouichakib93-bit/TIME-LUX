@@ -1,35 +1,12 @@
-// Catalogue éditorial TIME LUX : 100 références de montres mécaniques/quartz traditionnelles.
-// Prix indicatifs de démonstration en EUR. Photos d'illustration : vérifier modèle, authenticité,
-// disponibilité, prix et droits d'utilisation des visuels avant toute vente réelle.
-const catalog = [
-["Rolex",["Submariner Date","Datejust 41","Day-Date 40","GMT-Master II","Oyster Perpetual 41","Cosmograph Daytona","Explorer 40","Yacht-Master 40","Sea-Dweller","Lady-Datejust"],8500,950,"Homme"],
-["Patek Philippe",["Nautilus","Aquanaut","Calatrava","Complications Annual Calendar","Grand Complications Perpetual Calendar","Golden Ellipse","Twenty~4","Cubitus","Gondolo","World Time"],18000,4200,"Classique"],
-["Audemars Piguet",["Royal Oak Selfwinding","Royal Oak Chronograph","Royal Oak Offshore","Code 11.59","Royal Oak Perpetual Calendar","Royal Oak Jumbo","Royal Oak Concept","Royal Oak Dual Time","Royal Oak Tourbillon","Royal Oak Mini"],14000,2600,"Homme"],
-["Omega",["Speedmaster Moonwatch","Seamaster Diver 300M","Aqua Terra 150M","Constellation","De Ville Prestige","Planet Ocean","Seamaster 300","Speedmaster 38","De Ville Trésor","Railmaster"],3200,420,"Classique"],
-["Cartier",["Santos de Cartier","Tank Française","Ballon Bleu","Panthère de Cartier","Tank Must","Pasha de Cartier","Santos-Dumont","Baignoire","Ronde Must","Clé de Cartier"],2800,350,"Femme"],
-["TAG Heuer",["Carrera Chronograph","Monaco Chronograph","Aquaracer Professional 300","Formula 1","Autavia","Carrera Glassbox","Carrera Date","Link","Monza","Aquaracer GMT"],1900,240,"Sport"],
-["Tudor",["Black Bay 58","Pelagos 39","Black Bay Chrono","Ranger","Royal","1926","Black Bay GMT","Black Bay Pro","Clair de Rose","Pelagos FXD"],2600,260,"Homme"],
-["Breitling",["Navitimer B01 Chronograph","Superocean Heritage","Chronomat","Premier B09 Chronograph","Avenger","Top Time","Superocean","Endurance Pro (quartz)","Navitimer Automatic","Classic AVI"],3900,480,"Sport"],
-["IWC Schaffhausen",["Pilot's Watch Mark XX","Portugieser Chronograph","Portofino Automatic","Big Pilot's Watch","Ingenieur Automatic","Pilot's Watch Chronograph","Portugieser Automatic","Aquatimer","Da Vinci Automatic","Pilot's Watch UTC"],4200,650,"Homme"],
-["Longines",["Master Collection","Spirit Zulu Time","HydroConquest","DolceVita","Legend Diver","Conquest","Flagship Heritage","PrimaLuna","Spirit 37","Présence"],1400,180,"Classique"]
+// TIME LUX — catalogue éditorial vérifié. Prix en EUR uniquement lorsqu'une page officielle les affiche.
+const products = [
+{id:1,brand:"Rolex",name:"Submariner Date",reference:"126610LN",category:"Sport",price:null,priceLabel:"Prix sur demande",image:null,source:"https://www.rolex.com/watches/submariner/m126610ln-0001",year:"La collection Submariner est lancée en 1953.",history:"La Submariner est l'une des montres de plongée emblématiques de Rolex. Cette référence moderne reprend les codes historiques de la collection.",movement:"Calibre 3235, mécanique à remontage automatique",power:"Environ 70 heures",case:"Oystersteel, 41 mm",water:"300 mètres",dial:"Cadran noir",bezel:"Lunette tournante unidirectionnelle avec insert Cerachrom noir",confidence:"Caractéristiques confirmées par Rolex. Prix de vente non confirmé."},
+{id:2,brand:"Patek Philippe",name:"Nautilus",reference:"5811/1G-001",category:"Prestige",price:null,priceLabel:"Prix sur demande",image:null,source:"https://www.patek.com/en/collection/nautilus/5811-1g-001",year:"La collection Nautilus est présentée en 1976.",history:"La Nautilus est connue pour son boîtier inspiré d'un hublot et son bracelet intégré. La référence 5811/1G-001 perpétue cette silhouette en or gris.",movement:"Calibre 26-330 S C, automatique",power:"35 à 45 heures",case:"Or gris, 41 mm",water:"30 mètres",dial:"Bleu",bezel:"Lunette octogonale aux angles adoucis",confidence:"Caractéristiques confirmées par Patek Philippe. Prix de vente non confirmé."},
+{id:3,brand:"Audemars Piguet",name:"Royal Oak Selfwinding",reference:"15510ST.OO.1320ST.06",category:"Prestige",price:29400,priceLabel:"29 400 € — prix officiel régional consulté",image:null,source:"https://www.audemarspiguet.com/gb/en/watch-collection/royal-oak/15510ST.OO.1320ST.06",year:"La Royal Oak originale est lancée en 1972.",history:"Conçue par Gérald Genta, la Royal Oak a contribué à redéfinir la montre de sport de luxe en acier. Cette version automatique reprend la lunette octogonale et le bracelet intégré.",movement:"Calibre 4302, automatique",power:"Environ 70 heures",case:"Acier inoxydable, 41 mm ; épaisseur 10,5 mm",water:"50 mètres",dial:"Bleu Nuit, Nuage 50",bezel:"Lunette octogonale en acier",confidence:"Spécifications confirmées. Prix affiché sur une page officielle régionale ; à reconfirmer selon pays et taxes."},
+{id:4,brand:"IWC Schaffhausen",name:"Portugieser Chronograph",reference:"IW371605",category:"Classique",price:9400,priceLabel:"9 400 € — prix officiel régional consulté",image:"https://img.iwc.com/product-slideshow-thumbnail-1/8328d942f41efa95b37755a966ebfcf291128017.jpg",source:"https://www.iwc.com/us-en/watches/portugieser/iw371605-portugieser-chronograph",year:"La famille Portugieser remonte à la fin des années 1930.",history:"La Portugieser est née d'une demande pour une montre-bracelet très lisible et précise. Le chronographe contemporain associe cette esthétique épurée à un mouvement mécanique moderne.",movement:"Calibre 69355, automatique",power:"46 heures",case:"Acier inoxydable, 41 mm ; épaisseur 13 mm",water:"3 bar",dial:"Argenté",bezel:"Boîtier rond en acier ; bracelet en cuir bleu",confidence:"Caractéristiques confirmées par IWC. Prix officiel régional consulté ; à reconfirmer selon pays et taxes."},
+{id:5,brand:"Breitling",name:"Navitimer B01 Chronograph 43",reference:"AB0138211B1A1",category:"Sport",price:9850,priceLabel:"9 850 € — prix officiel régional consulté",image:null,source:"https://www.breitling.com/re-en/watches/navitimer/navitimer-b01-chronograph-43-my22/AB0138211B1A1/",year:"La Navitimer apparaît en 1952.",history:"Créée pour les besoins des pilotes, la Navitimer se distingue par sa règle à calcul circulaire intégrée à la lunette. Elle est devenue un modèle emblématique de Breitling.",movement:"Manufacture Breitling 01, automatique",power:"Environ 70 heures",case:"Acier inoxydable, 43 mm ; épaisseur 13,69 mm",water:"30 mètres",dial:"Noir",bezel:"Règle à calcul circulaire",confidence:"Caractéristiques confirmées par Breitling. Prix affiché sur une page officielle régionale ; à reconfirmer selon pays et taxes."},
+{id:6,brand:"Longines",name:"Spirit Zulu Time",reference:"L3.812.4.63.6",category:"Classique",price:null,priceLabel:"Prix sur demande",image:null,source:"https://www.longines.com/p/watch-longines-spirit-zulu-time-l3-812-4-63-6",year:"Le nom Zulu Time fait référence à l'heure universelle utilisée en aviation.",history:"La Spirit Zulu Time s'inscrit dans l'héritage des montres Longines dédiées aux voyageurs et à l'aviation. Elle permet de lire un second fuseau horaire.",movement:"Mouvement automatique avec fonction GMT",power:"Environ 72 heures",case:"Acier inoxydable, 42 mm",water:"10 bar",dial:"Noir",bezel:"Céramique",confidence:"Caractéristiques confirmées par Longines. Prix de vente non confirmé."}
 ];
-const photoSet=[
-"https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=85",
-"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85"
-];
-let products=catalog.flatMap(([brand,models,base,step,group],bi)=>models.map((model,mi)=>({
-id:bi*10+mi+1,brand,name:model,category:mi%4===0?"Femme":mi%4===1?"Homme":group,
-type:brand.toUpperCase(),price:base+step*mi,image:photoSet[(bi*3+mi)%photoSet.length],
-desc:"Montre traditionnelle · "+(mi%2?"Mouvement automatique":"Finition horlogère soignée")+" · Référence à confirmer"
-})));
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
 async function loadDatabaseProducts(){
@@ -46,27 +23,27 @@ let cart=JSON.parse(localStorage.getItem("timelux-cart")||"[]"),active="Tous";
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
  const q=(document.querySelector("#search-input")?.value||"").toLowerCase();
- const list=products.filter(p=>(active==="Tous"||p.category===active)&&(`${p.name} ${p.brand} ${p.category} ${p.desc}`).toLowerCase().includes(q));
- document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card"><div class="product-image"><span class="tag">${p.brand}</span><img loading="lazy" src="${p.image}" alt="Illustration de montre ${p.brand} ${p.name}"></div><div class="product-info"><div class="product-meta">${p.category} · ${p.brand}</div><h3>${p.name}</h3><div class="product-desc">${p.desc}</div><div class="product-bottom"><span class="price">${euro(p.price)}</span><button class="add-btn" data-add="${p.id}">AJOUTER +</button></div></div></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
+ const list=products.filter(p=>(active==="Tous"||p.category===active)&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
+ document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card">
+ <button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}">
+ <div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Visuel officiel IWC Portugieser Chronograph">':'<div class="watch-art" aria-hidden="true"><span class="watch-strap"></span><span class="watch-face"><i></i><b></b></span></div>'}<span class="tag">${p.brand}</span></div>
+ <div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
 }
-function save(){localStorage.setItem("timelux-cart",JSON.stringify(cart));renderCart()}
-function renderCart(){
- let count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
- document.querySelector("#cart-count").textContent=count;document.querySelector("#cart-total").textContent=euro(total);
- document.querySelector("#cart-items").innerHTML=cart.length?cart.map(x=>{let p=products.find(z=>z.id===x.id);if(!p)return "";return `<div class="cart-line"><img src="${p.image}" alt=""><div><h4>${p.brand} · ${p.name}</h4><small>${euro(p.price)}</small><div class="qty"><button data-qty="${p.id}" data-delta="-1">−</button>${x.qty}<button data-qty="${p.id}" data-delta="1">+</button></div></div><b>${euro(p.price*x.qty)}</b></div>`}).join(""):'<div class="empty">Votre panier est encore vide.</div>';
+function openDetails(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const modal=document.querySelector("#product-modal");
+ modal.querySelector("#detail-brand").textContent=p.brand;
+ modal.querySelector("#detail-name").textContent=p.name;
+ modal.querySelector("#detail-ref").textContent="Référence "+p.reference;
+ modal.querySelector("#detail-price").textContent=p.price===null?p.priceLabel:p.priceLabel;
+ modal.querySelector("#detail-history").textContent=p.history;
+ modal.querySelector("#detail-year").textContent=p.year;
+ modal.querySelector("#detail-confidence").textContent=p.confidence;
+ modal.querySelector("#detail-specs").innerHTML=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]].map(([k,v])=>'<div class="spec-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
+ const img=modal.querySelector("#detail-image");
+ if(p.image){img.innerHTML='<img src="'+p.image+'" alt="IWC Portugieser Chronograph">'}else{img.innerHTML='<div class="official-visual-note">VISUEL OFFICIEL À CONSULTER<br><small>Ouvrez la fiche de la manufacture pour voir les photos du modèle exact.</small></div>'}
+ modal.querySelector("#detail-source").href=p.source;
+ modal.querySelector("#detail-source").textContent="CONSULTER LA FICHE OFFICIELLE ↗";
+ modal.classList.add("show");
 }
-document.addEventListener("click",e=>{
- let a=e.target.closest("[data-add]");if(a){let id=+a.dataset.add,x=cart.find(z=>z.id===id);x?x.qty++:cart.push({id,qty:1});save();openCart()}
- let q=e.target.closest("[data-qty]");if(q){let x=cart.find(z=>z.id===+q.dataset.qty);if(x){x.qty+=+q.dataset.delta;if(x.qty<=0)cart=cart.filter(z=>z!==x);save()}}
-});
-document.querySelector("#filters").addEventListener("click",e=>{let b=e.target.closest("[data-category]");if(!b)return;active=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
-document.querySelector("#search-input").addEventListener("input",renderProducts);
-const drawer=document.querySelector("#cart-drawer"),overlay=document.querySelector("#overlay");
-function openCart(){drawer.classList.add("open");overlay.classList.add("show")}function closeCart(){drawer.classList.remove("open");overlay.classList.remove("show")}
-document.querySelector("#cart-open").onclick=openCart;document.querySelector("#cart-close").onclick=closeCart;overlay.onclick=closeCart;
-document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart()};
-document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
-document.querySelector("#checkout-form").addEventListener("submit",async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));const message=document.querySelector("#form-message");if(dbReady){try{const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))})});const result=await response.json();if(!response.ok)throw new Error(result.message||"Database order failed");message.textContent="Votre demande a été enregistrée dans la base de données. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";cart=[];save();e.target.reset()}catch(error){console.error(error);message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message}}else{let order={customer:data,items:cart.map(x=>({...x,product:products.find(p=>p.id===x.id)})),total:cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0),created:new Date().toISOString()};let orders=JSON.parse(localStorage.getItem("timelux-demo-orders")||"[]");orders.push(order);localStorage.setItem("timelux-demo-orders",JSON.stringify(orders));message.textContent="الوضع التجريبي: لم تُحفظ الطلبية في قاعدة بيانات بعد. اربط Supabase لإتمام التفعيل.";cart=[];save();e.target.reset()}});
-document.querySelector("#menu-toggle").onclick=()=>{let n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
-document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
-renderProducts();renderCart();loadDatabaseProducts();
+
