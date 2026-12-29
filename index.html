@@ -26,8 +26,15 @@
 <section class="collection section" id="collection">
  <div class="section-heading"><div><p class="eyebrow">TROUVEZ VOTRE SIGNATURE</p><h2>Nos collections</h2></div><p>Des lignes iconiques, des détails subtils,<br>une allure qui vous ressemble.</p></div>
  <div class="filters" id="filters"><button class="filter active" data-category="Tous">Tout voir</button><button class="filter" data-category="Prestige">Prestige</button><button class="filter" data-category="Sport">Sport</button><button class="filter" data-category="Classique">Classiques</button></div>
- <div class="search-row" id="search-row"><input id="search-input" placeholder="Rechercher une montre…"><span>PRIX EN EUR (€)</span></div>
+ <div class="catalogue-tools" id="search-row">
+  <input id="search-input" type="search" placeholder="Rechercher par modèle, marque ou référence…" aria-label="Rechercher une montre">
+  <select id="brand-filter" aria-label="Filtrer par marque"><option value="Toutes">Toutes les maisons</option></select>
+  <select id="sort-filter" aria-label="Trier les montres"><option value="featured">Sélection TIME LUX</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="name">Nom A à Z</option></select>
+  <span>PRIX EN EUR (€)</span>
+ </div>
+ <p class="catalogue-count" id="catalogue-count" aria-live="polite"></p>
  <div class="product-grid" id="product-grid"></div>
+ <div class="pagination" id="pagination" aria-label="Navigation du catalogue"></div>
 </section>
 <section class="editorial section" id="maison"><div class="editorial-image"><img src="https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-812-4-63-6-7e1ea6-hero.png?w=1600" alt="Détail d'une montre élégante"></div><div class="editorial-copy"><p class="eyebrow">L’ESPRIT TIME LUX</p><h2>Le détail fait<br><i>la différence.</i></h2><p>TIME LUX célèbre l’horlogerie traditionnelle : montres automatiques, mécaniques et à quartz, des grandes maisons aux classiques intemporels. Cette sélection ne comprend aucune montre connectée.</p><a href="#collection" class="text-link">EXPLORER LA SÉLECTION ↗</a></div></section>
 <section class="service section" id="service"><p class="eyebrow">L’EXPÉRIENCE TIME LUX</p><h2>Le bon choix, en toute confiance.</h2><div class="service-grid"><article><span>01</span><h3>Une sélection variée</h3><p>Six références documentées dans cette première sélection.</p></article><article><span>02</span><h3>Informations claires</h3><p>Chaque fiche détaille l’histoire, la référence, les caractéristiques et la source officielle.</p></article><article><span>03</span><h3>Paiement protégé</h3><p>Les paiements seront activés après connexion et vérification du compte marchand.</p></article></div></section>
