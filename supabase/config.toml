@@ -1,0 +1,4 @@
+[functions.create-order]
+# The endpoint is public but protected by strict Origin checks, Turnstile,
+# per-IP rate limiting and server-side input/price validation.
+verify_jwt = false
