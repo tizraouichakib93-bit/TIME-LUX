@@ -60,7 +60,7 @@ TIME-LUX/
 git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
 cd TIME-LUX
 python -m http.server 8000
-``
+```
 
 Ouvrir ensuite http://localhost:8000.
 
