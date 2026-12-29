@@ -48,6 +48,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const ip = req.headers.get("cf-connecting-ip") || "";
+  if (!ip) return json({ error: "Client network could not be verified" }, 400);
   const form = new URLSearchParams({ secret: turnstileSecret, response: token });
   if (ip) form.set("remoteip", ip);
   try {
@@ -60,6 +61,12 @@ Deno.serve(async (req: Request) => {
     if (!verify.ok) return json({ error: "CAPTCHA verification unavailable" }, 503);
     const result = await verify.json();
     if (result.success !== true || result.hostname !== allowedHostname) return json({ error: "CAPTCHA verification failed" }, 403);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+    const ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    const limiter = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: allowed, error: limitError } = await limiter.rpc("consume_order_rate_limit", { p_ip_hash: ipHash });
+    if (limitError) return json({ error: "Order protection temporarily unavailable" }, 503);
+    if (allowed !== true) return json({ error: "Too many order attempts. Try again later." }, 429);
   } catch { return json({ error: "CAPTCHA verification unavailable" }, 503); }
 
   try {
