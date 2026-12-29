@@ -8,7 +8,7 @@
 - A server-side create-order Edge Function is provided. It checks the exact allowed origin, request size, payload shape and Cloudflare Turnstile before invoking the RPC with a server-only key.
 - The browser cart validates stored data before rendering, caps quantities, and does not expose raw database errors to visitors.
 - The browser must contain only the public Supabase anon/publishable key. Never put a service-role or secret key in frontend files.
-- Dynamic HTML fragments are sanitized with pinned DOMPurify 3.3.1 before insertion; the CSP permits the pinned library host. The app fails closed for dynamic HTML if DOMPurify is unavailable.
+- The storefront avoids parsing dynamic strings as HTML: catalogue cards, cart lines and specification rows are built with document.createElement(), append() and textContent. No innerHTML or insertAdjacentHTML sink is used for application data.
 - A restrictive Content Security Policy and strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
 
 ## Required deployment actions
