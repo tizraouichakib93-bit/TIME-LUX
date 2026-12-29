@@ -96,6 +96,10 @@ La migration 003 désactive les anciennes entrées de démonstration. Elle ne re
 
 Ne jamais collecter ni stocker les numéros de carte ou le CVV dans le site.
 
+## En-têtes HTTP de sécurité
+
+Le fichier `_headers` prépare les cinq en-têtes de réponse demandés : `Strict-Transport-Security`, `Content-Security-Policy` (avec `frame-ancestors 'none'`), `X-Content-Type-Options`, `X-Frame-Options` et `Referrer-Policy`. **GitHub Pages ignore ce fichier** : ces en-têtes ne seront donc pas envoyés tant que le site reste hébergé directement sur GitHub Pages. Pour les activer, il faut publier le dépôt via Cloudflare Pages (ou un autre hébergeur/proxy compatible), puis vérifier les vrais en-têtes HTTP de l'URL de production. Les balises HTML ne remplacent pas HSTS, `X-Content-Type-Options` ou `X-Frame-Options`.
+
 ## Tests et déploiement
 
 Le workflow **TIME LUX quality checks** s'exécute lors des pushes sur `main` et des pull requests. Il vérifie la syntaxe JavaScript et quelques règles de base du dépôt. Un contrôle réussi ne signifie pas à lui seul que Supabase ou les paiements sont configurés.
