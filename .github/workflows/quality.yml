@@ -56,6 +56,9 @@ jobs:
       - name: Report catalogue completeness (informational until licensed assets are supplied)
         run: node scripts/audit-catalogue.mjs
 
+      - name: Validate production security-header configuration
+        run: node scripts/check-security-headers.mjs
+
       - name: Security invariants
         run: |
           node <<'NODE'
