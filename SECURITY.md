@@ -12,9 +12,9 @@
 - A restrictive Content Security Policy and strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
 
 ## Required deployment actions
-1. Apply migrations 001, 002, 003, 004, then 005 in that order. A GitHub commit does not apply SQL to Supabase.
+1. Apply migrations 001, 002, 003, 004, 005, then 006 in that order. Migration 006 is required for the database-backed per-IP rate limiter. A GitHub commit does not apply SQL to Supabase.
 2. Deploy supabase/functions/create-order as the Supabase Edge Function named create-order.
-3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (the exact production origin), and ALLOWED_HOSTNAME (the exact host returned by Turnstile, e.g. tizraouichakib93-bit.github.io). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser.
+3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (the exact production origin), and ALLOWED_HOSTNAME (the exact host returned by Turnstile, e.g. tizraouichakib93-bit.github.io). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser. Confirm that the edge platform supplies a trusted client-IP header; do not rely on a client-controlled X-Forwarded-For value unless a trusted proxy overwrites it.
 4. Set the public Cloudflare Turnstile site key in supabase-config.js. The checkout is wired to the Edge Function and fails closed when the public site key or Supabase public key is missing. Test the challenge on the deployed Pages origin before enabling orders.
 5. Test that anon/authenticated cannot execute place_order, read orders, or insert order rows. Test valid and invalid CAPTCHA, wrong Origin, malformed payload, oversized request and duplicate submission.
 6. In Supabase, enable backups/PITR where available, review database and API logs, restrict dashboard access, enable MFA, and rotate any key that may have been exposed.
