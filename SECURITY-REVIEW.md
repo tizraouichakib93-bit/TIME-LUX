@@ -18,7 +18,7 @@
 
 ## Important deployment steps
 
-1. Run migrations 001–004 in their documented order, then run 005.
+1. Run migrations 001–006 in their documented order.
 2. Deploy the create-order Edge Function.
 3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, and exact ALLOWED_ORIGIN.
 4. Configure a Turnstile site key in the frontend and connect checkout to the Edge Function. Until this is configured, do not enable live order intake.
