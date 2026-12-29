@@ -45,7 +45,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Invalid order details or CAPTCHA" }, 400);
   }
 
-  const ip = req.headers.get("cf-connecting-ip") || "";
+  const forwardedFor = req.headers.get("x-forwarded-for") || "";
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || forwardedFor.split(",")[0].trim();
   if (!ip) return json({ error: "Client network could not be verified" }, 400);
   const form = new URLSearchParams({ secret: turnstileSecret, response: token });
   if (ip) form.set("remoteip", ip);
