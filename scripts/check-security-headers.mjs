@@ -12,7 +12,7 @@ for (const [name, pattern] of required) {
   if (!pattern.test(headers)) throw new Error("Missing or invalid header configuration: " + name);
 }
 const html = fs.readFileSync("index.html", "utf8");
-const htmlCsp = html.match(/http-equiv=["']Content-Security-Policy["'] content=["']([^"']+)["']/i)?.[1] ?? "";
+const htmlCsp = html.match(/http-equiv=["']Content-Security-Policy["'] content=["']([^"]+)["']/i)?.[1] ?? "";
 if (!htmlCsp) throw new Error("Missing browser-level CSP fallback in index.html");
 for (const directive of ["manifest-src 'self'", "worker-src 'self'", "media-src 'self'"]) {
   if (!htmlCsp.includes(directive)) throw new Error("Browser CSP fallback is missing directive: " + directive);
