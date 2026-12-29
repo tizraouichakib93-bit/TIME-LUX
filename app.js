@@ -9,6 +9,7 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
+let turnstileToken="",turnstileWidgetId=null;
 function loadCart(){
  try{
   const raw=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]");
@@ -86,23 +87,24 @@ document.querySelector("#cart-close").onclick=closeCart;
 overlay.onclick=closeCart;
 document.querySelector("#detail-close").onclick=()=>document.querySelector("#product-modal").classList.remove("show");
 document.querySelector("#product-modal").addEventListener("click",e=>{if(e.target.id==="product-modal")e.currentTarget.classList.remove("show")});
-document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart()};
+document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart();const message=document.querySelector("#form-message");if(!dbReady||!dbConfig.turnstileSiteKey){message.textContent="Commandes désactivées : la configuration Supabase et la clé publique Turnstile sont nécessaires.";return;}if(!window.turnstile){message.textContent="Le contrôle anti-robot est indisponible. Réessayez plus tard.";return;}if(turnstileWidgetId===null){turnstileWidgetId=window.turnstile.render("#turnstile-container",{sitekey:dbConfig.turnstileSiteKey,callback:token=>{turnstileToken=token;message.textContent="Vérification anti-robot effectuée.";},"expired-callback":()=>{turnstileToken="";message.textContent="La vérification a expiré. Recommencez.";},"error-callback":()=>{turnstileToken="";message.textContent="Échec du contrôle anti-robot."}});}};
 document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
 document.querySelector("#checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const message=document.querySelector("#form-message");
  const submitButton=e.target.querySelector('button[type="submit"]');
  if(submitButton.disabled)return;
- if(!dbReady){message.textContent="Le système de commande n’est pas activé. Votre panier est conservé.";return;}
+ if(!dbReady||!dbConfig.turnstileSiteKey){message.textContent="Le système de commande n’est pas activé. Votre panier est conservé.";return;}
+ if(!turnstileToken){message.textContent="Veuillez effectuer le contrôle anti-robot avant de continuer.";return;}
  if(!cart.length){message.textContent="Votre panier est vide.";return;}
  submitButton.disabled=true;
  message.textContent="Envoi sécurisé de votre demande…";
  const data=Object.fromEntries(new FormData(e.target));
  try{
-  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/rest/v1/rpc/place_order",{
+  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/functions/v1/create-order",{
    method:"POST",
    headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},
-   body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))}),
+   body:JSON.stringify({customer:data,items:cart.map(x=>({id:x.id,qty:x.qty})),turnstileToken}),
    signal:AbortSignal.timeout(15000)
   });
   let result;
@@ -110,7 +112,7 @@ document.querySelector("#checkout-form").addEventListener("submit",async e=>{
   if(!response.ok)throw new Error("Le serveur a refusé la demande. Vérifiez les champs et réessayez.");
   if(!result||typeof result.order_id!=="string"||!Number.isFinite(Number(result.total)))throw new Error("Impossible de confirmer la demande.");
   message.textContent="Votre demande a été enregistrée. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";
-  cart=[];save();e.target.reset();
+  cart=[];save();e.target.reset();turnstileToken="";if(turnstileWidgetId!==null)window.turnstile?.reset(turnstileWidgetId);
  }catch{
   message.textContent="Échec de l’enregistrement ou délai dépassé. Votre panier est conservé. Réessayez plus tard.";
  }finally{submitButton.disabled=false;}
