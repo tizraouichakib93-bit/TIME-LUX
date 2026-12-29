@@ -9,12 +9,24 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-let cart=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]"),active="Tous";
+let cart=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]"),active="Tous",activeBrand="Toutes",sortMode="featured",currentPage=1;
+const PAGE_SIZE=12;
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
- const q=(document.querySelector("#search-input")?.value||"").toLowerCase();
- const list=products.filter(p=>(active==="Tous"||p.category===active||(active==="Classiques"&&p.category==="Classique"))&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
- document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Photographie de la montre">' : '<div class="reference-art"><span>TIME LUX · ARCHIVE</span><b>'+p.brand+'</b><small>RÉF. '+p.reference+'</small><em>PHOTO OFFICIELLE SUR LE SITE DE LA MANUFACTURE</em></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
+ const q=(document.querySelector("#search-input")?.value||"").trim().toLowerCase();
+ let list=products.filter(p=>(active==="Tous"||p.category===active||(active==="Classiques"&&p.category==="Classique"))&&(activeBrand==="Toutes"||p.brand===activeBrand)&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
+ if(sortMode==="price-asc")list.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
+ if(sortMode==="price-desc")list.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
+ if(sortMode==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+ const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));currentPage=Math.min(currentPage,pages);
+ const shown=list.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+ document.querySelector("#catalogue-count").textContent=list.length+" référence"+(list.length>1?"s":"")+" · page "+currentPage+" / "+pages;
+ document.querySelector("#product-grid").innerHTML=shown.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Photographie réelle de '+p.brand+' '+p.name+'">':'<div class="reference-art"><span>TIME LUX · ARCHIVE</span><b>'+p.brand+'</b><small>RÉF. '+p.reference+'</small><em>IMAGE OFFICIELLE À CONSULTER CHEZ LA MANUFACTURE</em></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucune montre ne correspond à votre recherche.</p>';
+ document.querySelector("#pagination").innerHTML=pages>1?`<button data-page="${currentPage-1}" ${currentPage===1?"disabled":""}>← Précédent</button><span>Page ${currentPage} sur ${pages}</span><button data-page="${currentPage+1}" ${currentPage===pages?"disabled":""}>Suivant →</button>`:"";
+}
+function populateBrandFilter(){
+ const select=document.querySelector("#brand-filter"),brands=[...new Set(products.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,"fr"));
+ select.innerHTML='<option value="Toutes">Toutes les maisons</option>'+brands.map(b=>'<option value="'+b.replace(/"/g,'&quot;')+'">'+b+'</option>').join("");
 }
 function openDetails(id){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -46,7 +58,10 @@ document.addEventListener("click",e=>{
  const qty=e.target.closest("[data-qty]");if(qty){const item=cart.find(x=>x.id===+qty.dataset.qty);if(item){item.qty+=+qty.dataset.delta;if(item.qty<=0)cart=cart.filter(x=>x!==item);save();}}
 });
 document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;active=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
-document.querySelector("#search-input").addEventListener("input",renderProducts);
+document.querySelector("#search-input").addEventListener("input",()=>{currentPage=1;renderProducts()});
+document.querySelector("#brand-filter").addEventListener("change",e=>{activeBrand=e.target.value;currentPage=1;renderProducts()});
+document.querySelector("#sort-filter").addEventListener("change",e=>{sortMode=e.target.value;currentPage=1;renderProducts()});
+document.querySelector("#pagination").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;currentPage=+b.dataset.page;renderProducts();document.querySelector("#collection").scrollIntoView({behavior:"smooth",block:"start"})});
 const drawer=document.querySelector("#cart-drawer"),overlay=document.querySelector("#overlay");
 function openCart(){drawer.classList.add("open");overlay.classList.add("show")}
 function closeCart(){drawer.classList.remove("open");overlay.classList.remove("show")}
@@ -70,4 +85,4 @@ document.querySelector("#checkout-form").addEventListener("submit",async e=>{
 });
 document.querySelector("#menu-toggle").onclick=()=>{const n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
 document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
-renderProducts();renderCart();
+populateBrandFilter();renderProducts();renderCart();
