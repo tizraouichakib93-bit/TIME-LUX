@@ -1,23 +1,24 @@
 # TIME LUX security policy
 
-## Controls added to the codebase
-- Public roles can read only active catalogue rows.
-- Browser roles cannot directly read or mutate orders, order items, or products.
-- The only public write path is the place_order RPC, with JSON size/shape, field length, email, item-count, duplicate-item, quantity, availability and server-side price validation.
+## Controls in the repository
+- Supabase RLS is enabled for products, orders and order items.
+- Browser roles can read active catalogue rows only; direct browser access to customer orders and order items is revoked.
+- Order creation is restricted to the `place_order` RPC. It validates JSON shape and size, customer fields, email format, duplicate items, quantity, active products and server-side prices.
 - The RPC uses a fixed search path and short statement/lock timeouts.
-- Never put a Supabase service-role or secret key in browser code. Only the public anon/publishable key belongs in supabase-config.js.
-- Browser Content Security Policy and privacy directives are applied.
-- GitHub Actions checks security invariants.
+- The browser cart validates stored data before rendering, caps quantities, and does not expose raw database errors to visitors.
+- The browser sends only the public Supabase anon/publishable key. Never place a service-role or secret key in frontend files.
+- A restrictive Content Security Policy and a strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
 
-## Required actions in provider dashboards
-1. Apply Supabase migrations 001 through 004 in order. Migration 004 is not applied automatically by a GitHub commit.
-2. Configure CAPTCHA or another abuse-control/rate-limit layer in a server-side Edge Function before accepting public orders at scale. Anonymous RPC submission can still be abused for spam.
-3. Enable database backups/PITR, review logs, rotate exposed keys, and use least-privilege admin accounts with MFA.
-4. Enable GitHub secret scanning, push protection, Dependabot alerts/security updates, and require MFA for maintainers.
-5. Integrate payments only server-side with signed webhooks. Never collect card numbers or CVV in this static site.
+## Required deployment actions
+1. Review and apply migrations `202612290001_timelux.sql`, `202612290002_verified_catalogue.sql`, `202612290003_disable_legacy_demo_products.sql`, then `202612290004_security_hardening.sql` in that order. A GitHub commit does not apply SQL to Supabase.
+2. Configure a server-side Edge Function with CAPTCHA/bot checks and rate limiting before exposing anonymous order submission. The public RPC can otherwise be spammed.
+3. In Supabase, enable backups/PITR where available, review database and API logs, restrict dashboard access, enable MFA, and rotate any key that may have been exposed.
+4. In GitHub repository Settings, enable Secret scanning and Push protection (if available), Dependabot alerts and security updates, and require MFA for maintainers. Review branch protection/rulesets and require successful checks before merging.
+5. Keep GitHub Actions permissions minimal. Review third-party workflow actions and dependency alerts.
+6. Integrate Visa/PayPal only through a trusted server-side payment flow with verified signed webhooks. Never collect or store card numbers or CVV in this static site.
 
 ## Platform limitations
-GitHub Pages does not provide configurable response headers. The HTML CSP is defense-in-depth, not a substitute for HTTP response headers, WAF, bot protection, or an authenticated backend. A public Supabase anon key is designed to be visible; security comes from RLS and grants, not hiding the key.
+GitHub Pages is static hosting: it cannot protect server secrets, provide an application firewall, rate-limit requests, or set custom HTTP security headers. HTML CSP is defense-in-depth only. The `frame-ancestors` directive is intentionally not claimed as enforced from a meta tag. A public Supabase anon/publishable key is designed to be visible; RLS, grants and server-side validation provide the security boundary.
 
 ## Incident response
-If a secret key is committed, revoke/rotate it immediately in the provider dashboard, inspect logs, remove it from current files and history as appropriate, and verify no other credentials were exposed. Never share service-role keys, passwords, or card data in chat or source control.
+If a secret key is committed, revoke/rotate it immediately in the provider dashboard, inspect logs, remove it from current files and history as appropriate, and verify no other credentials were exposed. Never share service-role keys, passwords, private tokens or payment-card data in chat or source control.
