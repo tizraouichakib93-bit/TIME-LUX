@@ -102,6 +102,10 @@ Le workflow **TIME LUX quality checks** s'exécute lors des pushes sur `main` et
 
 Le site est publié via GitHub Pages. Vérifier l'état de Pages et des Actions dans GitHub après chaque modification avant de considérer la nouvelle version comme en ligne.
 
+## Audit du catalogue
+
+Le contrôle `node scripts/audit-catalogue.mjs` mesure les fiches, les maisons, les entrées de galerie, les URL uniques et les chemins d’images locaux. Il est exécuté dans GitHub Actions à titre informatif tant que les 1 000 photographies exactes et autorisées ne sont pas réunies ; il ne transforme pas un lien distant en fichier local et ne certifie pas à lui seul l’authenticité ni les droits d’utilisation.
+
 ## Catalogue, prix et images
 
 Les fiches affichées par le site sont actuellement définies dans `app.js`. L'objectif de catalogue est de 100 montres minimum, réparties sur au moins 10 maisons, avec 10 photographies distinctes par montre, soit au moins 1 000 images locales sous `assets/watches/`. Chaque image doit correspondre réellement à la référence affichée et être utilisable légalement ; ne pas compter les PDF, doublons, images génériques ou liens distants comme photos locales. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, l'indiquer comme estimation ou « Prix sur demande » sans le présenter comme prix officiel.
