@@ -99,3 +99,7 @@ Les marques, photographies et contenus restent la propriété de leurs titulaire
 ---
 
 © 2026 TIME LUX
+
+
+## Sécurité
+Appliquer également `supabase/migrations/202612290004_security_hardening.sql` après les migrations 001–003. Cette migration durcit les droits RLS, interdit l'accès public direct aux commandes et lignes de commande, et valide strictement les demandes de commande côté base de données. Lire [SECURITY.md](SECURITY.md) avant toute mise en production : CAPTCHA / limitation de débit, paramètres du tableau de bord Supabase et protections GitHub exigent encore une configuration manuelle. La clé publique anon est visible par conception ; ne jamais publier de clé service_role ou secrète.
