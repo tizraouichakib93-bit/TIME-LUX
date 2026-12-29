@@ -31,7 +31,7 @@ begin
         else public.order_rate_limits.window_started_at end,
       request_count = case
         when public.order_rate_limits.window_started_at < now() - interval '15 minutes' then 1
-        else public.order_rate_limits.request_count + 1 end,
+        else least(6, public.order_rate_limits.request_count + 1) end,
       updated_at = now()
   returning request_count into v_count;
   return v_count <= 5;
