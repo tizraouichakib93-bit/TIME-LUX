@@ -45,6 +45,11 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Invalid order details or CAPTCHA" }, 400);
   }
 
+  const serviceHeaders = {
+    apikey: serviceKey,
+    authorization: `Bearer ${serviceKey}`,
+    "content-type": "application/json",
+  };
   const forwardedFor = req.headers.get("x-forwarded-for") || "";
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || forwardedFor.split(",")[0].trim();
   if (!ip) return json({ error: "Client network could not be verified" }, 400);
@@ -62,12 +67,7 @@ Deno.serve(async (req: Request) => {
     if (result.success !== true || result.hostname !== allowedHostname) return json({ error: "CAPTCHA verification failed" }, 403);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
     const ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    const serviceHeaders = {
-      apikey: serviceKey,
-      authorization: `Bearer ${serviceKey}`,
-      "content-type": "application/json",
-    };
-    const limiterResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/consume_order_rate_limit`, {
+    const limiterResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/consume_order_rate_limit`, {
       method: "POST",
       headers: serviceHeaders,
       body: JSON.stringify({ p_ip_hash: ipHash }),
@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
   } catch { return json({ error: "CAPTCHA verification unavailable" }, 503); }
 
   try {
-    const orderResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/place_order`, {
+    const orderResponse = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/place_order`, {
       method: "POST",
       headers: serviceHeaders,
       body: JSON.stringify({ p_customer: customer, p_items: items }),
