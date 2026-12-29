@@ -2,8 +2,6 @@
 // Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
 // TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (exact production origin).
 // Never expose any of these secrets in browser code.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
 const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") || "";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -63,19 +61,34 @@ Deno.serve(async (req: Request) => {
     if (result.success !== true || result.hostname !== allowedHostname) return json({ error: "CAPTCHA verification failed" }, 403);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
     const ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-    const limiter = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: allowed, error: limitError } = await limiter.rpc("consume_order_rate_limit", { p_ip_hash: ipHash });
-    if (limitError) return json({ error: "Order protection temporarily unavailable" }, 503);
+    const serviceHeaders = {
+      apikey: serviceKey,
+      authorization: `Bearer ${serviceKey}`,
+      "content-type": "application/json",
+    };
+    const limiterResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/consume_order_rate_limit`, {
+      method: "POST",
+      headers: serviceHeaders,
+      body: JSON.stringify({ p_ip_hash: ipHash }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!limiterResponse.ok) return json({ error: "Order protection temporarily unavailable" }, 503);
+    const allowed = await limiterResponse.json();
     if (allowed !== true) return json({ error: "Too many order attempts. Try again later." }, 429);
   } catch { return json({ error: "CAPTCHA verification unavailable" }, 503); }
 
   try {
-    const supabase = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { headers: { "x-application-name": "time-lux-order-gateway" } },
+    const orderResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/rest/v1/rpc/place_order`, {
+      method: "POST",
+      headers: serviceHeaders,
+      body: JSON.stringify({ p_customer: customer, p_items: items }),
+      signal: AbortSignal.timeout(8000),
     });
-    const { data, error } = await supabase.rpc("place_order", { p_customer: customer, p_items: items });
-    if (error || !data || typeof data.order_id !== "string") return json({ error: "Order could not be created" }, 400);
+    if (!orderResponse.ok) return json({ error: "Order could not be created" }, 400);
+    const data = await orderResponse.json();
+    if (!data || typeof data.order_id !== "string" || !Number.isFinite(Number(data.total))) {
+      return json({ error: "Order could not be confirmed" }, 502);
+    }
     return json({ order_id: data.order_id, total: data.total, status: "pending" });
   } catch { return json({ error: "Order service temporarily unavailable" }, 503); }
 });
