@@ -9,7 +9,23 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-let cart=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]"),active="Tous",activeBrand="Toutes",sortMode="featured",currentPage=1;
+function loadCart(){
+ try{
+  const raw=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]");
+  if(!Array.isArray(raw))return [];
+  const clean=[];
+  for(const entry of raw){
+   if(!entry||!Number.isSafeInteger(entry.id)||!Number.isSafeInteger(entry.qty))continue;
+   const product=products.find(p=>p.id===entry.id&&Number.isFinite(p.price)&&p.price>0);
+   if(!product||entry.qty<1||entry.qty>5)continue;
+   const existing=clean.find(item=>item.id===entry.id);
+   if(existing)existing.qty=Math.min(5,existing.qty+entry.qty);
+   else clean.push({id:entry.id,qty:entry.qty});
+  }
+  return clean;
+ }catch{return [];}
+}
+let cart=loadCart(),active="Tous",activeBrand="Toutes",sortMode="featured",currentPage=1;
 const PAGE_SIZE=12;
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
@@ -45,7 +61,7 @@ function openDetails(id){
  modal.querySelector("#detail-source").href=p.source;
  modal.classList.add("show");
 }
-function save(){localStorage.setItem("timelux-cart-v2",JSON.stringify(cart));renderCart()}
+function save(){try{localStorage.setItem("timelux-cart-v2",JSON.stringify(cart))}catch{}renderCart()}
 function renderCart(){
  const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
  document.querySelector("#cart-count").textContent=count;
@@ -54,8 +70,8 @@ function renderCart(){
 }
 document.addEventListener("click",e=>{
  const detail=e.target.closest("[data-detail]");if(detail){openDetails(+detail.dataset.detail);return;}
- const add=e.target.closest("[data-add]");if(add){const id=+add.dataset.add,p=products.find(x=>x.id===id);if(!p||p.price===null)return;const item=cart.find(x=>x.id===id);item?item.qty++:cart.push({id,qty:1});save();document.querySelector("#product-modal").classList.remove("show");openCart();return;}
- const qty=e.target.closest("[data-qty]");if(qty){const item=cart.find(x=>x.id===+qty.dataset.qty);if(item){item.qty+=+qty.dataset.delta;if(item.qty<=0)cart=cart.filter(x=>x!==item);save();}}
+ const add=e.target.closest("[data-add]");if(add){const id=+add.dataset.add,p=products.find(x=>x.id===id);if(!p||!Number.isFinite(p.price)||p.price<=0)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5)return;item.qty+=1}else cart.push({id,qty:1});save();document.querySelector("#product-modal").classList.remove("show");openCart();return;}
+ const qty=e.target.closest("[data-qty]");if(qty){const item=cart.find(x=>x.id===+qty.dataset.qty);if(item){const delta=Number(qty.dataset.delta);if(delta!==-1&&delta!==1)return;const next=item.qty+delta;if(next<=0)cart=cart.filter(x=>x!==item);else if(next<=5)item.qty=next;save();}}
 });
 document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;active=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
 document.querySelector("#search-input").addEventListener("input",()=>{currentPage=1;renderProducts()});
@@ -73,15 +89,31 @@ document.querySelector("#product-modal").addEventListener("click",e=>{if(e.targe
 document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart()};
 document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
 document.querySelector("#checkout-form").addEventListener("submit",async e=>{
- e.preventDefault();const message=document.querySelector("#form-message");
- if(!dbReady){message.textContent="Le système de commande n’est pas activé : reliez Supabase avant d’envoyer une commande. Votre panier est conservé.";return;}
+ e.preventDefault();
+ const message=document.querySelector("#form-message");
+ const submitButton=e.target.querySelector('button[type="submit"]');
+ if(submitButton.disabled)return;
+ if(!dbReady){message.textContent="Le système de commande n’est pas activé. Votre panier est conservé.";return;}
+ if(!cart.length){message.textContent="Votre panier est vide.";return;}
+ submitButton.disabled=true;
+ message.textContent="Envoi sécurisé de votre demande…";
  const data=Object.fromEntries(new FormData(e.target));
  try{
-  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))})});
-  const result=await response.json();if(!response.ok)throw new Error(result.message||"Database order failed");
+  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/rest/v1/rpc/place_order",{
+   method:"POST",
+   headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},
+   body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))}),
+   signal:AbortSignal.timeout(15000)
+  });
+  let result;
+  try{result=await response.json()}catch{throw new Error("Réponse serveur invalide")}
+  if(!response.ok)throw new Error("Le serveur a refusé la demande. Vérifiez les champs et réessayez.");
+  if(!result||typeof result.order_id!=="string"||!Number.isFinite(Number(result.total)))throw new Error("Impossible de confirmer la demande.");
   message.textContent="Votre demande a été enregistrée. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";
   cart=[];save();e.target.reset();
- }catch(error){console.error(error);message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message;}
+ }catch{
+  message.textContent="Échec de l’enregistrement ou délai dépassé. Votre panier est conservé. Réessayez plus tard.";
+ }finally{submitButton.disabled=false;}
 });
 document.querySelector("#menu-toggle").onclick=()=>{const n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
 document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
