@@ -105,7 +105,11 @@ function renderDetailGallery(){
   el("span",{class:"gallery-counter"},(activeGalleryIndex+1)+" / "+activeGallery.length),
   el("button",{type:"button","data-gallery":"next",disabled:activeGallery.length<2,"aria-label":"Image suivante"},"›"));
  const thumbs=el("div",{class:"gallery-thumbs"},...activeGallery.map((url,i)=>el("button",{type:"button",class:"gallery-thumb"+(i===activeGalleryIndex?" active":""),"data-gallery-index":i,"aria-label":"Afficher la photo "+(i+1)},el("img",{src:url,alt:"Miniature "+(i+1),loading:"lazy"}))));
- root.replaceChildren(el("div",{class:"gallery-stage"},image,controls),thumbs);
+ const stage=el("div",{class:"gallery-stage"},image,controls);
+ let touchStartX=0;
+ stage.addEventListener("touchstart",event=>{touchStartX=event.changedTouches[0]?.screenX||0;},{passive:true});
+ stage.addEventListener("touchend",event=>{const endX=event.changedTouches[0]?.screenX||0;const delta=endX-touchStartX;if(Math.abs(delta)>45&&activeGallery.length>1){activeGalleryIndex=(activeGalleryIndex+(delta<0?1:-1)+activeGallery.length)%activeGallery.length;renderDetailGallery();}},{passive:true});
+ root.replaceChildren(stage,thumbs);
 }
 function openDetails(id){
  const p=products.find(x=>x.id===id);if(!p)return;
