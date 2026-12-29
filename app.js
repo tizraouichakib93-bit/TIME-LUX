@@ -8,6 +8,10 @@ const products = [
 {id:6,brand:"Longines",name:"Spirit Zulu Time",reference:"L3.812.4.63.6",category:"Classique",price:null,priceLabel:"Prix sur demande",image:"https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-812-4-63-6-7e1ea6-hero.png?w=1600",source:"https://www.longines.com/p/watch-longines-spirit-zulu-time-l3-812-4-63-6",year:"Le nom Zulu Time fait référence à l'heure universelle utilisée en aviation.",history:"La Spirit Zulu Time s'inscrit dans l'héritage des montres Longines dédiées aux voyageurs et à l'aviation. Elle permet de lire un second fuseau horaire.",movement:"Mouvement automatique avec fonction GMT",power:"Environ 72 heures",case:"Acier inoxydable, 42 mm",water:"10 bar",dial:"Noir",bezel:"Céramique",confidence:"Caractéristiques confirmées par Longines. Prix de vente non confirmé."}
 ];
 const dbConfig=window.TIME_LUX_DB||{};
+function sanitizeHTML(markup){
+ if(!window.DOMPurify||typeof window.DOMPurify.sanitize!=="function") throw new Error("DOMPurify indisponible : rendu dynamique bloqué.");
+ return window.DOMPurify.sanitize(String(markup),{USE_PROFILES:{html:true},FORBID_TAGS:["style","iframe","object","embed","form"],FORBID_ATTR:["style"],ALLOW_DATA_ATTR:false});
+}
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
 let turnstileToken="",turnstileWidgetId=null;
 function loadCart(){
@@ -38,12 +42,12 @@ function renderProducts(){
  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));currentPage=Math.min(currentPage,pages);
  const shown=list.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
  document.querySelector("#catalogue-count").textContent=list.length+" référence"+(list.length>1?"s":"")+" · page "+currentPage+" / "+pages;
- document.querySelector("#product-grid").innerHTML=shown.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Photographie réelle de '+p.brand+' '+p.name+'">':'<div class="reference-art"><span>TIME LUX · ARCHIVE</span><b>'+p.brand+'</b><small>RÉF. '+p.reference+'</small><em>IMAGE OFFICIELLE À CONSULTER CHEZ LA MANUFACTURE</em></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucune montre ne correspond à votre recherche.</p>';
- document.querySelector("#pagination").innerHTML=pages>1?`<button data-page="${currentPage-1}" ${currentPage===1?"disabled":""}>← Précédent</button><span>Page ${currentPage} sur ${pages}</span><button data-page="${currentPage+1}" ${currentPage===pages?"disabled":""}>Suivant →</button>`:"";
+ document.querySelector("#product-grid").innerHTML=sanitizeHTML(shown.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Photographie réelle de '+p.brand+' '+p.name+'">':'<div class="reference-art"><span>TIME LUX · ARCHIVE</span><b>'+p.brand+'</b><small>RÉF. '+p.reference+'</small><em>IMAGE OFFICIELLE À CONSULTER CHEZ LA MANUFACTURE</em></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucune montre ne correspond à votre recherche.</p>');
+ document.querySelector("#pagination").innerHTML=sanitizeHTML(pages>1?`<button data-page="${currentPage-1}" ${currentPage===1?"disabled":""}>← Précédent</button><span>Page ${currentPage} sur ${pages}</span><button data-page="${currentPage+1}" ${currentPage===pages?"disabled":""}>Suivant →</button>`:"");
 }
 function populateBrandFilter(){
  const select=document.querySelector("#brand-filter"),brands=[...new Set(products.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,"fr"));
- select.innerHTML='<option value="Toutes">Toutes les maisons</option>'+brands.map(b=>'<option value="'+b.replace(/"/g,'&quot;')+'">'+b+'</option>').join("");
+ select.innerHTML=sanitizeHTML('<option value="Toutes">Toutes les maisons</option>'+brands.map(b=>'<option value="'+b.replace(/"/g,'&quot;')+'">'+b+'</option>').join(""));
 }
 function openDetails(id){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -55,9 +59,9 @@ function openDetails(id){
  modal.querySelector("#detail-history").textContent=p.history;
  modal.querySelector("#detail-year").textContent=p.year;
  modal.querySelector("#detail-confidence").textContent=p.confidence;
- modal.querySelector("#detail-specs").innerHTML=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]].map(([k,v])=>'<div class="spec-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
+ modal.querySelector("#detail-specs").innerHTML=sanitizeHTML([["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]].map(([k,v])=>'<div class="spec-row"><span>'+k+'</span><b>'+v+'</b></div>').join(""));
  const img=modal.querySelector("#detail-image");
- img.innerHTML=p.image?'<img src="'+p.image+'" alt="Photographie de la montre">':'<div class="official-visual-note">PHOTOGRAPHIES DU MODÈLE<br><small>Consultez la galerie officielle de la manufacture pour voir les vues exactes de cette référence. Aucun visuel générique n’est présenté comme une photographie du modèle.</small></div>';
+ img.innerHTML=sanitizeHTML(p.image?'<img src="'+p.image+'" alt="Photographie de la montre">':'<div class="official-visual-note">PHOTOGRAPHIES DU MODÈLE<br><small>Consultez la galerie officielle de la manufacture pour voir les vues exactes de cette référence. Aucun visuel générique n’est présenté comme une photographie du modèle.</small></div>');
  const add=modal.querySelector("#detail-add");add.hidden=p.price===null;add.dataset.add=String(p.id);
  modal.querySelector("#detail-source").href=p.source;
  modal.classList.add("show");
@@ -67,7 +71,7 @@ function renderCart(){
  const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
  document.querySelector("#cart-count").textContent=count;
  document.querySelector("#cart-total").textContent=euro(total);
- document.querySelector("#cart-items").innerHTML=cart.length?cart.map(x=>{const p=products.find(z=>z.id===x.id);if(!p)return "";return '<div class="cart-line"><div><h4>'+p.brand+' · '+p.name+'</h4><small>'+euro(p.price)+'</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1">−</button>'+x.qty+'<button data-qty="'+p.id+'" data-delta="1">+</button></div></div><b>'+euro(p.price*x.qty)+'</b></div>'}).join(""):'<div class="empty">Votre panier est encore vide.</div>';
+ document.querySelector("#cart-items").innerHTML=sanitizeHTML(cart.length?cart.map(x=>{const p=products.find(z=>z.id===x.id);if(!p)return "";return '<div class="cart-line"><div><h4>'+p.brand+' · '+p.name+'</h4><small>'+euro(p.price)+'</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1">−</button>'+x.qty+'<button data-qty="'+p.id+'" data-delta="1">+</button></div></div><b>'+euro(p.price*x.qty)+'</b></div>'}).join(""):'<div class="empty">Votre panier est encore vide.</div>');
 }
 document.addEventListener("click",e=>{
  const detail=e.target.closest("[data-detail]");if(detail){openDetails(+detail.dataset.detail);return;}
