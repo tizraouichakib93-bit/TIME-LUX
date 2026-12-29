@@ -39,10 +39,9 @@ TIME-LUX/
 ├── SECURITY-REVIEW.md
 ├── supabase/
 │   ├── config.toml
-│   └── functions/
-│       └── create-order/
-│           └── index.ts
-├── supabase/
+│   ├── functions/
+│   │   └── create-order/
+│   │       └── index.ts
 │   └── migrations/
 │       ├── 202612290001_timelux.sql
 │       ├── 202612290002_verified_catalogue.sql
