@@ -71,8 +71,14 @@ jobs:
           const edge = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const rateLimit = fs.readFileSync('supabase/migrations/202612290006_order_rate_limit.sql', 'utf8');
           const supabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
+          const responseHeaders = fs.readFileSync('_headers', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
+            ['Deployment CSP blocks framing', responseHeaders.includes("Content-Security-Policy:") && responseHeaders.includes("frame-ancestors 'none'")],
+            ['HSTS response header configured', responseHeaders.includes('Strict-Transport-Security: max-age=31536000')],
+            ['MIME sniffing disabled by response header', responseHeaders.includes('X-Content-Type-Options: nosniff')],
+            ['Clickjacking response header configured', responseHeaders.includes('X-Frame-Options: DENY')],
+            ['Referrer response header configured', responseHeaders.includes('Referrer-Policy: strict-origin-when-cross-origin')],
             ['No unsafe HTML parsing', !/\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(app)],
             ['DOM nodes built with safe text APIs', app.includes('document.createElement(tag)') && app.includes('node.append(') && app.includes('.textContent=')],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
