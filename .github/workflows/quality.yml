@@ -34,7 +34,7 @@ jobs:
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count < 6) throw new Error('Expected at least six reviewed catalogue entries');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-10')) throw new Error('Asset cache version was not refreshed');
+          if (!html.includes('app.js?v=20261229-11')) throw new Error('Asset cache version was not refreshed');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
@@ -47,12 +47,19 @@ jobs:
           const config = fs.readFileSync('supabase-config.js', 'utf8');
           const sql = fs.readFileSync('supabase/migrations/202612290004_security_hardening.sql', 'utf8');
           const policy = fs.readFileSync('SECURITY.md', 'utf8');
+          const dependabot = fs.readFileSync('.github/dependabot.yml', 'utf8');
+          const codeql = fs.readFileSync('.github/workflows/codeql.yml', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
             ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
             ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
-            ['Security operator guide', policy.includes('secret scanning')]
+            ['Security operator guide', policy.includes('secret scanning')],
+            ['Untrusted cart storage validation', app.includes('function loadCart()') && app.includes('Number.isSafeInteger(entry.qty)')],
+            ['Cart quantity cap', app.includes('item.qty>=5') && sql.includes('v_qty>5')],
+            ['Safe checkout error handling', app.includes('Réponse serveur invalide') && !app.includes('message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message')],
+            ['Dependabot Actions updates', dependabot.includes('package-ecosystem: github-actions')],
+            ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')]
           ];
           for (const [name, ok] of checks) { if (!ok) throw new Error('Security check failed: ' + name); console.log('PASS:', name); }
           NODE
