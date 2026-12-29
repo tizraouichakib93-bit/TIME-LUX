@@ -55,7 +55,7 @@ jobs:
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
             ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
             ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
-            ['Security operator guide', policy.includes('secret scanning')],
+            ['Security operator guide', policy.toLowerCase().includes('secret scanning')],
             ['Untrusted cart storage validation', app.includes('function loadCart()') && app.includes('Number.isSafeInteger(entry.qty)')],
             ['Cart quantity cap', app.includes('item.qty>=5') && sql.includes('v_qty>5')],
             ['Safe checkout error handling', app.includes('Réponse serveur invalide') && !app.includes('message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message')],
