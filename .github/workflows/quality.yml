@@ -39,7 +39,7 @@ jobs:
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count < 6) throw new Error('Expected at least six reviewed catalogue entries');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-12')) throw new Error('Asset cache version was not refreshed');
+          if (!html.includes('app.js?v=20261229-13')) throw new Error('Asset cache version was not refreshed');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
@@ -61,6 +61,8 @@ jobs:
           const supabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
+            ['Pinned DOMPurify dependency', html.includes('dompurify@3.3.1/dist/purify.min.js') && html.includes('https://cdn.jsdelivr.net')],
+            ['Dynamic HTML is sanitized', app.includes('function sanitizeHTML(markup)') && (app.match(/innerHTML=sanitizeHTML\(/g)||[]).length === 6],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
             ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
             ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
