@@ -1,6 +1,7 @@
-// Supabase public project settings. Fill these after creating the TIME LUX project.
-// Use the Project URL and anon/publishable key only. NEVER put a service_role/secret key here.
+// TIME LUX Supabase project configuration.
+// Add the project's public anon/publishable key from Supabase Settings > API Keys.
+// Never put a service_role/secret key in this browser file.
 window.TIME_LUX_DB = {
-  url: "https://YOUR_PROJECT_ID.supabase.co",
-  anonKey: "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY"
+  url: "https://maiglsltlzbywtlmrvjm.supabase.co",
+  anonKey: ""
 };
