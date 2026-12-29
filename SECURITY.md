@@ -3,22 +3,25 @@
 ## Controls in the repository
 - Supabase RLS is enabled for products, orders and order items.
 - Browser roles can read active catalogue rows only; direct browser access to customer orders and order items is revoked.
-- Order creation is restricted to the `place_order` RPC. It validates JSON shape and size, customer fields, email format, duplicate items, quantity, active products and server-side prices.
-- The RPC uses a fixed search path and short statement/lock timeouts.
+- Order creation validation checks JSON shape and size, customer fields, email format, duplicate items, quantity, active products and server-side prices.
+- Migration 005 closes the anonymous RPC path: only the Supabase service_role may execute place_order.
+- A server-side create-order Edge Function is provided. It checks the exact allowed origin, request size, payload shape and Cloudflare Turnstile before invoking the RPC with a server-only key.
 - The browser cart validates stored data before rendering, caps quantities, and does not expose raw database errors to visitors.
-- The browser sends only the public Supabase anon/publishable key. Never place a service-role or secret key in frontend files.
-- A restrictive Content Security Policy and a strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
+- The browser must contain only the public Supabase anon/publishable key. Never put a service-role or secret key in frontend files.
+- A restrictive Content Security Policy and strict referrer policy are set in the HTML. GitHub Pages does not allow custom response headers.
 
 ## Required deployment actions
-1. Review and apply migrations `202612290001_timelux.sql`, `202612290002_verified_catalogue.sql`, `202612290003_disable_legacy_demo_products.sql`, then `202612290004_security_hardening.sql` in that order. A GitHub commit does not apply SQL to Supabase.
-2. Configure a server-side Edge Function with CAPTCHA/bot checks and rate limiting before exposing anonymous order submission. The public RPC can otherwise be spammed.
-3. In Supabase, enable backups/PITR where available, review database and API logs, restrict dashboard access, enable MFA, and rotate any key that may have been exposed.
-4. In GitHub repository Settings, enable Secret scanning and Push protection (if available), Dependabot alerts and security updates, and require MFA for maintainers. Review branch protection/rulesets and require successful checks before merging.
-5. Keep GitHub Actions permissions minimal. Review third-party workflow actions and dependency alerts.
-6. Integrate Visa/PayPal only through a trusted server-side payment flow with verified signed webhooks. Never collect or store card numbers or CVV in this static site.
+1. Apply migrations 001, 002, 003, 004, then 005 in that order. A GitHub commit does not apply SQL to Supabase.
+2. Deploy supabase/functions/create-order as the Supabase Edge Function named create-order.
+3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY and ALLOWED_ORIGIN (the exact production origin). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser.
+4. Configure the public Cloudflare Turnstile site key in the frontend and connect checkout to the Edge Function. Until the frontend challenge is wired and tested, keep live order intake disabled.
+5. Test that anon/authenticated cannot execute place_order, read orders, or insert order rows. Test valid and invalid CAPTCHA, wrong Origin, malformed payload, oversized request and duplicate submission.
+6. In Supabase, enable backups/PITR where available, review database and API logs, restrict dashboard access, enable MFA, and rotate any key that may have been exposed.
+7. In GitHub repository Settings, enable Secret scanning and Push protection (if available), Dependabot alerts and security updates, MFA for maintainers, and branch rules requiring successful checks.
+8. Integrate Visa/PayPal only through a trusted server-side payment flow with verified signed webhooks. Never collect or store card numbers or CVV in this static site.
 
 ## Platform limitations
-GitHub Pages is static hosting: it cannot protect server secrets, provide an application firewall, rate-limit requests, or set custom HTTP security headers. HTML CSP is defense-in-depth only. The `frame-ancestors` directive is intentionally not claimed as enforced from a meta tag. A public Supabase anon/publishable key is designed to be visible; RLS, grants and server-side validation provide the security boundary.
+GitHub Pages is static hosting: it cannot protect server secrets, provide an application firewall, rate-limit requests, or set custom HTTP security headers. HTML CSP is defense-in-depth only. The frame-ancestors directive is intentionally not claimed as enforced from a meta tag. A public Supabase anon/publishable key is designed to be visible; RLS, grants and server-side validation provide the security boundary.
 
 ## Incident response
 If a secret key is committed, revoke/rotate it immediately in the provider dashboard, inspect logs, remove it from current files and history as appropriate, and verify no other credentials were exposed. Never share service-role keys, passwords, private tokens or payment-card data in chat or source control.
