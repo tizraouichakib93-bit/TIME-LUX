@@ -1,4 +1,4 @@
-// TIME LUX — catalogue éditorial vérifié. Prix en EUR uniquement lorsqu'une page officielle les affiche.
+// TIME LUX — sélection initiale de six références documentées auprès des manufactures.
 const products = [
 {id:1,brand:"Rolex",name:"Submariner Date",reference:"126610LN",category:"Sport",price:null,priceLabel:"Prix sur demande",image:null,source:"https://www.rolex.com/watches/submariner/m126610ln-0001",year:"La collection Submariner est lancée en 1953.",history:"La Submariner est l'une des montres de plongée emblématiques de Rolex. Cette référence moderne reprend les codes historiques de la collection.",movement:"Calibre 3235, mécanique à remontage automatique",power:"Environ 70 heures",case:"Oystersteel, 41 mm",water:"300 mètres",dial:"Cadran noir",bezel:"Lunette tournante unidirectionnelle avec insert Cerachrom noir",confidence:"Caractéristiques confirmées par Rolex. Prix de vente non confirmé."},
 {id:2,brand:"Patek Philippe",name:"Nautilus",reference:"5811/1G-001",category:"Prestige",price:null,priceLabel:"Prix sur demande",image:null,source:"https://www.patek.com/en/collection/nautilus/5811-1g-001",year:"La collection Nautilus est présentée en 1976.",history:"La Nautilus est connue pour son boîtier inspiré d'un hublot et son bracelet intégré. La référence 5811/1G-001 perpétue cette silhouette en or gris.",movement:"Calibre 26-330 S C, automatique",power:"35 à 45 heures",case:"Or gris, 41 mm",water:"30 mètres",dial:"Bleu",bezel:"Lunette octogonale aux angles adoucis",confidence:"Caractéristiques confirmées par Patek Philippe. Prix de vente non confirmé."},
@@ -9,17 +9,12 @@ const products = [
 ];
 const dbConfig=window.TIME_LUX_DB||{};
 const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-async function loadDatabaseProducts(){ /* Catalogue vérifié localement ; aucune ligne de démonstration en base ne peut l'écraser. */ }
-
-localStorage.removeItem("timelux-cart");\nlet cart=[],active="Tous";
+let cart=[],active="Tous";
 const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 function renderProducts(){
  const q=(document.querySelector("#search-input")?.value||"").toLowerCase();
  const list=products.filter(p=>(active==="Tous"||p.category===active)&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
- document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card">
- <button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}">
- <div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="Visuel officiel IWC Portugieser Chronograph">':'<div class="watch-art" aria-hidden="true"><span class="watch-strap"></span><span class="watch-face"><i></i><b></b></span></div>'}<span class="tag">${p.brand}</span></div>
- <div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
+ document.querySelector("#product-grid").innerHTML=list.map(p=>`<article class="product-card"><button class="product-open" data-detail="${p.id}" aria-label="Voir les détails de ${p.brand} ${p.name}"><div class="product-image">${p.image?'<img loading="lazy" src="'+p.image+'" alt="IWC Portugieser Chronograph — visuel officiel">':'<div class="watch-art" aria-hidden="true"><span class="watch-strap"></span><span class="watch-face"><i></i><b></b></span></div>'}<span class="tag">${p.brand}</span></div><div class="product-info"><div class="product-meta">${p.category} · Réf. ${p.reference}</div><h3>${p.name}</h3><div class="product-desc">${p.movement}</div><div class="product-bottom"><span class="price">${p.price===null?p.priceLabel:euro(p.price)}</span><span class="detail-link">DÉTAILS ↗</span></div></div></button></article>`).join("")||'<p class="empty">Aucun produit trouvé.</p>';
 }
 function openDetails(id){
  const p=products.find(x=>x.id===id);if(!p)return;
@@ -27,15 +22,52 @@ function openDetails(id){
  modal.querySelector("#detail-brand").textContent=p.brand;
  modal.querySelector("#detail-name").textContent=p.name;
  modal.querySelector("#detail-ref").textContent="Référence "+p.reference;
- modal.querySelector("#detail-price").textContent=p.price===null?p.priceLabel:p.priceLabel;
+ modal.querySelector("#detail-price").textContent=p.priceLabel;
  modal.querySelector("#detail-history").textContent=p.history;
  modal.querySelector("#detail-year").textContent=p.year;
  modal.querySelector("#detail-confidence").textContent=p.confidence;
  modal.querySelector("#detail-specs").innerHTML=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]].map(([k,v])=>'<div class="spec-row"><span>'+k+'</span><b>'+v+'</b></div>').join("");
  const img=modal.querySelector("#detail-image");
- if(p.image){img.innerHTML='<img src="'+p.image+'" alt="IWC Portugieser Chronograph">'}else{img.innerHTML='<div class="official-visual-note">VISUEL OFFICIEL À CONSULTER<br><small>Ouvrez la fiche de la manufacture pour voir les photos du modèle exact.</small></div>'}
- const add=modal.querySelector("#detail-add");add.hidden=p.price===null;add.dataset.add=String(p.id);\n modal.querySelector("#detail-source").href=p.source;
- modal.querySelector("#detail-source").textContent="CONSULTER LA FICHE OFFICIELLE ↗";
+ img.innerHTML=p.image?'<img src="'+p.image+'" alt="IWC Portugieser Chronograph — visuel officiel">':'<div class="official-visual-note">PHOTOGRAPHIES DU MODÈLE<br><small>Consultez la galerie officielle de la manufacture pour voir les vues exactes de cette référence. Aucun visuel générique n’est présenté comme une photographie du modèle.</small></div>';
+ const add=modal.querySelector("#detail-add");add.hidden=p.price===null;add.dataset.add=String(p.id);
+ modal.querySelector("#detail-source").href=p.source;
  modal.classList.add("show");
 }
-
+function save(){localStorage.setItem("timelux-cart",JSON.stringify(cart));renderCart()}
+function renderCart(){
+ const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
+ document.querySelector("#cart-count").textContent=count;
+ document.querySelector("#cart-total").textContent=euro(total);
+ document.querySelector("#cart-items").innerHTML=cart.length?cart.map(x=>{const p=products.find(z=>z.id===x.id);if(!p)return "";return '<div class="cart-line"><div><h4>'+p.brand+' · '+p.name+'</h4><small>'+euro(p.price)+'</small><div class="qty"><button data-qty="'+p.id+'" data-delta="-1">−</button>'+x.qty+'<button data-qty="'+p.id+'" data-delta="1">+</button></div></div><b>'+euro(p.price*x.qty)+'</b></div>'}).join(""):'<div class="empty">Votre panier est encore vide.</div>';
+}
+document.addEventListener("click",e=>{
+ const detail=e.target.closest("[data-detail]");if(detail){openDetails(+detail.dataset.detail);return;}
+ const add=e.target.closest("[data-add]");if(add){const id=+add.dataset.add,p=products.find(x=>x.id===id);if(!p||p.price===null)return;const item=cart.find(x=>x.id===id);item?item.qty++:cart.push({id,qty:1});save();document.querySelector("#product-modal").classList.remove("show");openCart();return;}
+ const qty=e.target.closest("[data-qty]");if(qty){const item=cart.find(x=>x.id===+qty.dataset.qty);if(item){item.qty+=+qty.dataset.delta;if(item.qty<=0)cart=cart.filter(x=>x!==item);save();}}
+});
+document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;active=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
+document.querySelector("#search-input").addEventListener("input",renderProducts);
+const drawer=document.querySelector("#cart-drawer"),overlay=document.querySelector("#overlay");
+function openCart(){drawer.classList.add("open");overlay.classList.add("show")}
+function closeCart(){drawer.classList.remove("open");overlay.classList.remove("show")}
+document.querySelector("#cart-open").onclick=openCart;
+document.querySelector("#cart-close").onclick=closeCart;
+overlay.onclick=closeCart;
+document.querySelector("#detail-close").onclick=()=>document.querySelector("#product-modal").classList.remove("show");
+document.querySelector("#product-modal").addEventListener("click",e=>{if(e.target.id==="product-modal")e.currentTarget.classList.remove("show")});
+document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart()};
+document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
+document.querySelector("#checkout-form").addEventListener("submit",async e=>{
+ e.preventDefault();const message=document.querySelector("#form-message");
+ if(!dbReady){message.textContent="Le système de commande n’est pas activé : reliez Supabase avant d’envoyer une commande. Votre panier est conservé.";return;}
+ const data=Object.fromEntries(new FormData(e.target));
+ try{
+  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/rest/v1/rpc/place_order",{method:"POST",headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},body:JSON.stringify({p_customer:data,p_items:cart.map(x=>({id:x.id,qty:x.qty}))})});
+  const result=await response.json();if(!response.ok)throw new Error(result.message||"Database order failed");
+  message.textContent="Votre demande a été enregistrée. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";
+  cart=[];save();e.target.reset();
+ }catch(error){console.error(error);message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message;}
+});
+document.querySelector("#menu-toggle").onclick=()=>{const n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
+document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
+renderProducts();renderCart();
