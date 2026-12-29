@@ -38,3 +38,21 @@ jobs:
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
+
+      - name: Security invariants
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const config = fs.readFileSync('supabase-config.js', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/202612290004_security_hardening.sql', 'utf8');
+          const policy = fs.readFileSync('SECURITY.md', 'utf8');
+          const checks = [
+            ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
+            ['No service-role key in browser config', !/service[_-]?role|sb_secret_/i.test(config)],
+            ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
+            ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
+            ['Security operator guide', policy.includes('secret scanning')]
+          ];
+          for (const [name, ok] of checks) { if (!ok) throw new Error('Security check failed: ' + name); console.log('PASS:', name); }
+          NODE
