@@ -39,7 +39,10 @@ TIME-LUX/
 │   └── migrations/
 │       ├── 202612290001_timelux.sql
 │       ├── 202612290002_verified_catalogue.sql
-│       └── 202612290003_disable_legacy_demo_products.sql
+│       ├── 202612290003_disable_legacy_demo_products.sql
+│       ├── 202612290004_security_hardening.sql
+│       ├── 202612290005_server_only_order_rpc.sql
+│       └── 202612290006_order_rate_limit.sql
 └── .github/
     └── workflows/
         └── quality.yml
@@ -68,6 +71,7 @@ Le fichier `supabase-config.js` contient l'URL du projet. La clé publique `anon
    - `202612290003_disable_legacy_demo_products.sql`
    - `202612290004_security_hardening.sql`
    - `202612290005_server_only_order_rpc.sql`
+   - `202612290006_order_rate_limit.sql`
 5. Vérifier que les tables `products`, `orders`, `order_items` et la fonction RPC `place_order` existent.
 
 La migration 003 désactive les anciennes entrées de démonstration. Elle ne rend actifs que les produits dont le prix avait été renseigné dans la migration du catalogue vérifié. Les références dont le prix est « sur demande » ne sont pas disponibles au panier.
@@ -104,4 +108,4 @@ Les marques, photographies et contenus restent la propriété de leurs titulaire
 
 
 ## Sécurité
-Appliquer également `supabase/migrations/202612290004_security_hardening.sql` après les migrations 001–003. Cette migration durcit les droits RLS, interdit l'accès public direct aux commandes et lignes de commande, et valide strictement les demandes de commande côté base de données. Lire [SECURITY.md](SECURITY.md) avant toute mise en production : déployer la fonction Edge create-order, configurer les secrets et Turnstile, connecter le formulaire de commande, puis activer les protections du tableau de bord Supabase et de GitHub. La migration 005 interdit l'exécution de la RPC par les rôles navigateur ; le formulaire ne sera fonctionnel qu'après raccordement à la fonction Edge. La clé publique anon est visible par conception ; ne jamais publier de clé service_role ou secrète.
+Appliquer également `supabase/migrations/202612290004_security_hardening.sql` après les migrations 001–003. Cette migration durcit les droits RLS, interdit l'accès public direct aux commandes et lignes de commande, et valide strictement les demandes de commande côté base de données. Lire [SECURITY.md](SECURITY.md) avant toute mise en production : déployer la fonction Edge create-order, configurer les secrets (dont ALLOWED_HOSTNAME), renseigner la clé publique Turnstile dans supabase-config.js, puis activer les protections du tableau de bord Supabase et de GitHub. La passerelle exige Turnstile et limite à cinq demandes par adresse IP sur quinze minutes. Les migrations 005 et 006 interdisent l'exécution de la RPC par les rôles navigateur et ajoutent une limite de débit par IP ; le formulaire ne sera fonctionnel qu'après raccordement à la fonction Edge. La clé publique anon est visible par conception ; ne jamais publier de clé service_role ou secrète.
