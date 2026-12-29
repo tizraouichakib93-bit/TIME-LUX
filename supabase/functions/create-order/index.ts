@@ -4,10 +4,11 @@
 // Never expose any of these secrets in browser code.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") || "";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": allowedOrigin, "vary": "Origin" },
   });
 
 Deno.serve(async (req: Request) => {
@@ -28,12 +29,14 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  if (!supabaseUrl || !serviceKey || !turnstileSecret) return json({ error: "Order service is not configured" }, 503);
+  const allowedHostname = Deno.env.get("ALLOWED_HOSTNAME");
+  if (!supabaseUrl || !serviceKey || !turnstileSecret || !allowedHostname) return json({ error: "Order service is not configured" }, 503);
 
-  const length = Number(req.headers.get("content-length") || "0");
-  if (length > 12288) return json({ error: "Request too large" }, 413);
+  let rawBody: string;
+  try { rawBody = await req.text(); } catch { return json({ error: "Invalid request" }, 400); }
+  if (rawBody.length > 12288) return json({ error: "Request too large" }, 413);
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid request" }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request" }, 400);
 
   const token = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
@@ -56,7 +59,7 @@ Deno.serve(async (req: Request) => {
     });
     if (!verify.ok) return json({ error: "CAPTCHA verification unavailable" }, 503);
     const result = await verify.json();
-    if (result.success !== true) return json({ error: "CAPTCHA verification failed" }, 403);
+    if (result.success !== true || result.hostname !== allowedHostname) return json({ error: "CAPTCHA verification failed" }, 403);
   } catch { return json({ error: "CAPTCHA verification unavailable" }, 503); }
 
   try {
