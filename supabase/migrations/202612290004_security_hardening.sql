@@ -8,12 +8,8 @@ create policy "Public can read active products" on public.products for select to
 revoke all on table public.orders, public.order_items from anon, authenticated;
 revoke insert, update, delete, truncate, references, trigger on table public.products from anon, authenticated;
 grant select on table public.products to anon, authenticated;
-do $$
-declare p record;
-begin
- for p in select schemaname,tablename,policyname from pg_policies where schemaname='public' and tablename in ('orders','order_items')
- loop execute format('drop policy %I on %I.%I',p.policyname,p.schemaname,p.tablename); end loop;
-end $$;
+-- Keep unrelated owner/admin policies intact. Revoked browser grants plus RLS
+-- (with no anon/authenticated policies) deny direct customer-data access.
 create or replace function public.place_order(p_customer jsonb, p_items jsonb)
 returns jsonb language plpgsql security definer
 set search_path = pg_catalog, public
