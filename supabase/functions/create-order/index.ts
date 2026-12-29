@@ -1,0 +1,71 @@
+// TIME LUX order gateway — deploy as Supabase Edge Function: create-order
+// Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+// TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (exact production origin).
+// Never expose any of these secrets in browser code.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+Deno.serve(async (req: Request) => {
+  const origin = Deno.env.get("ALLOWED_ORIGIN");
+  const requestOrigin = req.headers.get("origin");
+  if (req.method === "OPTIONS") {
+    if (!origin || requestOrigin !== origin) return new Response(null, { status: 403 });
+    return new Response(null, { status: 204, headers: {
+      "access-control-allow-origin": origin,
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "authorization, apikey, content-type",
+      "vary": "Origin",
+    }});
+  }
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!origin || requestOrigin !== origin) return json({ error: "Origin not allowed" }, 403);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (!supabaseUrl || !serviceKey || !turnstileSecret) return json({ error: "Order service is not configured" }, 503);
+
+  const length = Number(req.headers.get("content-length") || "0");
+  if (length > 12288) return json({ error: "Request too large" }, 413);
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request" }, 400);
+
+  const token = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
+  const customer = body.customer;
+  const items = body.items;
+  if (!token || token.length > 2048 || !customer || typeof customer !== "object" ||
+      Array.isArray(customer) || !Array.isArray(items) || items.length < 1 || items.length > 10) {
+    return json({ error: "Invalid order details or CAPTCHA" }, 400);
+  }
+
+  const ip = req.headers.get("cf-connecting-ip") || "";
+  const form = new URLSearchParams({ secret: turnstileSecret, response: token });
+  if (ip) form.set("remoteip", ip);
+  try {
+    const verify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: form,
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!verify.ok) return json({ error: "CAPTCHA verification unavailable" }, 503);
+    const result = await verify.json();
+    if (result.success !== true) return json({ error: "CAPTCHA verification failed" }, 403);
+  } catch { return json({ error: "CAPTCHA verification unavailable" }, 503); }
+
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { headers: { "x-application-name": "time-lux-order-gateway" } },
+    });
+    const { data, error } = await supabase.rpc("place_order", { p_customer: customer, p_items: items });
+    if (error || !data || typeof data.order_id !== "string") return json({ error: "Order could not be created" }, 400);
+    return json({ order_id: data.order_id, total: data.total, status: "pending" });
+  } catch { return json({ error: "Order service temporarily unavailable" }, 503); }
+});
