@@ -53,6 +53,9 @@ jobs:
           console.log('Validated catalogue entries:', count);
           NODE
 
+      - name: Report catalogue completeness (informational until licensed assets are supplied)
+        run: node scripts/audit-catalogue.mjs
+
       - name: Security invariants
         run: |
           node <<'NODE'
