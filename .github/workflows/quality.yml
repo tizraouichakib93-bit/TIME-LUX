@@ -67,7 +67,7 @@ jobs:
           const supabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
           const checks = [
             ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
-            ['No unsafe HTML parsing', !/\\.innerHTML\\s*=|insertAdjacentHTML\\s*\\(/.test(app)],
+            ['No unsafe HTML parsing', !/\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(app)],
             ['DOM nodes built with safe text APIs', app.includes('document.createElement(tag)') && app.includes('node.append(') && app.includes('.textContent=')],
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
             ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
