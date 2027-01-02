@@ -46,6 +46,7 @@ TIME-LUX/
 │   └── infrastructure/
 │       ├── browser/cart-storage.js
 │       └── http/order-gateway.js
+│   └── presentation/checkout/checkout-controller.js
 ├── tests/                          # Node built-in unit tests
 ├── scripts/
 ├── supabase/
@@ -62,7 +63,7 @@ TIME-LUX/
 - **Domain:** pure policies and catalogue data; no DOM, network, browser storage or Supabase dependencies.
 - **Application:** use cases coordinate domain rules with gateway interfaces.
 - **Infrastructure:** browser storage and HTTP adapters implement external boundaries.
-- **Presentation:** DOM rendering and event handling are still concentrated in `app.js`; controller extraction is a planned next step.
+- **Presentation:** the checkout form lifecycle is isolated in a presentation controller; catalogue rendering and remaining event handlers are still in `app.js` and will be migrated next.
 - **Backend:** the Edge Function is the public order boundary; PostgreSQL owns authoritative prices, persistence and access control.
 
 ### SOLID / Clean Architecture direction
