@@ -4,7 +4,7 @@
 [general]
 root = "."
 port = 8080
-security-headers = false
+security-headers = true
 directory-listing = false
 compression = true
 
