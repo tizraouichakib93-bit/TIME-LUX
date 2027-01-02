@@ -61,7 +61,7 @@
     if (!response.ok) {
       const error = new Error("Authentication request failed");
       error.code = result.error_code || result.code || "";
-      error.description = result.msg || result.message || result.error_description || "";
+      error.description = result.msg || result.message || result.error_description || result.error || "";\n      error.status = response.status;
       throw error;
     }
     return result;
