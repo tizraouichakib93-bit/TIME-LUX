@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - fix/audit-wasmer-security-performance
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: write
@@ -19,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -41,5 +43,5 @@ jobs:
             echo "No generated changes."
           else
             git commit -m "Build optimized browser bundle and isolated public site"
-            git push origin HEAD:${{ github.ref_name }}
+            git push origin HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}
           fi
