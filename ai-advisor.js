@@ -1,3 +1,5 @@
+// Recommendations are scored locally against catalogue attributes; prompts are not sent to a remote API.
+// Keeping the score explainable makes each suggested match auditable and deterministic.
 // Recommendations are scored locally against the catalogue; customer prompts are not sent to a remote API.
 // Keep scoring explainable so each displayed match can be traced to explicit product attributes.
 // TIME LUX — Local Private AI Watch Advisor (supports EN, FR, and Arabic prompts)
