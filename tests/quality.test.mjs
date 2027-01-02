@@ -380,3 +380,36 @@ test("background clock and hero timers pause while the page is hidden and resume
   assert.match(app, /if \(clockTimer \|\| document\.hidden\) return/);
   assert.match(app, /if \(reducedMotion \|\| heroTimer \|\| document\.hidden\) return/);
 });
+
+
+test("Supabase account module is loaded before bootstrap and initialized once", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  const app = fs.readFileSync("app.js", "utf8");
+  assert.ok(html.indexOf("features/auth.js") > html.indexOf("features/events.js"));
+  assert.ok(html.indexOf("features/auth.js") < html.indexOf("app.js"));
+  assert.match(app, /window\.TIME_LUX_AUTH\?\.init\(\)/);
+  assert.equal((html.match(/id="account-open"/g) || []).length, 1);
+  assert.equal((html.match(/id="admin-modal"/g) || []).length, 1);
+});
+
+test("account module never trusts client metadata for administrator privileges", () => {
+  const auth = fs.readFileSync("features/auth.js", "utf8");
+  const migration = fs.readFileSync("supabase/migrations/202701020008_auth_admin_roles.sql", "utf8");
+  assert.match(auth, /admin_users\?select=user_id/);
+  assert.match(auth, /isAdmin = Array\.isArray\(rows\)/);
+  assert.doesNotMatch(auth, /user_metadata|app_metadata|role\s*===\s*["']admin/i);
+  assert.match(auth, /sessionStorage/);
+  assert.match(migration, /alter table public\.admin_users enable row level security/i);
+  assert.match(migration, /using \(user_id = \(select auth\.uid\(\)\)\)/i);
+  assert.match(migration, /grant update \(status\) on public\.orders to authenticated/i);
+  assert.match(migration, /Admins can read customer orders/);
+  assert.match(migration, /Admins can read order items/);
+  assert.match(migration, /revoke all on table public\.admin_users from public, anon, authenticated/i);
+});
+
+test("ordinary users cannot self-promote or directly access customer orders", () => {
+  const migration = fs.readFileSync("supabase/migrations/202701020008_auth_admin_roles.sql", "utf8");
+  assert.doesNotMatch(migration, /grant\s+(?:insert|update|delete|all)\s+on\s+(?:table\s+)?public\.admin_users\s+to\s+(?:anon|authenticated)/i);
+  assert.match(migration, /using \(\(select public\.is_time_lux_admin\(\)\)\)/i);
+  assert.match(migration, /with check \(\(select public\.is_time_lux_admin\(\)\)\)/i);
+});

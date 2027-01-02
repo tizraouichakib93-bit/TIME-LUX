@@ -61,6 +61,8 @@
     <button class="icon-btn" id="search-toggle" type="button" aria-label="Rechercher">⌕</button>
     <button class="icon-btn fav-nav-btn" id="fav-jump" type="button" aria-label="Favoris">♥ <span class="mini-count" id="fav-count">0</span></button>
     <button class="cart-btn" id="cart-open" type="button"><span class="cart-label" data-i18n="actions.cart">PANIER</span> <span class="cart-badge" id="cart-count">0</span></button>
+    <button class="account-btn" id="account-open" type="button">CONNEXION</button>
+    <button class="admin-nav-btn" id="admin-open" type="button" hidden>ADMIN</button>
     <button class="menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   </div>
 </header>
@@ -409,6 +411,47 @@
   <p id="concierge-message" class="form-message" role="status" aria-live="polite"></p>
 </div>
 
+<!-- Supabase account access and database-backed administrator console -->
+<div class="modal account-modal" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+  <button type="button" class="modal-close" id="account-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow">TIME LUX · ESPACE PRIVÉ</p>
+  <h2 id="account-title">Votre compte</h2>
+  <p class="account-status" id="account-status">Non connecté</p>
+  <div id="account-signed-out">
+    <form id="account-login-form" class="account-form" novalidate>
+      <h3>Connexion</h3>
+      <label for="account-login-email">Adresse e-mail</label>
+      <input id="account-login-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+      <label for="account-login-password">Mot de passe</label>
+      <input id="account-login-password" type="password" name="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+      <button class="gold-btn full" type="submit">Se connecter</button>
+    </form>
+    <div class="account-divider">OU</div>
+    <form id="account-signup-form" class="account-form" novalidate>
+      <h3>Créer un compte</h3>
+      <label for="account-signup-email">Adresse e-mail</label>
+      <input id="account-signup-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+      <label for="account-signup-password">Mot de passe · 10 caractères minimum</label>
+      <input id="account-signup-password" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+      <button class="ghost-btn full" type="submit">Créer mon compte</button>
+    </form>
+  </div>
+  <div id="account-signed-in" hidden>
+    <p>Vous êtes connecté à TIME LUX.</p>
+    <button class="ghost-btn full" id="account-signout" type="button">Se déconnecter</button>
+  </div>
+  <p id="account-message" class="form-message" role="status" aria-live="polite"></p>
+</div>
+
+<div class="modal admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+  <button type="button" class="modal-close" id="admin-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow">TIME LUX · ADMINISTRATION</p>
+  <h2 id="admin-title">Commandes clients</h2>
+  <p class="admin-notice">Accès réservé aux comptes explicitement autorisés dans Supabase.</p>
+  <button type="button" class="ghost-btn admin-refresh" id="admin-refresh">Actualiser les commandes</button>
+  <div id="admin-orders" class="admin-orders" aria-live="polite"></div>
+</div>
+
 <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -427,6 +470,7 @@
 <script src="features/product-details.js?v=20270102-v2"></script>
 <script src="features/commerce.js?v=20270102-v2"></script>
 <script src="features/events.js?v=20270102-v2"></script>
-<script src="app.js?v=20270102-v3"></script>
+<script src="features/auth.js?v=20270102-v1"></script>
+<script src="app.js?v=20270102-v4"></script>
 </body>
 </html>
