@@ -319,6 +319,20 @@ test("hero canvas pauses when hidden or outside the viewport and caps render res
 });
 
 
+test("product card tilt coalesces pointer updates and cancels stale frames on exit", () => {
+  const catalogue = fs.readFileSync("features/catalogue.js", "utf8");
+  const start = catalogue.indexOf("function attachTilt(card)");
+  const end = catalogue.indexOf("\n}\n\n// Product Card", start) + 2;
+  const implementation = catalogue.slice(start, end);
+  assert.match(implementation, /let pointerX = 0/);
+  assert.match(implementation, /let pointerY = 0/);
+  assert.match(implementation, /if \(raf\) return/);
+  assert.match(implementation, /cancelAnimationFrame\(raf\)/);
+  assert.match(implementation, /addEventListener\("pointerleave", resetTilt\)/);
+  assert.match(implementation, /addEventListener\("pointercancel", resetTilt\)/);
+  assert.match(implementation, /Math\.max\(0, Math\.min\(1,/);
+});
+
 test("custom cursor animation runs only while the pointer is moving", () => {
   const app = fs.readFileSync("app.js", "utf8");
   const start = app.indexOf("// Custom Gold Cursor Halo");
