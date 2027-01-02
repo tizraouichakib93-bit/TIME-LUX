@@ -24,6 +24,9 @@ test("browser authentication never trusts client metadata or stores sessions per
   assert.doesNotMatch(auth, /innerHTML|insertAdjacentHTML/);
   assert.match(auth, /admin_users\?select=user_id/);
   assert.match(auth, /if \(!isAdmin\) return/);
+  assert.match(auth, /async function resolveRoleSafely\(\)/);
+  assert.equal((auth.match(/await resolveRoleSafely\(\)/g) || []).length, 2,
+    "signup and sign-in must remain successful when the supplementary admin lookup fails");
 });
 
 test("database grants administrator access through an explicit UUID allow-list and RLS", () => {
