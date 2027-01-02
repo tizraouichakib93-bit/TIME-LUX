@@ -212,9 +212,24 @@ jobs:
 
           const auditPath = path.join(root, "scripts/audit-catalogue.mjs");
           let audit = fs.readFileSync(auditPath, "utf8");
-          if (!audit.includes(oldLoad)) throw new Error("Catalogue audit loader was not found.");
-          audit = audit.replace(oldLoad, newLoad);
+          const oldAuditLoad = 'vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), ctx);';
+          const newAuditLoad = 'for (const file of ["data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), ctx);';
+          if (!audit.includes(oldAuditLoad)) throw new Error("Catalogue audit loader was not found.");
+          audit = audit.replace(oldAuditLoad, newAuditLoad);
           fs.writeFileSync(auditPath, audit);
+
+          // Keep the architecture map aligned with the new composition roots.
+          const readmePath = path.join(root, "README.md");
+          let readme = fs.readFileSync(readmePath, "utf8");
+          readme = readme.replace(
+            '| `data/watches.js` | Source de vérité des 60 références et du studio |',
+            '| `data/studio.js` | Données du studio local à dix vues |\n| `data/watches-core.js` | Références catalogue 1 à 30 |\n| `data/watches-extended.js` | Références catalogue 31 à 60 |\n| `data/watches.js` | Composition ordonnée des deux blocs catalogue |'
+          );
+          readme = readme.replace(
+            '| `i18n.js` | Dictionnaire français/anglais |',
+            '| `i18n/fr.js` | Dictionnaire français |\n| `i18n/en.js` | Dictionnaire anglais |\n| `i18n.js` | Composition des deux dictionnaires, API publique inchangée |'
+          );
+          fs.writeFileSync(readmePath, readme);
 
           // Locale composition is checked explicitly to prevent an incomplete split.
           const localeTest = `
