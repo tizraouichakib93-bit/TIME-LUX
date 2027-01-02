@@ -1,4 +1,8 @@
+// Persists only the validated cart representation exposed by the catalogue state module.
+// The browser cart is a convenience view and never substitutes for server validation.
 function saveCart() { saveStore("timelux-cart-v3", cart); renderCart(); }
+// Renders cart rows from canonical product records and validated quantities.
+// Missing product IDs are skipped so stale browser storage cannot create phantom items.
 function renderCart() {
   const t = dict().cart;
   const verifiedLines = [];
@@ -47,6 +51,8 @@ function renderCart() {
 }
 
 // Compare Bar & Matrix
+// Updates the comparison summary from the current unique product ID set.
+// The rendered count is derived from state rather than trusted from the DOM.
 function renderCompareBar() {
   ui.compareBar.classList.toggle("show", compareIds.length > 0);
   const items = compareIds.map(id => products.find(p => p.id === id)).filter(Boolean);
