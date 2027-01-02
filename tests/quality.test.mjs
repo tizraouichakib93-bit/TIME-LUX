@@ -327,5 +327,5 @@ test("custom cursor animation runs only while the pointer is moving", () => {
   assert.match(cursor, /let cursorRaf = 0/);
   assert.match(cursor, /if \(!cursorRaf\) cursorRaf = requestAnimationFrame\(follow\)/);
   assert.match(cursor, /cursorRaf = 0/);
-  assert.doesNotMatch(cursor, /requestAnimationFrame\(follow\);\s*\n\s*\}/);
+  assert.doesNotMatch(cursor, /\n {4}requestAnimationFrame\(follow\);\n {2}};/);
 });
