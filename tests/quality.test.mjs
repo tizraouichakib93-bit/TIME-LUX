@@ -457,3 +457,10 @@ test("the long catalogue and locale monoliths are replaced by role-based source 
   assert.ok(fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).length === 16);
   assert.ok(fs.existsSync("data/studio.js"));
 });
+
+test("build dependencies are pinned and only Sharp's reviewed install script is allowed", () => {
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  assert.equal(pkg.devDependencies.sharp, "0.33.5");
+  assert.equal(pkg.devDependencies.terser, "5.39.0");
+  assert.equal(pkg.allowScripts["sharp@0.33.5"], true);
+});
