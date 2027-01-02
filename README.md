@@ -20,7 +20,7 @@
 
 ## Architecture actuelle
 
-Le site est statique et ne nécessite pas de compilation. Les responsabilités sont séparées en couches `core`, `data` et `features`; les scripts classiques sont chargés explicitement dans l'ordre de leurs dépendances.
+Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le build assemble les scripts classiques dans un seul bundle minifié (`app.min.js`) afin de conserver leur portée globale historique tout en réduisant les requêtes du navigateur. Le catalogue est séparé par maison et les dictionnaires par langue.
 
 | Fichier | Responsabilité |
 |---|---|
@@ -37,8 +37,13 @@ Le site est statique et ne nécessite pas de compilation. Les responsabilités s
 | `features/commerce.js` | Panier, comparateur et tiroirs de commande |
 | `features/events.js` | Délégation des clics, formulaires et événements clavier |
 | `features/auth.js` | Authentification Supabase et console Admin |
-| `data/watches.js` | Source de vérité des 60 références et du studio |
-| `i18n.js` | Dictionnaire français/anglais |
+| `data/catalog/brands/` | Références du catalogue, séparées par maison |
+| `data/studio.js` | Données du studio TIME LUX |
+| `i18n/` | Dictionnaires français et anglais séparés |
+| `scripts/client-files.mjs` | Ordre unique des scripts navigateur |
+| `scripts/build-client.mjs` | Bundle navigateur minifié |
+| `scripts/build-public.mjs` | Paquet public isolé pour Wasmer |
+| `scripts/optimize-studio-images.mjs` | Conversion WebP des images locales |
 | `ai-advisor.js` | Moteur local de recommandation |
 | `supabase-config.js` | URL et clés publiques uniquement |
 | `supabase/functions/create-order/` | Passerelle de commande côté serveur |
@@ -96,7 +101,7 @@ La migration SQL n’est pas appliquée automatiquement par GitHub. L’accès A
 
 ### En-têtes HTTP
 
-Le fichier `_headers` documente la politique HSTS, CSP, anti-MIME-sniffing, anti-clickjacking et Referrer-Policy. **GitHub Pages n'applique pas le fichier `_headers`**. Les contrôles CI vérifient la configuration du fichier, pas les en-têtes réellement servis. Il faut utiliser un hébergeur ou un proxy qui applique ces règles, puis vérifier la réponse HTTPS de production.
+Le manifeste `wasmer.toml` monte uniquement le dossier `public/` et `settings/`. Le serveur sert `/public` et lit `settings/config.toml`, qui configure les en-têtes HSTS, CSP, anti-MIME-sniffing, anti-clickjacking et Referrer-Policy. Le test HTTPS de production reste nécessaire pour confirmer les en-têtes réellement servis.
 
 ### Supabase et paiements
 
