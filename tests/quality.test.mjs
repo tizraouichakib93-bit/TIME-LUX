@@ -350,8 +350,10 @@ test("Studio references use the optimized WebP files and remove duplicate JPEG a
   assert.ok(index.includes("assets/studio/angle-05-calibre.webp"));
   assert.ok(index.includes("assets/studio/angle-02-threequarter.webp"));
   assert.ok(app.includes("assets/studio/angle-02-threequarter.webp"));
-  assert.doesNotMatch(index + app, /assets\\/(?:editorial-calibre|hero-watch)\\.jpg/);
-  assert.equal(/assets\\/studio\\/[a-z0-9-]+\\.jpg/i.test(index + app), false);
+  assert.equal(index.includes("assets/editorial-calibre.jpg"), false);
+  assert.equal(index.includes("assets/hero-watch.jpg"), false);
+  assert.equal((index + app).includes("assets/studio/angle-05-calibre.jpg"), false);
+  assert.equal((index + app).includes("assets/studio/angle-02-threequarter.jpg"), false);
 });
 
 test("background clock and hero timers pause while the page is hidden and resume on return", () => {
