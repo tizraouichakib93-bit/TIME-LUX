@@ -1,4 +1,6 @@
 // Studio 10-Angle Showcase
+// Renders the ten-view studio from the dedicated local studio data module.
+// Image loading stays lazy so the first screen is not blocked by below-the-fold frames.
 function renderStudio() {
   const t = dict().studio;
   const frames = studioShowcase.frames || [];
@@ -26,6 +28,8 @@ function renderStudio() {
 }
 
 // Timeline
+// Builds the historical timeline from catalogue metadata without changing source records.
+// All user-visible copy is inserted as text, not interpreted as markup.
 function renderTimeline() {
   $("#timeline-track").replaceChildren(...TIMELINE_DATA.map(item => {
     const p = products.find(x => x.id === item.id);
@@ -52,6 +56,8 @@ function renderBook() {
 }
 
 // Tilt Helper
+// Coalesces pointer movement into one animation-frame update for each product card.
+// Pointer exit and cancellation reset transforms and release any pending frame.
 function attachTilt(card) {
   if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
   let raf = 0;
@@ -131,6 +137,8 @@ function productCard(p, index) {
   return card;
 }
 
+// Delegates filtering and sorting to the pure catalogue query module.
+// A fresh result list is returned so the canonical catalogue order remains unchanged.
 function getFilteredProducts() {
   return window.TIME_LUX_CATALOG_QUERY.filterProducts(products, {
     category: activeCategory,
@@ -143,6 +151,8 @@ function getFilteredProducts() {
   });
 }
 
+// Reconciles visible product cards with the current filters and search state.
+// Card actions remain delegated through stable data attributes.
 function renderProducts() {
   const t = dict().collection;
   const list = getFilteredProducts();
