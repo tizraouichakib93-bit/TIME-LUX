@@ -338,7 +338,7 @@ test("background clock and hero timers pause while the page is hidden and resume
   assert.match(app, /function startHeroRotation\(\)/);
   assert.match(app, /function stopHeroRotation\(\)/);
   assert.match(app, /document\.addEventListener\(["']visibilitychange["']/);
-  const visibility = app.slice(app.indexOf('document.addEventListener("visibilitychange"'), app.indexOf("startClock();", app.indexOf('document.addEventListener("visibilitychange"')));
+  const visibility = app.slice(app.indexOf('document.addEventListener("visibilitychange"'), app.indexOf("\\nstartClock();", app.indexOf('document.addEventListener("visibilitychange"')));
   assert.match(visibility, /if \(document\.hidden\)/);
   assert.match(visibility, /stopClock\(\)/);
   assert.match(visibility, /stopHeroRotation\(\)/);
