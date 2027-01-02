@@ -150,6 +150,26 @@
     setVisible();
   }
 
+  // Map provider failures to actionable messages without exposing raw backend details.
+  function authFailureMessage(error, action) {
+    const code = String(error?.code || "").toLowerCase();
+    const status = Number(error?.status || 0);
+    const creating = action === "signup";
+    if (code === "email_not_confirmed") return "Confirmez votre adresse e-mail avant de vous connecter.";
+    if (code === "invalid_credentials") return "Adresse e-mail ou mot de passe incorrect.";
+    if (code === "user_already_exists" || code === "email_exists") return "Un compte existe déjà avec cette adresse. Connectez-vous plutôt.";
+    if (code === "weak_password") return "Mot de passe trop faible. Choisissez un mot de passe plus robuste.";
+    if (code === "email_address_invalid") return "L’adresse e-mail n’est pas valide.";
+    if (code === "over_email_send_rate_limit" || status === 429) return "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
+    if (status >= 500) return "Le service de comptes rencontre un problème temporaire. Réessayez plus tard.";
+    if (error?.name === "AbortError" || error?.name === "TimeoutError" || error instanceof TypeError) {
+      return "Connexion au service impossible. Vérifiez votre connexion Internet et réessayez.";
+    }
+    return creating
+      ? "Création impossible. Vérifiez l’adresse e-mail et le mot de passe, puis réessayez."
+      : "Connexion impossible. Vérifiez vos identifiants, puis réessayez.";
+  }
+
   async function signIn(event) {
     event.preventDefault();
     if (busy) return;
@@ -170,9 +190,7 @@
       message(output, isAdmin ? "Connexion administrateur réussie." : "Connexion réussie.");
       form.reset();
     } catch (error) {
-      message(output, error.code === "email_not_confirmed"
-        ? "Confirmez votre adresse e-mail avant de vous connecter."
-        : "Connexion impossible. Vérifiez vos identifiants ou réessayez.", true);
+      message(output, authFailureMessage(error, "login"), true);
     } finally { busy = false; button.disabled = false; }
   }
 
@@ -199,9 +217,7 @@
       }
       form.reset();
     } catch (error) {
-      const detail = error.description || error.message || "Erreur réseau inconnue";
-      const code = error.code ? " [" + error.code + "]" : "";
-      message(output, "Création impossible" + code + " : " + detail, true);
+      message(output, authFailureMessage(error, "signup"), true);
     } finally { busy = false; button.disabled = false; }
   }
 
