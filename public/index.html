@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://adm-horloger.com https://api.esquirehk.com https://api.lamaisonmonaco.com https://assets.voila.id https://azzamwatches.com https://cartiermx.vtexassets.com https://cdn.hodinkee.com https://cdn.shopify.com https://cdn.swisswatchexpo.com https://cdn.thehourglass.com https://cdn.thewatchpages.com https://cdn.watchbase.com https://cdn2.ethoswatches.com https://content.thewosgroup.com https://d1geppxuygvllu.cloudfront.net https://delugs.com https://dynamicmedia.audemarspiguet.com https://empireluxury.vn https://firstclasstimepieces.com https://genevawatchco.com https://hodinkee-production.s3.amazonaws.com https://ijl.ca https://images.hbjo-online.com https://img.chrono24.com https://img.iwc.com https://img.jaeger-lecoultre.com https://img.thehourglass.com https://jaeger-lecoultre.rokka.io https://kennedy.com.au https://lunns.com https://media.rolex.com https://media.tudorwatch.com https://patek-res.cloudinary.com https://piazo.jp https://res.cloudinary.com https://sands-uae.com https://sothebys-md.brightspotcdn.com https://swisstime.co https://tiedex.co.uk https://watchmydiamonds.com https://worldtechno.net https://wristaficionado.com https://www.clemvercammen.be https://www.datocms-assets.com https://www.hanak-brno.cz https://www.horando.de https://www.kamine.co.jp https://www.my-watchsite.com https://www.rueschenbeck.de https://www.watchclub.com https://www.watchconnect.com.au https://www.watchesofswitzerland.com https://api.ecom.longines.com https://ad.kapoorwatch.com https://amighini.it https://www.hughrice.co.uk; connect-src 'self' https://maiglsltlzbywtlmrvjm.supabase.co https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self'; media-src 'self'">
+<meta name="description" content="TIME LUX — plateforme bilingue de haute horlogerie, 60 montres réelles, Atelier 10 vues, Conseiller IA, tarifs en EUR (€) et sécurité Zero-Trust.">
+<title>TIME LUX — Atelier Haute Horlogerie</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20270102-v2">
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <svg class="balance-wheel" viewBox="0 0 120 120" width="92" height="92" aria-hidden="true">
+      <circle class="bw-outer" cx="60" cy="60" r="52"/>
+      <circle class="bw-inner" cx="60" cy="60" r="38"/>
+      <line class="bw-spoke" x1="60" y1="8" x2="60" y2="112"/>
+      <line class="bw-spoke" x1="8" y1="60" x2="112" y2="60"/>
+      <line class="bw-spoke" x1="23" y1="23" x2="97" y2="97"/>
+      <circle class="bw-ruby" cx="60" cy="60" r="5"/>
+    </svg>
+    <span class="preloader-word">TIME <b>LUX</b></span>
+    <span class="preloader-sub">GENEVA ATELIER · 28,800 VPH</span>
+  </div>
+</div>
+
+<div class="announcement" id="announcement-bar">ATELIER DE HAUTE HORLOGERIE · 60 MONTRES · 16 MAISONS · ATELIER 10 VUES · CONSEILLER IA · APERÇU LOCAL</div>
+
+<header class="header" id="site-header">
+  <a class="brand" href="#">
+    <span class="brand-mark">T</span>
+    <span>TIME <b>LUX</b><small data-i18n="brandSub">GENEVA ATELIER · EST. 2026</small></span>
+  </a>
+  <nav id="main-nav" aria-label="Primary navigation">
+    <a href="#collection" data-i18n="nav.collection">Collection</a>
+    <a href="#ai-advisor" data-i18n="nav.ai">Conseiller IA</a>
+    <a href="#studio" data-i18n="nav.studio">Studio</a>
+    <a href="#timeline" data-i18n="nav.timeline">Histoire</a>
+    <a href="#security" data-i18n="nav.security">Sécurité</a>
+    <a href="#book" data-i18n="nav.book">Le Livre</a>
+  </nav>
+  <div class="header-actions">
+    <div class="geneva-clock" id="geneva-clock" aria-label="Geneva live time">
+      <span class="clock-dot" aria-hidden="true"></span>
+      <span data-i18n="clockLabel">GENÈVE</span>
+      <b id="clock-time">--:--:--</b>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button type="button" class="lang-btn active" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="icon-btn" id="search-toggle" type="button" aria-label="Rechercher">⌕</button>
+    <button class="icon-btn fav-nav-btn" id="fav-jump" type="button" aria-label="Favoris">♥ <span class="mini-count" id="fav-count">0</span></button>
+    <button class="cart-btn" id="cart-open" type="button"><span class="cart-label" data-i18n="actions.cart">PANIER</span> <span class="cart-badge" id="cart-count">0</span></button>
+    <button class="account-btn" id="account-open" type="button">CONNEXION</button>
+    <button class="admin-nav-btn" id="admin-open" type="button" hidden>ADMIN</button>
+    <button class="menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main>
+  <!-- FLAGSHIP DARK-OBSIDIAN HERO -->
+  <section class="hero" id="hero">
+    <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="eyebrow reveal-hero" data-i18n="hero.eyebrow">HAUTE HORLOGERIE INTERNATIONALE · V2 FLAGSHIP</p>
+      <h1 class="reveal-hero">
+        <span id="hero-line-1">L’horlogerie,</span><br>
+        <i id="hero-italic">sublimée.</i>
+      </h1>
+      <p class="hero-text reveal-hero" data-i18n="hero.text"></p>
+      <div class="hero-cta-row reveal-hero">
+        <a class="gold-btn" href="#collection"><span data-i18n="actions.discover">EXPLORER LES 60 PIÈCES</span> <span>↗</span></a>
+        <a class="ghost-light-btn" href="#ai-advisor"><span class="ai-spark">✦</span> <span data-i18n="actions.askAi">CONSEILLER IA</span></a>
+        <a class="ghost-light-btn" href="#studio"><span data-i18n="actions.exploreStudio">STUDIO 10 VUES</span></a>
+      </div>
+      <div class="hero-note reveal-hero"><span class="line"></span> <span data-i18n="hero.note"></span></div>
+    </div>
+
+    <div class="hero-showcase" id="hero-showcase">
+      <div class="hero-stage-ring" aria-hidden="true">
+        <svg class="hero-dial-svg" viewBox="0 0 420 420">
+          <circle class="dial-ring" cx="210" cy="210" r="196"/>
+          <circle class="dial-ring-dashed" cx="210" cy="210" r="176"/>
+          <circle class="dial-ring-fine" cx="210" cy="210" r="142"/>
+          <g class="dial-ticks">
+            <line x1="210" y1="16" x2="210" y2="34"/>
+            <line x1="210" y1="386" x2="210" y2="404"/>
+            <line x1="16" y1="210" x2="34" y2="210"/>
+            <line x1="386" y1="210" x2="404" y2="210"/>
+          </g>
+          <g class="second-hand-group">
+            <line class="second-hand" x1="210" y1="238" x2="210" y2="40"/>
+            <circle class="second-cap" cx="210" cy="210" r="4"/>
+          </g>
+        </svg>
+      </div>
+      <button type="button" class="hero-watch-btn" id="hero-watch-btn" aria-label="Open featured watch Atelier">
+        <img id="hero-img" src="assets/studio/angle-02-threequarter.jpg" alt="Featured timepiece" referrerpolicy="no-referrer" fetchpriority="high" decoding="async">
+      </button>
+      <div class="hero-float-card">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div>
+          <small data-i18n="hero.badgeTop">SÉLECTION PHARE</small>
+          <b id="hero-piece-name">TIME LUX Concept Octogonal</b>
+          <span id="hero-piece-price">Studio 10/10</span>
+        </div>
+      </div>
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Featured watches"></div>
+    </div>
+  </section>
+
+  <!-- METRICS BAR -->
+  <section class="metrics-bar" id="metrics">
+    <div class="metric reveal"><b class="counter" data-target="60">60</b><span data-i18n="stats.refsLabel"></span></div>
+    <div class="metric reveal"><b class="counter" data-target="16">16</b><span data-i18n="stats.maisonsLabel"></span></div>
+    <div class="metric reveal"><b class="counter" data-target="600">600</b><span data-i18n="stats.viewsLabel"></span></div>
+    <div class="metric reveal"><b>28,800</b><span data-i18n="stats.beatLabel"></span></div>
+  </section>
+
+  <!-- TRUST MARQUEE -->
+  <section class="trust-strip" aria-label="Standards">
+    <div class="marquee-track" id="trust-track"></div>
+  </section>
+
+  <!-- MAISONS QUICK FILTER RIBBON -->
+  <section class="maisons-ribbon" aria-label="Prestigious Maisons">
+    <div class="maisons-track" id="maisons-track"></div>
+  </section>
+
+  <!-- PRIVATE AI WATCH ADVISOR -->
+  <section class="ai-section section" id="ai-advisor">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="advisor.eyebrow"></p>
+        <h2><span id="ai-line-1">Conseiller</span> <i id="ai-italic">IA privé.</i></h2>
+      </div>
+      <p data-i18n="advisor.subtitle"></p>
+    </div>
+
+    <div class="ai-console reveal">
+      <form class="ai-form" id="ai-form">
+        <span class="ai-console-icon" aria-hidden="true">✦</span>
+        <input id="ai-input" type="search" maxlength="240" autocomplete="off" placeholder="Ex : montre de plongée Rolex sous 15 000 €…">
+        <button type="submit" class="gold-btn"><span data-i18n="advisor.submit">RECOMMANDER</span> <span>↗</span></button>
+      </form>
+
+      <div class="ai-controls">
+        <label><span data-i18n="advisor.styleLabel">UNIVERS</span><select id="ai-style"></select></label>
+        <label><span data-i18n="advisor.budgetLabel">BUDGET EUR (€)</span><select id="ai-budget"></select></label>
+        <label><span data-i18n="advisor.occasionLabel">OCCASION</span><select id="ai-occasion"></select></label>
+      </div>
+
+      <div class="ai-chips" id="ai-chips"></div>
+
+      <div class="ai-results-wrap">
+        <div class="ai-results-head">
+          <h3 data-i18n="advisor.resultsTitle">Sélection recommandée pour vous</h3>
+          <small data-i18n="advisor.privacyNote"></small>
+        </div>
+        <div class="ai-results" id="ai-results"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTION (60 REAL WATCH PHOTOS) -->
+  <section class="collection section" id="collection">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="collection.eyebrow"></p>
+        <h2 data-i18n="collection.title">Nos collections</h2>
+      </div>
+      <p data-i18n="collection.subtitle"></p>
+    </div>
+
+    <div class="filters reveal" id="filters" role="tablist" aria-label="Categories">
+      <button type="button" class="filter active" data-category="Tous" role="tab" aria-selected="true"></button>
+      <button type="button" class="filter" data-category="Prestige" role="tab" aria-selected="false"></button>
+      <button type="button" class="filter" data-category="Sport" role="tab" aria-selected="false"></button>
+      <button type="button" class="filter" data-category="Classique" role="tab" aria-selected="false"></button>
+      <button type="button" class="filter" data-category="Haute horlogerie" role="tab" aria-selected="false"></button>
+      <button type="button" class="filter" data-category="Favoris" role="tab" aria-selected="false"></button>
+    </div>
+
+    <div class="catalogue-tools reveal" id="search-row">
+      <input id="search-input" type="search" maxlength="100" placeholder="Modèle, maison, calibre ou référence…">
+      <select id="brand-filter"></select>
+      <select id="availability-filter"></select>
+      <select id="sort-filter"></select>
+      <button type="button" class="reset-btn" id="reset-filters" data-i18n="actions.resetFilters">Réinitialiser</button>
+      <div class="view-switch" role="group" aria-label="Layout toggle">
+        <button type="button" class="view-btn active" data-view="grid" id="view-grid-btn">⊞</button>
+        <button type="button" class="view-btn" data-view="compact" id="view-compact-btn">☰</button>
+      </div>
+    </div>
+
+    <p class="catalogue-count" id="catalogue-count" aria-live="polite"></p>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="pagination" id="pagination" aria-label="Pagination"></div>
+  </section>
+
+  <!-- BESPOKE 10-ANGLE STUDIO SHOWCASE -->
+  <section class="studio-section section" id="studio">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="studio.eyebrow"></p>
+        <h2><span id="studio-line-1">L’art de la</span> <i id="studio-italic">macro-horlogerie.</i></h2>
+      </div>
+      <p data-i18n="studio.subtitle"></p>
+    </div>
+    <div class="studio-showcase reveal">
+      <div class="studio-stage-card tilt-card" id="studio-stage-card">
+        <div class="tilt-sheen" aria-hidden="true"></div>
+        <img id="studio-featured-img" src="assets/studio/angle-01-front.jpg" alt="TIME LUX Concept" decoding="async">
+        <div class="studio-caption">
+          <span class="studio-badge" id="studio-frame-label"></span>
+          <p id="studio-frame-caption"></p>
+        </div>
+        <button type="button" class="gold-btn studio-launch-btn" id="studio-open-btn"><span data-i18n="studio.cta"></span> <span>↗</span></button>
+      </div>
+      <div class="studio-filmstrip" id="studio-filmstrip" role="listbox" aria-label="10 studio angles"></div>
+    </div>
+    <p class="studio-footnote" data-i18n="studio.note"></p>
+  </section>
+
+  <!-- INTERACTIVE HOROLOGY TIMELINE -->
+  <section class="timeline-section section" id="timeline">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="timeline.eyebrow"></p>
+        <h2><span id="timeline-line-1">Un siècle de</span> <i id="timeline-italic">légendes.</i></h2>
+      </div>
+      <p data-i18n="timeline.subtitle"></p>
+    </div>
+    <div class="timeline-track reveal" id="timeline-track"></div>
+  </section>
+
+  <!-- EDITORIAL CALIBRE -->
+  <section class="editorial section" id="maison">
+    <div class="editorial-image reveal">
+      <img src="assets/studio/angle-05-calibre.jpg" alt="Macro mouvement mécanique de haute horlogerie" loading="lazy" decoding="async">
+      <div class="editorial-reticle" aria-hidden="true"></div>
+    </div>
+    <div class="editorial-copy reveal">
+      <p class="eyebrow" data-i18n="editorial.eyebrow"></p>
+      <h2><span id="editorial-line-1">Le détail fait</span><br><i id="editorial-italic">la différence.</i></h2>
+      <p data-i18n="editorial.text"></p>
+      <a href="#collection" class="text-link"><span data-i18n="actions.exploreSelection"></span> <span>↗</span></a>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="security-section section" id="security">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="security.eyebrow"></p>
+        <h2><span id="security-line-1">Sécurité conçue</span> <i id="security-italic">en profondeur.</i></h2>
+      </div>
+      <p data-i18n="security.subtitle"></p>
+    </div>
+    <div class="security-grid" id="security-grid"></div>
+    <p class="security-note reveal" data-i18n="security.note"></p>
+  </section>
+
+  <!-- BOOK -->
+  <section class="book-section section" id="book">
+    <div class="section-heading reveal">
+      <div>
+        <p class="eyebrow" data-i18n="book.eyebrow"></p>
+        <h2><span id="book-line-1">Le Livre</span> <i id="book-italic">TimeLuxe.</i></h2>
+      </div>
+      <p data-i18n="book.subtitle"></p>
+    </div>
+    <div class="book-grid" id="book-grid"></div>
+    <p class="book-file-hint reveal" data-i18n="book.fileHint"></p>
+  </section>
+</main>
+
+<footer>
+  <a class="brand footer-brand" href="#">
+    <span class="brand-mark">T</span>
+    <span>TIME <b>LUX</b><small data-i18n="brandSub"></small></span>
+  </a>
+  <p data-i18n="footer.tagline">Le temps a du style.</p>
+  <small data-i18n="footer.copyright"></small>
+</footer>
+
+<!-- UNIVERSAL DARK-OBSIDIAN 10-VIEW ATELIER MODAL -->
+<div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-label="Atelier">
+  <div class="product-modal-panel">
+    <button type="button" class="modal-close dark" id="detail-close" aria-label="Fermer">✕</button>
+    <div class="atelier-aura" id="atelier-aura" aria-hidden="true"></div>
+    <div class="detail-layout">
+      <div class="detail-visual" id="detail-image"></div>
+      <div class="detail-copy">
+        <div class="atelier-meta-top">
+          <p class="eyebrow" id="detail-brand"></p>
+          <span class="atelier-mode-pill" id="detail-mode-pill"></span>
+        </div>
+        <h2 id="detail-name"></h2>
+        <p class="detail-ref" id="detail-ref"></p>
+        <p class="detail-price" id="detail-price"></p>
+        <p class="detail-history" id="detail-history"></p>
+        <p class="detail-year" id="detail-year"></p>
+        <p class="detail-loupe-hint" id="detail-loupe-hint"></p>
+        <div class="detail-cta-row">
+          <button id="detail-add" class="gold-btn detail-add" type="button" data-i18n="actions.addToCart">AJOUTER AU PANIER</button>
+          <button id="detail-compare" class="ghost-light-btn" type="button"></button>
+          <button id="detail-fav" class="ghost-light-btn" type="button"></button>
+          <a id="detail-source" class="ghost-light-btn detail-source" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n="actions.officialSheet"></span> <span>↗</span></a>
+        </div>
+        <p class="detail-confidence" id="detail-confidence"></p>
+      </div>
+    </div>
+    <section class="detail-spec-section">
+      <p class="eyebrow" data-i18n="atelier.specsTitle"></p>
+      <div id="detail-specs" class="spec-grid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- SIDE-BY-SIDE COMPARE BAR & MODAL -->
+<div class="compare-bar" id="compare-bar" aria-live="polite">
+  <div class="compare-bar-items" id="compare-bar-items"></div>
+  <div class="compare-bar-actions">
+    <span id="compare-bar-count"></span>
+    <button type="button" class="gold-btn" id="compare-open-btn" data-i18n="actions.openCompare"></button>
+    <button type="button" class="ghost-light-btn" id="compare-clear-btn" data-i18n="actions.clearCompare"></button>
+  </div>
+</div>
+
+<div class="compare-modal" id="compare-modal" role="dialog" aria-modal="true" aria-label="Comparator">
+  <div class="compare-panel">
+    <button type="button" class="modal-close dark" id="compare-close" aria-label="Fermer">✕</button>
+    <p class="eyebrow">TIME LUX · MATRIX</p>
+    <h2 data-i18n="compare.title"></h2>
+    <p class="compare-sub" data-i18n="compare.subtitle"></p>
+    <div id="compare-matrix" class="compare-matrix"></div>
+  </div>
+</div>
+
+<!-- FLOATING AI QUICK-LAUNCH -->
+<a href="#ai-advisor" class="floating-ai" id="floating-ai" aria-label="AI Watch Advisor">
+  <span class="ai-spark">✦</span>
+  <span data-i18n="actions.askAi">AI ADVISOR</span>
+</a>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- DUAL CART DRAWER (Verified Checkout + Private Reservation Quote Cart) -->
+<aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Cart">
+  <div class="drawer-head">
+    <h2 data-i18n="cart.title">Votre panier</h2>
+    <button type="button" id="cart-close" class="icon-btn" aria-label="Fermer">✕</button>
+  </div>
+  <div id="cart-items" class="cart-items"></div>
+  <div class="cart-bottom">
+    <div class="total-sub" id="cart-verified-row"><span data-i18n="cart.verifiedSubtotal"></span><b id="cart-verified-total">0 €</b></div>
+    <div class="total-sub" id="cart-quote-row"><span data-i18n="cart.quoteSubtotal"></span><b id="cart-quote-total">0 €</b></div>
+    <div class="total"><span data-i18n="cart.total">Total estimé</span><b id="cart-total">0 €</b></div>
+    <p class="muted" data-i18n="cart.feesNote"></p>
+    <button type="button" class="gold-btn full" id="checkout-verified-btn" data-i18n="actions.continueOrder"></button>
+    <button type="button" class="ghost-btn full" id="checkout-quote-btn" data-i18n="actions.sendQuote"></button>
+    <small data-i18n="cart.disclaimer"></small>
+  </div>
+</aside>
+
+<!-- VERIFIED CHECKOUT MODAL (IDs 3–5 -> Supabase Edge Function) -->
+<div class="modal" id="checkout-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+  <button type="button" class="modal-close" id="modal-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow" data-i18n="checkout.eyebrow"></p>
+  <h2 data-i18n="checkout.title"></h2>
+  <form id="checkout-form" novalidate>
+    <label><span data-i18n="checkout.name"></span><input required minlength="2" maxlength="100" name="name" autocomplete="name"></label>
+    <label><span data-i18n="checkout.email"></span><input required type="email" maxlength="254" name="email" autocomplete="email"></label>
+    <label><span data-i18n="checkout.country"></span><input required minlength="2" maxlength="80" name="country" autocomplete="country-name"></label>
+    <label><span data-i18n="checkout.address"></span><textarea required minlength="5" maxlength="500" name="address"></textarea></label>
+    <div id="turnstile-container"></div>
+    <div class="payment-note">
+      <b data-i18n="checkout.paymentTitle"></b>
+      <span data-i18n="checkout.paymentList"></span>
+      <small data-i18n="checkout.paymentNote"></small>
+    </div>
+    <button class="gold-btn full" type="submit" data-i18n="actions.sendOrder"></button>
+  </form>
+  <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+</div>
+
+<!-- PRIVATE QUOTE / RESERVATION MODAL -->
+<div class="modal" id="concierge-modal" role="dialog" aria-modal="true" aria-label="Quote Request">
+  <button type="button" class="modal-close" id="concierge-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow" data-i18n="concierge.eyebrow"></p>
+  <h2 data-i18n="concierge.title"></h2>
+  <p class="concierge-watch" id="concierge-watch"></p>
+  <form id="concierge-form">
+    <label><span data-i18n="checkout.name"></span><input required minlength="2" maxlength="100" name="name" autocomplete="name"></label>
+    <label><span data-i18n="checkout.email"></span><input required type="email" maxlength="254" name="email" autocomplete="email"></label>
+    <label><span data-i18n="concierge.message"></span><textarea maxlength="600" name="note"></textarea></label>
+    <div class="payment-note"><small data-i18n="concierge.notice"></small></div>
+    <button class="gold-btn full" type="submit" data-i18n="actions.sendInquiry"></button>
+  </form>
+  <p id="concierge-message" class="form-message" role="status" aria-live="polite"></p>
+</div>
+
+<!-- Supabase account access and database-backed administrator console -->
+<div class="modal account-modal" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+  <button type="button" class="modal-close" id="account-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow">TIME LUX · ESPACE PRIVÉ</p>
+  <h2 id="account-title">Votre compte</h2>
+  <p class="account-status" id="account-status">Non connecté</p>
+  <div id="account-signed-out">
+    <form id="account-login-form" class="account-form" novalidate>
+      <h3>Connexion</h3>
+      <label for="account-login-email">Adresse e-mail</label>
+      <input id="account-login-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+      <label for="account-login-password">Mot de passe</label>
+      <input id="account-login-password" type="password" name="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+      <button class="gold-btn full" type="submit">Se connecter</button>
+    </form>
+    <div class="account-divider">OU</div>
+    <form id="account-signup-form" class="account-form" novalidate>
+      <h3>Créer un compte</h3>
+      <label for="account-signup-email">Adresse e-mail</label>
+      <input id="account-signup-email" type="email" name="email" autocomplete="email" maxlength="254" required>
+      <label for="account-signup-password">Mot de passe · 10 caractères minimum</label>
+      <input id="account-signup-password" type="password" name="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+      <button class="ghost-btn full" type="submit">Créer mon compte</button>
+    </form>
+  </div>
+  <div id="account-signed-in" hidden>
+    <p>Vous êtes connecté à TIME LUX.</p>
+    <button class="ghost-btn full" id="account-signout" type="button">Se déconnecter</button>
+  </div>
+  <p id="account-message" class="form-message" role="status" aria-live="polite"></p>
+</div>
+
+<div class="modal admin-modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+  <button type="button" class="modal-close" id="admin-close" aria-label="Fermer">✕</button>
+  <p class="eyebrow">TIME LUX · ADMINISTRATION</p>
+  <h2 id="admin-title">Commandes clients</h2>
+  <p class="admin-notice">Accès réservé aux comptes explicitement autorisés dans Supabase.</p>
+  <button type="button" class="ghost-btn admin-refresh" id="admin-refresh">Actualiser les commandes</button>
+  <div id="admin-orders" class="admin-orders" aria-live="polite"></div>
+</div>
+
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+<script src="app.min.js?v=20270102-audit1" defer></script>
+
+</body>
+</html>
