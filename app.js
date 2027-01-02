@@ -191,6 +191,9 @@ if ("IntersectionObserver" in window && !reducedMotion) {
   document.querySelectorAll(".reveal").forEach(n => n.classList.add("in"));
 }
 
+// Compose user interactions after all feature dependencies are initialized.
+bindApplicationEvents();
+
 // Boot
 attachTilt($("#studio-stage-card"));
 initHeroCanvas();
