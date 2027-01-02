@@ -34,7 +34,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
