@@ -31,7 +31,15 @@ test("only the three explicitly approved references are orderable", () => {
 
 test("all ten local studio images exist", () => {
   assert.equal(studio.frames.length, 10);
-  for (const frame of studio.frames) assert.ok(fs.existsSync(frame.src), "missing " + frame.src);
+  for (const frame of studio.frames) {
+    assert.match(frame.src, /\\.webp$/);
+    assert.ok(fs.existsSync(frame.src), "missing " + frame.src);
+    assert.ok(fs.existsSync(frame.src.replace(/\\.webp$/, ".jpg")), "original image must be preserved");
+    const bytes = fs.readFileSync(frame.src);
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    assert.ok(bytes.length <= 300 * 1024, "image exceeds 300 KB: " + frame.src);
+  }
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
@@ -415,4 +423,11 @@ test("Wasmer manifest mounts only the generated public directory", () => {
   assert.match(manifest, /"\\/settings" = "settings"/);
   assert.match(manifest, /wasmer\\/static-web-server:webserver/);
   assert.match(config, /^root = "\\/public"$/m);
+});
+
+test("Wasmer publishes only WebP Studio images, not the heavy JPEG originals", () => {
+  const studioDir = "public/assets/studio";
+  const entries = fs.readdirSync(studioDir);
+  assert.equal(entries.length, 10);
+  assert.ok(entries.every(file => file.endsWith(".webp")));
 });
