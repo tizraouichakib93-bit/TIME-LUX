@@ -14,7 +14,9 @@
 - Atelier visuel à dix angles pour le concept TIME LUX.
 - Conseiller horloger local bilingue (français/anglais).
 - Panier séparant les références à prix validé des demandes de devis.
-- Intégration Supabase/Turnstile préparée pour les demandes de commande, sous réserve de configuration des secrets et migrations.
+- Authentification Supabase (création de compte, connexion et déconnexion) avec session limitée à l’onglet.
+- Console Admin de commandes protégée par un rôle attribué en base, avec lecture des commandes et mise à jour contrôlée de leur statut.
+- Intégration Supabase/Turnstile pour les demandes de commande, sous réserve de configuration des clés, secrets et migrations.
 
 ## Architecture actuelle
 
@@ -34,12 +36,13 @@ Le site est statique et ne nécessite pas de compilation. Les responsabilités s
 | `features/product-details.js` | Atelier détaillé et modales produit |
 | `features/commerce.js` | Panier, comparateur et tiroirs de commande |
 | `features/events.js` | Délégation des clics, formulaires et événements clavier |
+| `features/auth.js` | Authentification Supabase et console Admin |
 | `data/watches.js` | Source de vérité des 60 références et du studio |
 | `i18n.js` | Dictionnaire français/anglais |
 | `ai-advisor.js` | Moteur local de recommandation |
 | `supabase-config.js` | URL et clés publiques uniquement |
 | `supabase/functions/create-order/` | Passerelle de commande côté serveur |
-| `supabase/migrations/` | Schéma et règles de sécurité SQL |
+| `supabase/migrations/` | Schéma, authentification et règles d’accès SQL |
 | `tests/` | Tests automatisés Node.js |
 | `scripts/` | Audits du catalogue et de la configuration de sécurité |
 
@@ -64,6 +67,25 @@ node scripts/check-security-headers.mjs
 ```
 
 GitHub Actions exécute la vérification de syntaxe JavaScript, les tests, l'audit du catalogue, le contrôle de la configuration des en-têtes et `deno check` sur la fonction Edge.
+
+## Comptes et administration
+
+1. Configurer l’URL et la clé publique anon/publishable dans `supabase-config.js`. Ne jamais utiliser la clé `service_role` dans le navigateur.
+2. Appliquer les migrations existantes dans l’ordre, puis `202701020008_auth_admin_roles.sql`.
+3. Dans Supabase Auth, créer et confirmer l’adresse e-mail du futur administrateur. Les inscriptions ordinaires ne donnent jamais le rôle Admin.
+4. Accorder le rôle uniquement depuis le SQL Editor Supabase, en remplaçant l’adresse par celle du compte confirmé :
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users
+where lower(email) = lower('ADMIN_EMAIL_HERE');
+```
+
+5. Vérifier qu’une seule ligne a été insérée. Le rôle n’est jamais accepté depuis les métadonnées envoyées par le navigateur.
+6. Activer les confirmations e-mail, configurer SMTP, appliquer une politique de mot de passe forte et activer MFA pour le compte administrateur.
+7. Se connecter avec ce compte pour afficher le bouton Admin. Les tables `orders` et `order_items` restent protégées par RLS ; seul le rôle Admin peut lire les commandes et modifier leur statut.
+
+La migration SQL n’est pas appliquée automatiquement par GitHub. L’accès Admin restera indisponible jusqu’à son application dans le projet Supabase.
 
 ## Sécurité
 
