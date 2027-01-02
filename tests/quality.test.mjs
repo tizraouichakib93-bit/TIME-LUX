@@ -308,7 +308,7 @@ test("delegated UI events are separated by responsibility and retain dispatch or
 test("hero canvas pauses when hidden or outside the viewport and caps render resolution", () => {
   const hero = fs.readFileSync("features/hero.js", "utf8");
   const start = hero.indexOf("function initHeroCanvas()");
-  const end = hero.indexOf("\\n}", start) + 2;
+  const end = hero.indexOf("\n}", start) + 2;
   assert.ok(start >= 0 && end > start, "hero canvas initializer should exist");
   const implementation = hero.slice(start, end);
   assert.match(implementation, /document\.addEventListener\(["']visibilitychange["']/);
