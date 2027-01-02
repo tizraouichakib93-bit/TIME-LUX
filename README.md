@@ -21,11 +21,13 @@
 
 ## Architecture actuelle
 
-Le site est statique et ne nécessite pas de compilation. Les responsabilités sont séparées en couches `core`, `data` et `features`; les scripts classiques sont chargés explicitement dans l'ordre de leurs dépendances.
+Le site reste statique au déploiement. Les sources sont séparées en couches `core`, `data` et `features`, puis assemblées de façon déterministe dans un unique bundle navigateur (`assets/app.bundle.js`) pour limiter les requêtes. Le bundle est vérifié par CI avec `node scripts/build-bundle.mjs --check`.
 
 | Fichier | Responsabilité |
 |---|---|
-| `index.html` | Structure, métadonnées et chargement des scripts |
+| `index.html` | Structure, métadonnées et chargement du bundle unique |
+| `scripts/build-bundle.mjs` | Génération déterministe du bundle depuis les modules sources |
+| `assets/app.bundle.js` | Bundle first-party servi au navigateur (source générée) |
 | `styles.css` | Présentation responsive |
 | `app.js` | Bootstrap, état de page et initialisation |
 | `core/persistence.js` | Accès protégé au stockage local et validation des URL |
