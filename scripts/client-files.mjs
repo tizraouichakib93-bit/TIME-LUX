@@ -1,0 +1,19 @@
+export const CLIENT_FILES = [
+  "core/persistence.js",
+  "supabase-config.js",
+  "i18n.js",
+  "data/watches.js",
+  "core/catalog-state.js",
+  "core/catalog-query.js",
+  "ai-advisor.js",
+  "features/atelier-utils.js",
+  "features/translations.js",
+  "features/hero.js",
+  "features/advisor.js",
+  "features/catalogue.js",
+  "features/product-details.js",
+  "features/commerce.js",
+  "features/events.js",
+  "features/auth.js",
+  "app.js"
+];
