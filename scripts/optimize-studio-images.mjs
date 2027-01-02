@@ -19,7 +19,7 @@ for (const name of names) {
     await sharp(input)
       .rotate()
       .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82, effort: 6, smartSubsample: true })
+      .webp({ quality: 82, effort: 6 })
       .toFile(output);
   }
   if (!fs.existsSync(output)) throw new Error("Missing WebP output: " + output);
