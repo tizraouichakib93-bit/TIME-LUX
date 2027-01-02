@@ -22,6 +22,8 @@ function renderHeroDots() {
   ));
 }
 
+// Synchronizes the active hero image, caption, price label and navigation state.
+// The selected index is clamped to the available slide range before rendering.
 function setHeroSlide(index) {
   heroSlideIdx = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
   const slide = HERO_SLIDES[heroSlideIdx];
@@ -49,6 +51,8 @@ function setHeroSlide(index) {
 }
 
 // Ambient Gold Dust Particle Canvas
+// Initializes the decorative canvas with bounded pixel density and reduced-motion support.
+// Intersection and visibility observers pause rendering when the hero is not being viewed.
 function initHeroCanvas() {
   if (reducedMotion) return;
   const canvas = $("#hero-canvas");
