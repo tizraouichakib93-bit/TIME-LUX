@@ -14,6 +14,16 @@ for (const [name, pattern] of required) {
   if (!pattern.test(headers)) throw new Error("Missing or invalid header configuration: " + name);
 }
 
+const wasmerConfig = fs.readFileSync("settings/config.toml", "utf8");
+const wasmerCsp = wasmerConfig.match(/Content-Security-Policy\s*=\s*"([^"]+)"/i)?.[1] ?? "";
+if (!wasmerCsp) throw new Error("Wasmer response CSP is missing from settings/config.toml");
+if (wasmerCsp !== headerCsp) throw new Error("Wasmer CSP and _headers CSP must stay identical");
+for (const name of ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy"]) {
+  if (!new RegExp("^" + name + "\\s*=", "mi").test(wasmerConfig)) {
+    throw new Error("Wasmer response-header configuration missing: " + name);
+  }
+}
+
 const html = fs.readFileSync("index.html", "utf8");
 const htmlCsp = html.match(/http-equiv=["']Content-Security-Policy["']\s+content="([^"]+)"/i)?.[1] ?? "";
 if (!htmlCsp) throw new Error("Missing or malformed CSP meta tag in index.html");
