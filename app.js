@@ -116,7 +116,7 @@ function el(tag, attrs = {}, ...children) {
 
 function imgEl(src, alt, attrs = {}) {
   const url = safeUrl(src, true);
-  const node = el("img", { src: url, alt: alt || "", referrerpolicy: "no-referrer", decoding: "async", ...attrs });
+  const node = el("img", { src: url, alt: alt || "", loading: "lazy", referrerpolicy: "no-referrer", decoding: "async", ...attrs });
   return node;
 }
 
