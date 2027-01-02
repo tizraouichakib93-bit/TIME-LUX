@@ -29,7 +29,8 @@ jobs:
         run: npm install --no-save --no-package-lock --no-audit --no-fund terser@5.39.0 sharp@0.33.5
       - name: Build optimized browser bundle and isolated Wasmer package
         run: |
-          node scripts/optimize-studio-images.mjs --check
+          node scripts/migrate-data-modules.mjs
+          node scripts/optimize-studio-images.mjs
           node scripts/build-client.mjs
           node scripts/build-public.mjs
       - name: Check JavaScript syntax
