@@ -45,7 +45,7 @@ test("index loads the data modules before the application", () => {
   const order = ["supabase-config.js", "i18n.js", "data/watches.js", "ai-advisor.js", "app.js"];
   let previous = -1;
   for (const file of order) {
-    const position = html.indexOf(file);
+    const position = html.indexOf('src="' + file);
     assert.ok(position > previous, file + " is missing or loaded out of order");
     previous = position;
   }
