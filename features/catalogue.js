@@ -55,23 +55,34 @@ function renderBook() {
 function attachTilt(card) {
   if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
   let raf = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const resetTilt = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
+  };
+
   card.addEventListener("pointermove", e => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
     if (raf) return;
     raf = requestAnimationFrame(() => {
+      raf = 0;
       const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
+      const x = Math.max(0, Math.min(1, (pointerX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (pointerY - r.top) / r.height));
       card.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
       card.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
       card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
       card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-      raf = 0;
     });
-  });
-  card.addEventListener("pointerleave", () => {
-    card.style.setProperty("--rx", "0deg");
-    card.style.setProperty("--ry", "0deg");
-  });
+  }, { passive: true });
+
+  card.addEventListener("pointerleave", resetTilt);
+  card.addEventListener("pointercancel", resetTilt);
 }
 
 // Product Card (60 real watches, multi-angle hover, Favorite, Compare, Add to Cart, Atelier 10)
