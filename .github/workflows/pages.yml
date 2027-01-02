@@ -1,0 +1,52 @@
+name: Deploy TIME LUX to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run unit tests
+        run: npm test
+      - name: Assemble public site only
+        run: |
+          mkdir -p _site/src/domain/catalog _site/src/domain/cart _site/src/domain/order _site/src/infrastructure/browser _site/src/infrastructure/http _site/src/application/checkout _site/src/presentation/checkout
+          cp index.html styles.css app.js supabase-config.js _site/
+          cp -R src/domain/catalog/. _site/src/domain/catalog/
+          cp -R src/domain/cart/. _site/src/domain/cart/
+          cp -R src/domain/order/. _site/src/domain/order/
+          cp -R src/infrastructure/browser/. _site/src/infrastructure/browser/
+          cp -R src/infrastructure/http/. _site/src/infrastructure/http/
+          cp -R src/application/checkout/. _site/src/application/checkout/
+          cp -R src/presentation/checkout/. _site/src/presentation/checkout/
+          if [ -d assets ]; then cp -R assets _site/assets; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

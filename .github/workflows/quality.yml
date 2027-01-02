@@ -25,8 +25,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Run unit tests
+        run: npm test
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: npm run check
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
@@ -38,17 +40,22 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const app = fs.readFileSync('app.js', 'utf8');
+          const catalogue = fs.readFileSync('src/domain/catalog/products.js', 'utf8');
+          const cartPolicy = fs.readFileSync('src/domain/cart/cart-policy.js', 'utf8');
+          const cartStorage = fs.readFileSync('src/infrastructure/browser/cart-storage.js', 'utf8');
+          const orderPolicy = fs.readFileSync('src/domain/order/order-policy.js', 'utf8');
+          const gateway = fs.readFileSync('src/infrastructure/http/order-gateway.js', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
           const readme = fs.readFileSync('README.md', 'utf8');
-          const match = app.match(/const products = \[([\s\S]*?)\n\];/);
+          const match = catalogue.match(/export const products = \[([\s\S]*?)\n\];/);
           if (!match) throw new Error('Product catalogue was not found');
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count !== 30) throw new Error('Expected exactly 30 catalogue entries');
           const imageCount = [...match[1].matchAll(/image:\s*\"https:\/\//g)].length;
           if (imageCount !== 30) throw new Error('Every catalogue entry must have a real product image');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-17')) throw new Error('Asset cache version was not refreshed');
-          if (!app.includes('p.orderable===true') || !app.includes('add.hidden=p.orderable!==true')) throw new Error('Estimated catalogue prices must not enable checkout');
+          if (!html.includes('type="module"') || !html.includes('app.js?v=20270102-1')) throw new Error('ES module entry point or cache version is missing');
+          if (!app.includes('p.orderable!==true') || !app.includes('add.hidden=p.orderable!==true')) throw new Error('Estimated catalogue prices must not enable checkout');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
@@ -65,6 +72,10 @@ jobs:
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const app = fs.readFileSync('app.js', 'utf8');
+          const orderPolicy = fs.readFileSync('src/domain/order/order-policy.js', 'utf8');
+          const cartPolicy = fs.readFileSync('src/domain/cart/cart-policy.js', 'utf8');
+          const cartStorage = fs.readFileSync('src/infrastructure/browser/cart-storage.js', 'utf8');
+          const gateway = fs.readFileSync('src/infrastructure/http/order-gateway.js', 'utf8');
           const config = fs.readFileSync('supabase-config.js', 'utf8');
           const sql = fs.readFileSync('supabase/migrations/202612290004_security_hardening.sql', 'utf8');
           const policy = fs.readFileSync('SECURITY.md', 'utf8');
@@ -87,17 +98,18 @@ jobs:
             ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
             ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
             ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
+            ['Domain order validation', orderPolicy.includes('EMAIL_PATTERN') && orderPolicy.includes('seen.has(item.id)')],
             ['Security operator guide', policy.toLowerCase().includes('secret scanning')],
-            ['Untrusted cart storage validation', app.includes('function loadCart()') && app.includes('Number.isSafeInteger(entry.qty)')],
-            ['Cart quantity cap', app.includes('item.qty>=5') && sql.includes('v_qty>5')],
-            ['Safe checkout error handling', app.includes('Réponse serveur invalide') && !app.includes('message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message')],
+            ['Untrusted cart storage validation', cartPolicy.includes('Number.isSafeInteger(entry.qty)') && cartStorage.includes('JSON.parse')],
+            ['Cart quantity cap', cartPolicy.includes('MAX_CART_QUANTITY = 5') && sql.includes('v_qty>5')],
+            ['Safe checkout error handling', gateway.includes('Invalid order response') && !app.includes('error.message')],
             ['Dependabot Actions updates', dependabot.includes('package-ecosystem: github-actions')],
             ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')],
             ['Server-only order RPC', serverOnly.includes('revoke all on function public.place_order') && serverOnly.includes('to service_role') && !serverOnly.includes('to anon, authenticated')],
             ['Edge gateway requires Turnstile', edge.includes('TURNSTILE_SECRET_KEY') && edge.includes('siteverify') && edge.includes('ALLOWED_ORIGIN') && edge.includes('ALLOWED_HOSTNAME')],
             ['Per-IP rate limiting', edge.includes('consume_order_rate_limit') && rateLimit.includes('request_count + 1') && rateLimit.includes('interval \'15 minutes\'')],
             ['Edge Function JWT mode explicitly configured', supabaseConfig.includes('verify_jwt = false')],
-            ['Checkout uses Edge Function, not public RPC', app.includes('/functions/v1/create-order') && !app.includes('/rest/v1/rpc/place_order')],
+            ['Checkout uses Edge Function, not public RPC', gateway.includes('/functions/v1/create-order') && !app.includes('/rest/v1/rpc/place_order')],
             ['Turnstile allowed by CSP', html.includes('https://challenges.cloudflare.com') && html.includes('turnstile/v0/api.js')],
             ['Edge gateway keeps service key server-side', edge.includes('SUPABASE_SERVICE_ROLE_KEY') && !fs.readFileSync('supabase-config.js', 'utf8').includes('SUPABASE_SERVICE_ROLE_KEY')]
           ];
