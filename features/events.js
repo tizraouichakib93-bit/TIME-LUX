@@ -1,4 +1,12 @@
+// Event wiring is grouped by responsibility; handlers retain the existing shared app state.
 function bindApplicationEvents() {
+  bindGlobalClickEvents();
+  bindPageControls();
+  bindCheckoutEvents();
+  bindKeyboardAndNavigationEvents();
+}
+
+function bindGlobalClickEvents() {
 // Global Click Delegation
 document.addEventListener("click", e => {
   const langBtn = e.target.closest(".lang-btn");
@@ -102,7 +110,9 @@ document.addEventListener("click", e => {
     }
   }
 });
+}
 
+function bindPageControls() {
 // Controls Wiring
 $("#hero-watch-btn").addEventListener("click", () => {
   const s = HERO_SLIDES[heroSlideIdx];
@@ -162,7 +172,9 @@ ui.modal.addEventListener("click", e => { if (e.target.id === "product-modal") c
 ui.compareModal.addEventListener("click", e => { if (e.target.id === "compare-modal") closeAll(); });
 $("#modal-close").addEventListener("click", closeAll);
 $("#concierge-close").addEventListener("click", closeAll);
+}
 
+function bindCheckoutEvents() {
 // Verified Checkout (strictly IDs 3–5 -> Supabase Edge Function)
 ui.checkoutVerifiedBtn.addEventListener("click", () => {
   const verifiedItems = cart.filter(x => products.find(p => p.id === x.id)?.orderable === true);
@@ -214,7 +226,6 @@ $("#checkout-form").addEventListener("submit", async e => {
     btn.disabled = false;
   }
 });
-
 // Private Quote / Reservation Cart Request
 ui.checkoutQuoteBtn.addEventListener("click", () => {
   const quotes = cart.filter(x => products.find(p => p.id === x.id)?.orderable !== true);
@@ -234,7 +245,9 @@ $("#concierge-form").addEventListener("submit", e => {
   showToast(dict().concierge.sent);
   e.target.reset();
 });
+}
 
+function bindKeyboardAndNavigationEvents() {
 // Keyboard shortcuts
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { closeAll(); return; }
@@ -254,5 +267,4 @@ $("#search-toggle").addEventListener("click", () => {
   $("#search-row").scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(() => ui.search.focus(), 300);
 });
-
 }
