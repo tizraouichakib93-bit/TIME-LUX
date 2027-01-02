@@ -80,8 +80,8 @@ test("classic script dependencies are loaded before their consumers", () => {
     "features/catalogue.js",
     "features/product-details.js",
     "features/commerce.js",
-    "app.js",
-    "features/events.js"
+    "features/events.js",
+    "app.js"
   ];
   let previous = -1;
   for (const file of order) {
