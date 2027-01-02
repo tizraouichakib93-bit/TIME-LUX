@@ -362,6 +362,25 @@ test("duplicate studio image files are replaced by their canonical identical ass
   assert.doesNotMatch(index + app, /assets\/(?:editorial-calibre|hero-watch)\.jpg/);
 });
 
+test("seven oversized studio photographs are WebP optimized below the audit threshold", () => {
+  const files = [
+    "assets/studio/angle-01-front.webp",
+    "assets/studio/angle-02-threequarter.webp",
+    "assets/studio/angle-03-dial-macro.webp",
+    "assets/studio/angle-05-calibre.webp",
+    "assets/studio/angle-07-bracelet.webp",
+    "assets/studio/angle-08-lume.webp",
+    "assets/studio/angle-09-box.webp"
+  ];
+  for (const file of files) {
+    assert.ok(fs.existsSync(file), "missing optimized image: " + file);
+    assert.ok(fs.statSync(file).size < 300 * 1024, file + " must stay below 300 KiB");
+  }
+  for (const file of files.map(value => value.replace(/\.webp$/, ".jpg"))) {
+    assert.equal(fs.existsSync(file), false, "unoptimized duplicate should not remain: " + file);
+  }
+});
+
 test("background clock and hero timers pause while the page is hidden and resume on return", () => {
   const app = fs.readFileSync("app.js", "utf8");
   assert.match(app, /function startClock\(\)/);
