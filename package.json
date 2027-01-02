@@ -1,0 +1,21 @@
+{
+  "name": "time-lux",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "build:public": "node scripts/build-public.mjs",
+    "optimize:studio": "node scripts/optimize-studio-images.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "audit:catalogue": "node scripts/audit-catalogue.mjs",
+    "audit:security": "node scripts/check-security-headers.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.33.5",
+    "terser": "5.39.0"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true
+  }
+}
