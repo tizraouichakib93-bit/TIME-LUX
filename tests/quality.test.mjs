@@ -178,3 +178,38 @@ test("catalogue query preserves null-price ordering semantics", () => {
   ];
   assert.deepEqual(Array.from(context.window.TIME_LUX_CATALOG_QUERY.filterProducts(sample, { sort: "price-asc" }), p => p.id), [2, 1]);
 });
+
+test("checkout keeps verified orders and private quote requests on separate paths", () => {
+  const events = fs.readFileSync("features/events.js", "utf8");
+  const verifiedStart = events.indexOf("// Verified Checkout");
+  const quoteStart = events.indexOf("// Private Quote / Reservation Cart Request");
+  assert.ok(verifiedStart >= 0 && quoteStart > verifiedStart, "checkout sections must remain explicit");
+
+  const verified = events.slice(verifiedStart, quoteStart);
+  const quote = events.slice(quoteStart, events.indexOf("// Keyboard shortcuts", quoteStart));
+
+  assert.match(verified, /orderable\s*===\s*true/, "server checkout must include only explicitly orderable products");
+  assert.match(verified, /items:\s*verifiedItems\.map\(x\s*=>\s*\(\{\s*id:\s*x\.id,\s*qty:\s*x\.qty\s*\}\)\)/,
+    "server payload must contain only validated product IDs and quantities");
+  assert.match(quote, /orderable\s*!==\s*true/, "private quote flow must exclude verified-order products");
+  assert.doesNotMatch(quote, /fetch\s*\(/, "private quote flow must not call the order API");
+});
+
+test("cart persistence rejects malformed, excessive and unknown product entries", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync("core/catalog-state.js", "utf8"), context);
+  const products = [{ id: 7 }, { id: 8 }];
+  const storage = {
+    "timelux-cart-v3": [
+      { id: 7, qty: 2 },
+      { id: 7, qty: 4 },
+      { id: 8, qty: 0 },
+      { id: 8, qty: 6 },
+      { id: 999, qty: 1 },
+      { id: "7", qty: 1 },
+      null
+    ]
+  };
+  const state = context.window.TIME_LUX_CATALOG_STATE.create(products, key => storage[key] || []);
+  assert.deepEqual(Array.from(state.loadCart(), item => [item.id, item.qty]), [[7, 5]]);
+});
