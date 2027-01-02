@@ -331,6 +331,12 @@ test("custom cursor animation runs only while the pointer is moving", () => {
 });
 
 
+test("order gateway enforces the documented minimum rate-limit secret strength", () => {
+  const gateway = fs.readFileSync("supabase/functions/create-order/index.ts", "utf8");
+  assert.match(gateway, /TextEncoder\(\)\.encode\(rateLimitSecret\)\.length\s*<\s*32/);
+  assert.match(gateway, /RATE_LIMIT_SECRET \(random 32\+ byte secret\)/);
+});
+
 test("duplicate studio image files are replaced by their canonical identical assets", () => {
   assert.equal(fs.existsSync("assets/editorial-calibre.jpg"), false);
   assert.equal(fs.existsSync("assets/hero-watch.jpg"), false);
