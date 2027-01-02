@@ -15,16 +15,15 @@ test("third-party Turnstile is loaded on demand, not on every page view", () => 
   assert.match(events, /await loadTurnstileApi\(\)/);
 });
 
-test("first-party scripts are deferred in dependency order", () => {
+test("first-party modules ship as one deferred production bundle", () => {
   const html = read("index.html");
-  const scripts = [...html.matchAll(/<script src="([^"]+)"([^>]*)><\/script>/g)];
-  assert.ok(scripts.length >= 10, "expected the established feature modules to remain loaded");
-  for (const [, src, attrs] of scripts) {
-    assert.match(attrs, /\bdefer\b/, src + " must not block HTML parsing");
-  }
-  const paths = scripts.map(([, src]) => src.split("?")[0]);
-  assert.ok(paths.indexOf("supabase-config.js") < paths.indexOf("features/auth.js"));
-  assert.ok(paths.indexOf("features/auth.js") < paths.indexOf("app.js"));
+  const scripts = [...html.matchAll(/<script src="([^"]+)"([^>]*)><\\/script>/g)];
+  assert.equal(scripts.length, 1, "one first-party request should replace individual module requests");
+  assert.match(scripts[0][1], /^assets\\/app\\.bundle\\.js/);
+  assert.match(scripts[0][2], /\\bdefer\\b/);
+  const builder = read("scripts/build-bundle.mjs");
+  assert.ok(builder.indexOf('"supabase-config.js"') < builder.indexOf('"features/auth.js"'));
+  assert.ok(builder.indexOf('"features/auth.js"') < builder.indexOf('"app.js"'));
 });
 
 test("non-critical application images default to lazy loading", () => {
