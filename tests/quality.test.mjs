@@ -2,16 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { CLIENT_FILES } from "../scripts/client-files.mjs";
 
 const context = { window: {} };
-const catalogSources = [
-  "data/catalog/index.js",
-  "data/studio.js",
-  ...fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).sort().map(file => "data/catalog/brands/" + file),
-  "data/catalog/finalize.js"
-];
-for (const file of catalogSources) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
+vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), context);
 const products = context.window.TIME_LUX_PRODUCTS;
 const studio = context.window.TIME_LUX_STUDIO;
 
@@ -37,19 +30,11 @@ test("only the three explicitly approved references are orderable", () => {
 
 test("all ten local studio images exist", () => {
   assert.equal(studio.frames.length, 10);
-  for (const frame of studio.frames) {
-    assert.ok(frame.src.endsWith(".webp"));
-    assert.ok(fs.existsSync(frame.src), "missing " + frame.src);
-    assert.ok(fs.existsSync(frame.src.replace(/\\.webp$/, ".jpg")), "original image must be preserved");
-    const bytes = fs.readFileSync(frame.src);
-    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
-    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
-    assert.ok(bytes.length <= 300 * 1024, "image exceeds 300 KB: " + frame.src);
-  }
+  for (const frame of studio.frames) assert.ok(fs.existsSync(frame.src), "missing " + frame.src);
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of CLIENT_FILES) {
+  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -57,9 +42,13 @@ test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
 
 test("index loads the data modules before the application", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.ok(html.includes('<script src="app.min.js?v=20270102-audit1" defer></script>'));
-  assert.equal((html.split("<script").length - 1), 1);
-  assert.equal(html.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), false);
+  const order = ["supabase-config.js", "i18n.js", "data/watches.js", "ai-advisor.js", "app.js"];
+  let previous = -1;
+  for (const file of order) {
+    const position = html.indexOf(file);
+    assert.ok(position > previous, file + " is missing or loaded out of order");
+    previous = position;
+  }
 });
 
 test("application controller stays small and feature modules are separated", () => {
@@ -79,9 +68,29 @@ test("application controller stays small and feature modules are separated", () 
 
 test("classic script dependencies are loaded before their consumers", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.equal(html.split("<script").length - 1, 1, "one bundled script should be loaded");
-  assert.ok(CLIENT_FILES.indexOf("core/persistence.js") < CLIENT_FILES.indexOf("supabase-config.js"));
-  assert.equal(CLIENT_FILES[CLIENT_FILES.length - 1], "app.js");
+  const order = [
+    "core/persistence.js",
+    "supabase-config.js",
+    "i18n.js",
+    "data/watches.js",
+    "core/catalog-state.js",
+    "core/catalog-query.js",
+    "ai-advisor.js",
+    "features/translations.js",
+    "features/hero.js",
+    "features/advisor.js",
+    "features/catalogue.js",
+    "features/product-details.js",
+    "features/commerce.js",
+    "features/events.js",
+    "app.js"
+  ];
+  let previous = -1;
+  for (const file of order) {
+    const position = html.indexOf(file);
+    assert.ok(position > previous, file + " is missing or loaded out of order");
+    previous = position;
+  }
 });
 
 test("persistence module exposes a frozen and safe core API", () => {
@@ -129,7 +138,7 @@ test("HTML contains unique IDs and every local resource resolves", () => {
 test("loaded scripts only query IDs that exist in the document", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
-  const scripts = CLIENT_FILES;
+  const scripts = ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js"];
   for (const file of scripts) {
     const source = fs.readFileSync(file, "utf8");
     for (const match of source.matchAll(/\$\(["']#([A-Za-z0-9_-]+)["']\)/g)) {
@@ -215,7 +224,7 @@ test("URL policy rejects embedded credentials while preserving valid HTTPS and l
   assert.equal(safeUrl("https://example.com/watch.jpg"), "https://example.com/watch.jpg");
   assert.equal(safeUrl("https://user:password@example.com/watch.jpg"), "");
   assert.equal(safeUrl("https://user@example.com/watch.jpg"), "");
-  assert.equal(safeUrl("assets/studio/angle-01-front.webp", true), "assets/studio/angle-01-front.webp");
+  assert.equal(safeUrl("assets/studio/angle-01-front.jpg", true), "assets/studio/angle-01-front.jpg");
   assert.equal(safeUrl("javascript:alert(1)", true), "");
 });
 
@@ -342,18 +351,15 @@ test("order gateway enforces the documented minimum rate-limit secret strength",
   assert.match(gateway, /RATE_LIMIT_SECRET \(random 32\+ byte secret\)/);
 });
 
-test("Studio references use the optimized WebP files and remove duplicate JPEG aliases", () => {
+test("duplicate studio image files are replaced by their canonical identical assets", () => {
   assert.equal(fs.existsSync("assets/editorial-calibre.jpg"), false);
   assert.equal(fs.existsSync("assets/hero-watch.jpg"), false);
   const index = fs.readFileSync("index.html", "utf8");
   const app = fs.readFileSync("app.js", "utf8");
-  assert.ok(index.includes("assets/studio/angle-05-calibre.webp"));
-  assert.ok(index.includes("assets/studio/angle-02-threequarter.webp"));
-  assert.ok(app.includes("assets/studio/angle-02-threequarter.webp"));
-  assert.equal(index.includes("assets/editorial-calibre.jpg"), false);
-  assert.equal(index.includes("assets/hero-watch.jpg"), false);
-  assert.equal((index + app).includes("assets/studio/angle-05-calibre.jpg"), false);
-  assert.equal((index + app).includes("assets/studio/angle-02-threequarter.jpg"), false);
+  assert.match(index, /assets\/studio\/angle-05-calibre\.jpg/);
+  assert.match(index, /assets\/studio\/angle-02-threequarter\.jpg/);
+  assert.match(app, /assets\/studio\/angle-02-threequarter\.jpg/);
+  assert.doesNotMatch(index + app, /assets\/(?:editorial-calibre|hero-watch)\.jpg/);
 });
 
 test("background clock and hero timers pause while the page is hidden and resume on return", () => {
@@ -379,8 +385,8 @@ test("background clock and hero timers pause while the page is hidden and resume
 test("Supabase account module is loaded before bootstrap and initialized once", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const app = fs.readFileSync("app.js", "utf8");
-  assert.ok(CLIENT_FILES.indexOf("features/auth.js") > CLIENT_FILES.indexOf("features/events.js"));
-  assert.ok(CLIENT_FILES.indexOf("features/auth.js") < CLIENT_FILES.indexOf("app.js"));
+  assert.ok(html.indexOf("features/auth.js") > html.indexOf("features/events.js"));
+  assert.ok(html.indexOf("features/auth.js") < html.indexOf("app.js"));
   assert.match(app, /window\.TIME_LUX_AUTH\?\.init\(\)/);
   assert.equal((html.match(/id="account-open"/g) || []).length, 1);
   assert.equal((html.match(/id="admin-modal"/g) || []).length, 1);
@@ -406,61 +412,4 @@ test("ordinary users cannot self-promote or directly access customer orders", ()
   assert.doesNotMatch(migration, /grant\s+(?:insert|update|delete|all)\s+on\s+(?:table\s+)?public\.admin_users\s+to\s+(?:anon|authenticated)/i);
   assert.match(migration, /using \(\(select public\.is_time_lux_admin\(\)\)\)/i);
   assert.match(migration, /with check \(\(select public\.is_time_lux_admin\(\)\)\)/i);
-});
-
-test("the single browser bundle and isolated Wasmer package are generated", () => {
-  const bundle = fs.readFileSync("app.min.js", "utf8");
-  assert.ok(bundle.length > 10000 && bundle.length < 350000, "unexpected browser bundle size");
-  assert.equal(fs.readFileSync("public/index.html", "utf8"), fs.readFileSync("index.html", "utf8"));
-  assert.equal(fs.readFileSync("public/app.min.js", "utf8"), bundle);
-  assert.equal(fs.existsSync("public/supabase"), false, "database files must not be web-accessible");
-  assert.equal(fs.existsSync("public/.github"), false, "repository metadata must not be web-accessible");
-});
-
-test("Turnstile is loaded only when verified checkout opens", () => {
-  const html = fs.readFileSync("index.html", "utf8");
-  const events = fs.readFileSync("features/events.js", "utf8");
-  assert.equal(html.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), false);
-  assert.ok(events.includes("function loadTurnstile()"));
-  assert.ok(events.includes("await loadTurnstile()"));
-});
-
-test("Wasmer manifest mounts only the generated public directory", () => {
-  const manifest = fs.readFileSync("wasmer.toml", "utf8");
-  const config = fs.readFileSync("settings/config.toml", "utf8");
-  assert.ok(manifest.includes('"/public" = "public"'));
-  assert.ok(manifest.includes('"/settings" = "settings"'));
-  assert.ok(manifest.includes("wasmer/static-web-server:webserver"));
-  assert.ok(config.includes('root = "/public"'));
-});
-
-test("Wasmer publishes only WebP Studio images, not the heavy JPEG originals", () => {
-  const studioDir = "public/assets/studio";
-  const entries = fs.readdirSync(studioDir);
-  assert.equal(entries.length, 10);
-  assert.ok(entries.every(file => file.endsWith(".webp")));
-});
-
-test("locale modules provide matching French and English dictionaries", () => {
-  const localeContext = { window: {} };
-  for (const file of ["i18n/index.js", "i18n/fr.js", "i18n/en.js"]) {
-    vm.runInNewContext(fs.readFileSync(file, "utf8"), localeContext);
-  }
-  assert.ok(localeContext.window.TIME_LUX_I18N.fr);
-  assert.ok(localeContext.window.TIME_LUX_I18N.en);
-  assert.deepEqual(Object.keys(localeContext.window.TIME_LUX_I18N.fr).sort(), Object.keys(localeContext.window.TIME_LUX_I18N.en).sort());
-});
-
-test("the long catalogue and locale monoliths are replaced by role-based source modules", () => {
-  assert.equal(fs.existsSync("data/watches.js"), false);
-  assert.equal(fs.existsSync("i18n.js"), false);
-  assert.ok(fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).length === 16);
-  assert.ok(fs.existsSync("data/studio.js"));
-});
-
-test("build dependencies are pinned and only Sharp's reviewed install script is allowed", () => {
-  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-  assert.equal(pkg.devDependencies.sharp, "0.33.5");
-  assert.equal(pkg.devDependencies.terser, "5.39.0");
-  assert.equal(pkg.allowScripts["sharp@0.33.5"], true);
 });

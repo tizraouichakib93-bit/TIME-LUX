@@ -1,5 +1,3 @@
-// Authentication uses only the public Supabase key; privileged role decisions remain database-owned.
-// The browser session is tab-scoped and must never be promoted from client-supplied metadata.
 // TIME LUX account and administrator console.
 // Uses Supabase Auth/PostgREST directly; no service-role key or trusted role data is shipped.
 (() => {

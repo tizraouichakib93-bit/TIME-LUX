@@ -1,5 +1,3 @@
-// Advisor output is rendered as text and DOM nodes, never as HTML supplied by the prompt.
-// The interface consumes local scoring results and has no access to privileged server credentials.
 // AI Advisor
 function populateAiControls() {
   const t = dict().advisor;

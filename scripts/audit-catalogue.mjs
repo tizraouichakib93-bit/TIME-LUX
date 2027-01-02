@@ -2,13 +2,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const ctx = { window: {} };
-const sources = [
-  "data/catalog/index.js",
-  "data/studio.js",
-  ...fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).sort().map(file => "data/catalog/brands/" + file),
-  "data/catalog/finalize.js"
-];
-for (const source of sources) vm.runInNewContext(fs.readFileSync(source, "utf8"), ctx);
+vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), ctx);
 const products = ctx.window.TIME_LUX_PRODUCTS || [];
 const studio = ctx.window.TIME_LUX_STUDIO || { frames: [] };
 

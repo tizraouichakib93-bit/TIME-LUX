@@ -1,5 +1,3 @@
-// Persisted cart and favourite state is revalidated against the current catalogue on every read.
-// Old tabs and manually edited storage must never introduce unknown IDs or excessive quantities.
 // TIME LUX — Catalogue-backed browser state
 // Keeps cart/favourites/compare validation outside the UI controller.
 (function (global) {

@@ -1,5 +1,3 @@
-// Centralize storage reads and URL validation: browser storage and incoming URLs are untrusted inputs.
-// Keeping this boundary shared prevents each feature from implementing weaker validation.
 // TIME LUX — Core persistence and URL policy
 (function (global) {
   "use strict";

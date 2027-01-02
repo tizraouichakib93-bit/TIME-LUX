@@ -2,8 +2,7 @@
 
 **Le temps a du style.** TIME LUX est une vitrine de haute horlogerie traditionnelle, avec une interface française/anglaise, un catalogue de 60 références et des prix affichés en euros.
 
-- **Production Wasmer :** https://time-lux.wasmer.app/
-- **Aperçu GitHub Pages :** https://tizraouichakib93-bit.github.io/TIME-LUX/
+- **Site GitHub Pages :** https://tizraouichakib93-bit.github.io/TIME-LUX/
 - **Dépôt :** https://github.com/tizraouichakib93-bit/TIME-LUX
 - **Branche de publication :** `main`
 
@@ -21,7 +20,7 @@
 
 ## Architecture actuelle
 
-Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le build assemble les scripts classiques dans un seul bundle minifié (`app.min.js`) afin de conserver leur portée globale historique tout en réduisant les requêtes du navigateur. Le catalogue est séparé par maison et les dictionnaires par langue.
+Le site est statique et ne nécessite pas de compilation. Les responsabilités sont séparées en couches `core`, `data` et `features`; les scripts classiques sont chargés explicitement dans l'ordre de leurs dépendances.
 
 | Fichier | Responsabilité |
 |---|---|
@@ -38,13 +37,8 @@ Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le bui
 | `features/commerce.js` | Panier, comparateur et tiroirs de commande |
 | `features/events.js` | Délégation des clics, formulaires et événements clavier |
 | `features/auth.js` | Authentification Supabase et console Admin |
-| `data/catalog/brands/` | Références du catalogue, séparées par maison |
-| `data/studio.js` | Données du studio TIME LUX |
-| `i18n/` | Dictionnaires français et anglais séparés |
-| `scripts/client-files.mjs` | Ordre unique des scripts navigateur |
-| `scripts/build-client.mjs` | Bundle navigateur minifié |
-| `scripts/build-public.mjs` | Paquet public isolé pour Wasmer |
-| `scripts/optimize-studio-images.mjs` | Conversion WebP des images locales |
+| `data/watches.js` | Source de vérité des 60 références et du studio |
+| `i18n.js` | Dictionnaire français/anglais |
 | `ai-advisor.js` | Moteur local de recommandation |
 | `supabase-config.js` | URL et clés publiques uniquement |
 | `supabase/functions/create-order/` | Passerelle de commande côté serveur |
@@ -57,11 +51,6 @@ Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le bui
 ```bash
 git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
 cd TIME-LUX
-npm install
-node scripts/migrate-data-modules.mjs
-node scripts/optimize-studio-images.mjs --check
-node scripts/build-client.mjs
-node scripts/build-public.mjs
 python -m http.server 8000
 ```
 
@@ -72,10 +61,6 @@ Ouvrir ensuite http://localhost:8000.
 Avec Node.js 24 :
 
 ```bash
-node scripts/migrate-data-modules.mjs
-node scripts/optimize-studio-images.mjs --check
-node scripts/build-client.mjs
-node scripts/build-public.mjs
 node --test tests/*.test.mjs
 node scripts/audit-catalogue.mjs
 node scripts/check-security-headers.mjs
@@ -111,7 +96,7 @@ La migration SQL n’est pas appliquée automatiquement par GitHub. L’accès A
 
 ### En-têtes HTTP
 
-Le manifeste `wasmer.toml` monte uniquement le dossier `public/` et `settings/`. Le serveur sert `/public` et lit `settings/config.toml`, qui configure les en-têtes HSTS, CSP, anti-MIME-sniffing, anti-clickjacking et Referrer-Policy. Le test HTTPS de production reste nécessaire pour confirmer les en-têtes réellement servis.
+Le fichier `_headers` documente la politique HSTS, CSP, anti-MIME-sniffing, anti-clickjacking et Referrer-Policy. **GitHub Pages n'applique pas le fichier `_headers`**. Les contrôles CI vérifient la configuration du fichier, pas les en-têtes réellement servis. Il faut utiliser un hébergeur ou un proxy qui applique ces règles, puis vérifier la réponse HTTPS de production.
 
 ### Supabase et paiements
 
@@ -119,13 +104,8 @@ La clé publique Supabase et la clé publique Turnstile sont vides dans `supabas
 
 ## Catalogue et images
 
-Les 60 fiches utilisent actuellement des URL d'images externes. Les dix originaux JPEG du studio TIME LUX sont conservés dans `assets/studio/`; la production sert leurs versions WebP optimisées (maximum 300 Ko chacune). Une URL externe n'est pas une image locale et n'est pas une preuve de licence ou d'authenticité. Les galeries par montre restent à compléter avec des images exactes, autorisées et vérifiées. Ne pas remplacer une photo de montre par une image générique.
+Les 60 fiches utilisent actuellement des URL d'images externes. Les dix images locales du studio TIME LUX sont conservées dans `assets/studio/`. Une URL externe n'est pas une image locale et n'est pas une preuve de licence ou d'authenticité. Les galeries par montre restent à compléter avec des images exactes, autorisées et vérifiées. Ne pas remplacer une photo de montre par une image générique.
 
 Les prix non confirmés doivent rester clairement identifiés comme estimations ou « sur demande ». TIME LUX ne prétend pas être revendeur agréé ni affilié aux manufactures citées.
 
 © 2027 TIME LUX
-
-
-### Browser delivery
-
-The CI build concatenates the ordered classic-script sources into `app.min.js` without changing their shared global execution model. The Wasmer package publishes only `public/`, not repository-only SQL migrations, tests, or configuration.

@@ -1,7 +1,3 @@
-// Event delegation survives catalogue rerenders without attaching duplicate listeners to each card.
-// Checkout challenge loading is isolated to the verified-order path.
-// Event delegation is used because catalogue cards are replaced during filtering and pagination.
-// One stable listener avoids duplicate handlers and stale references after each render.
 // Event wiring is grouped by responsibility; handlers retain the existing shared app state.
 function bindApplicationEvents() {
   bindGlobalClickEvents();
@@ -203,26 +199,9 @@ $("#modal-close").addEventListener("click", closeAll);
 $("#concierge-close").addEventListener("click", closeAll);
 }
 
-// Load Cloudflare Turnstile only when verified checkout is opened.
-// The provider owns and updates this challenge script; do not self-host a stale copy.
-let turnstileLoaderPromise = null;
-function loadTurnstile() {
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  if (turnstileLoaderPromise) return turnstileLoaderPromise;
-  turnstileLoaderPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile API unavailable'));
-    script.onerror = () => reject(new Error('Turnstile script failed to load'));
-    document.head.append(script);
-  }).catch(error => { turnstileLoaderPromise = null; throw error; });
-  return turnstileLoaderPromise;
-}
-
 function bindCheckoutEvents() {
 // Verified Checkout (strictly IDs 3–5 -> Supabase Edge Function)
-ui.checkoutVerifiedBtn.addEventListener("click", async () => {
+ui.checkoutVerifiedBtn.addEventListener("click", () => {
   const verifiedItems = cart.filter(x => products.find(p => p.id === x.id)?.orderable === true);
   if (!verifiedItems.length) return;
   ui.drawer.classList.remove("open");
@@ -230,20 +209,14 @@ ui.checkoutVerifiedBtn.addEventListener("click", async () => {
   ui.checkoutModal.classList.add("show");
   const msg = $("#form-message");
   if (!dbReady || !dbConfig.turnstileSiteKey) { msg.textContent = dict().checkout.disabledMsg; return; }
-  msg.textContent = "Chargement du contrôle de sécurité…";
-  try {
-    const turnstile = await loadTurnstile();
-    if (turnstileWidgetId === null) {
-      turnstileWidgetId = turnstile.render("#turnstile-container", {
-        sitekey: dbConfig.turnstileSiteKey,
-        callback: tok => { turnstileToken = tok; },
-        "expired-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileExpired; },
-        "error-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileError; }
-      });
-    }
-    msg.textContent = "";
-  } catch {
-    msg.textContent = dict().checkout.turnstileMissing;
+  if (!window.turnstile) { msg.textContent = dict().checkout.turnstileMissing; return; }
+  if (turnstileWidgetId === null) {
+    turnstileWidgetId = window.turnstile.render("#turnstile-container", {
+      sitekey: dbConfig.turnstileSiteKey,
+      callback: tok => { turnstileToken = tok; },
+      "expired-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileExpired; },
+      "error-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileError; }
+    });
   }
 });
 

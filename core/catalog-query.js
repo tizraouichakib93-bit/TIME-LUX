@@ -1,5 +1,3 @@
-// Filtering and sorting operate on a copy so the canonical catalogue order remains unchanged.
-// This keeps pagination, favourites and price ordering deterministic across renders.
 // TIME LUX — Pure catalogue query rules
 // UI state is supplied as data; this module has no DOM or storage dependency.
 (function (global) {

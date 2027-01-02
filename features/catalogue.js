@@ -1,7 +1,3 @@
-// Catalogue rendering builds nodes from structured records and lazy-loads off-screen imagery.
-// Presentation effects never mutate the canonical product data.
-// Catalogue rendering creates DOM nodes from structured records and lazy-loads off-screen imagery.
-// Source product records are never mutated by presentation state or animation effects.
 // Studio 10-Angle Showcase
 function renderStudio() {
   const t = dict().studio;
@@ -11,7 +7,6 @@ function renderStudio() {
   const meta = t.frames[activeStudioIdx] || { label: "", caption: "" };
   const img = $("#studio-featured-img");
   img.src = safeUrl(cur.src, true);
-  img.loading = "lazy";
   img.alt = `${studioShowcase.name} — ${meta.label}`;
   $("#studio-frame-label").textContent = meta.label;
   $("#studio-frame-caption").textContent = meta.caption;

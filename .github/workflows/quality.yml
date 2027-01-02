@@ -25,14 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install pinned browser minifier
-        run: npm install --no-audit --no-fund
-      - name: Build optimized browser bundle and isolated Wasmer package
-        run: |
-          node scripts/migrate-data-modules.mjs
-          node scripts/optimize-studio-images.mjs
-          node scripts/build-client.mjs
-          node scripts/build-public.mjs
       - name: Check JavaScript syntax
         run: |
           set -e

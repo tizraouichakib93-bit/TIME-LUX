@@ -1,5 +1,3 @@
-// Verified checkout and private quote requests are deliberately separate data paths.
-// Only server-approved product IDs and quantities may enter the order endpoint.
 function saveCart() { saveStore("timelux-cart-v3", cart); renderCart(); }
 function renderCart() {
   const t = dict().cart;
