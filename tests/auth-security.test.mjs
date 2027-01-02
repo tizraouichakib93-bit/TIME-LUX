@@ -21,6 +21,7 @@ test("browser authentication never trusts client metadata or stores sessions per
   assert.match(auth, /sessionStorage/);
   assert.doesNotMatch(auth, /localStorage|service_role|serviceRole|SUPABASE_SERVICE_ROLE/);
   assert.doesNotMatch(auth, /user_metadata|app_metadata/);
+  assert.doesNotMatch(auth, /error\\.description/, "raw provider error details must not be retained");
   assert.doesNotMatch(auth, /innerHTML|insertAdjacentHTML/);
   assert.match(auth, /admin_users\?select=user_id/);
   assert.match(auth, /if \(!isAdmin\) return/);
