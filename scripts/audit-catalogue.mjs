@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const source = fs.readFileSync("src/domain/catalog/products.js", "utf8");
-const match = source.match(/const products = \[([\s\S]*?)\n\];/);
+const match = source.match(/export const products = \[([\s\S]*?)\n\];/);
 if (!match) throw new Error("Catalogue block not found.");
 
 const records = match[1].split("\n").filter(line => /^\{id:\d+,brand:/.test(line));
