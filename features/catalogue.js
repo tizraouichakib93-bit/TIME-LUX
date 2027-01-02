@@ -121,25 +121,15 @@ function productCard(p, index) {
 }
 
 function getFilteredProducts() {
-  const q = (ui.search?.value || "").trim().toLowerCase();
-  const list = products.filter(p => {
-    const catOk =
-      activeCategory === "Tous" ||
-      (activeCategory === "Favoris" ? favorites.includes(p.id) : p.category === activeCategory);
-    const brandOk = activeBrand === "Toutes" || p.brand === activeBrand;
-    const availOk =
-      activeAvail === "all" ||
-      (activeAvail === "orderable" && p.orderable === true) ||
-      (activeAvail === "estimate" && p.price !== null && p.orderable !== true) ||
-      (activeAvail === "request" && p.price === null);
-    const qOk = !q || `${p.name} ${p.brand} ${p.category} ${p.reference} ${p.movement}`.toLowerCase().includes(q);
-    return catOk && brandOk && availOk && qOk;
+  return window.TIME_LUX_CATALOG_QUERY.filterProducts(products, {
+    category: activeCategory,
+    brand: activeBrand,
+    availability: activeAvail,
+    favorites,
+    query: ui.search?.value || "",
+    sort: sortMode,
+    language: lang
   });
-  if (sortMode === "price-asc") list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
-  if (sortMode === "price-desc") list.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
-  if (sortMode === "name") list.sort((a, b) => a.name.localeCompare(b.name, lang));
-  if (sortMode === "brand") list.sort((a, b) => a.brand.localeCompare(b.brand, lang) || a.name.localeCompare(b.name, lang));
-  return list;
 }
 
 function renderProducts() {
