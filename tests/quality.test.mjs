@@ -322,7 +322,7 @@ test("hero canvas pauses when hidden or outside the viewport and caps render res
 test("product card tilt coalesces pointer updates and cancels stale frames on exit", () => {
   const catalogue = fs.readFileSync("features/catalogue.js", "utf8");
   const start = catalogue.indexOf("function attachTilt(card)");
-  const end = catalogue.indexOf("\\n}", start) + 2;
+  const end = catalogue.indexOf("\n}\n\n// Product Card", start) + 2;
   const implementation = catalogue.slice(start, end);
   assert.match(implementation, /let pointerX = 0/);
   assert.match(implementation, /let pointerY = 0/);
