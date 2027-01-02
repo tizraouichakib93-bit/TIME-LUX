@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { CLIENT_FILES } from "../scripts/client-files.mjs";
 const read = path => fs.readFileSync(path, "utf8");
 
 test("account and admin UI are wired without changing storefront bootstrap order", () => {
@@ -9,8 +10,9 @@ test("account and admin UI are wired without changing storefront bootstrap order
   assert.match(html, /id="account-login-form"/);
   assert.match(html, /id="account-signup-form"/);
   assert.match(html, /id="admin-modal"/);
-  assert.ok(html.indexOf('src="supabase-config.js') < html.indexOf('src="features/auth.js'));
-  assert.ok(html.indexOf('src="features/auth.js') < html.indexOf('src="app.js'));
+  assert.equal((html.match(/<script\\b/g) || []).length, 1);
+  assert.ok(CLIENT_FILES.indexOf("supabase-config.js") < CLIENT_FILES.indexOf("features/auth.js"));
+  assert.ok(CLIENT_FILES.indexOf("features/auth.js") < CLIENT_FILES.indexOf("app.js"));
   assert.match(app, /window\.TIME_LUX_AUTH\?\.init\(\)/);
 });
 
