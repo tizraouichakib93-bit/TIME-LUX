@@ -407,3 +407,12 @@ test("Turnstile is loaded only when verified checkout opens", () => {
   assert.match(events, /function loadTurnstile\\(\\)/);
   assert.match(events, /await loadTurnstile\\(\\)/);
 });
+
+test("Wasmer manifest mounts only the generated public directory", () => {
+  const manifest = fs.readFileSync("wasmer.toml", "utf8");
+  const config = fs.readFileSync("settings/config.toml", "utf8");
+  assert.match(manifest, /"\\/public" = "public"/);
+  assert.match(manifest, /"\\/settings" = "settings"/);
+  assert.match(manifest, /wasmer\\/static-web-server:webserver/);
+  assert.match(config, /^root = "\\/public"$/m);
+});
