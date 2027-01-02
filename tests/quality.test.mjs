@@ -93,6 +93,7 @@ test("classic script dependencies are loaded before their consumers", () => {
 
 test("persistence module exposes a frozen and safe core API", () => {
   const context = {
+    URL,
     window: { localStorage: {
       getItem: key => key === "timelux-lang" ? "en" : null,
       setItem: () => {}
