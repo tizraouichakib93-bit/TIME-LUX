@@ -91,6 +91,6 @@ for (const required of [
 ]) {
   if (!wasmerManifest.includes(required)) throw new Error("Wasmer manifest missing required static-site wiring: " + required);
 }
-if (!/^root\\s*=\\s*"\\/public"\\s*$/m.test(wasmerConfig)) throw new Error("Wasmer must serve the isolated public directory");
+if (!wasmerConfig.includes('root = "/public"')) throw new Error("Wasmer must serve the isolated public directory");
 
 console.log("PASS: browser, GitHub Pages, and Wasmer security policies are consistent.");
