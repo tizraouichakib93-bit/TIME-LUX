@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const allowedHostname = (Deno.env.get("ALLOWED_HOSTNAME") || "").trim();
   const rateLimitSecret = Deno.env.get("RATE_LIMIT_SECRET") || "";
-  if (!supabaseUrl || !serviceKey || !turnstileSecret || !allowedHostname || rateLimitSecret.length < 16) {
+  if (!supabaseUrl || !serviceKey || !turnstileSecret || !allowedHostname || new TextEncoder().encode(rateLimitSecret).length < 32) {
     return json({ error: "Order service is not configured" }, 503);
   }
 
