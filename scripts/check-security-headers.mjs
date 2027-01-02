@@ -29,7 +29,7 @@ if (!htmlCsp) throw new Error("Missing or malformed CSP meta tag in index.html")
 
 function parseCsp(policy) {
   return new Map(policy.split(";").map(part => {
-    const tokens = part.trim().split(/\\s+/).filter(Boolean);
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
     return [tokens.shift(), tokens.sort().join(" ")];
   }).filter(([name]) => name));
 }
