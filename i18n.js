@@ -1,3 +1,8 @@
+// Bilingual copy dictionary consumed by data-i18n attributes and dict() lookups.
+// Keep the fr/en object shapes aligned: the UI uses the same nested key paths in both locales.
+// Arrays such as studio.frames, security.pillars and book.chapters are index-aligned with rendered data.
+// Values are plain text, not HTML; rendering code inserts them with textContent/createElement.
+// Keep currency and locale-specific formatting in the presentation layer, not embedded in translated strings.
 // TIME LUX V2 — Complete Bilingual Dictionary (French / English)
 window.TIME_LUX_I18N = {
   fr: {
