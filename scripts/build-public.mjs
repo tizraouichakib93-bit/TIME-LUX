@@ -8,7 +8,11 @@ for (const file of ["index.html", "styles.css", "app.min.js"]) {
   if (!fs.existsSync(file)) throw new Error("Missing deployable asset: " + file);
   fs.copyFileSync(file, path.join(output, file));
 }
-fs.cpSync("assets", path.join(output, "assets"), { recursive: true });
+fs.mkdirSync(path.join(output, "assets", "studio"), { recursive: true });
+fs.copyFileSync("assets/favicon.svg", path.join(output, "assets", "favicon.svg"));
+for (const entry of fs.readdirSync("assets/studio")) {
+  if (entry.endsWith(".webp")) fs.copyFileSync(path.join("assets/studio", entry), path.join(output, "assets", "studio", entry));
+}
 const files = [];
 const walk = dir => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
