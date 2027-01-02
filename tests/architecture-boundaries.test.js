@@ -4,6 +4,7 @@ import { normalizeCart, parseCart } from "../src/domain/cart/cart-policy.js";
 import { validateOrderInput } from "../src/domain/order/order-policy.js";
 import { loadCart, saveCart, CART_STORAGE_KEY } from "../src/infrastructure/browser/cart-storage.js";
 import { createOrderGateway } from "../src/infrastructure/http/order-gateway.js";
+import { submitOrder } from "../src/application/checkout/submit-order.js";
 
 const products = [
   { id: 1, orderable: true, price: 100 },
@@ -67,6 +68,15 @@ test("order gateway uses HTTPS and validates the server response", async () => {
   const result = await gateway.createOrder(validOrder);
   assert.equal(requestedUrl, "https://example.supabase.co/functions/v1/create-order");
   assert.equal(result.order_id, "order-123");
+});
+
+test("application use case rejects invalid data before calling the gateway", async () => {
+  let called = false;
+  const result = await submitOrder({ ...validOrder, items: [{ id: 1, qty: 0 }] }, {
+    createOrder: async () => { called = true; }
+  });
+  assert.equal(result.ok, false);
+  assert.equal(called, false);
 });
 
 test("order gateway refuses non-HTTPS service URLs", async () => {
