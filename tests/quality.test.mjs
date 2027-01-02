@@ -273,3 +273,33 @@ test("AI advisor scoring is deterministic, bounded and does not mutate catalogue
   }
   assert.equal(JSON.stringify(products), before, "recommendation scoring must not mutate the catalogue");
 });
+
+
+test("delegated UI events are separated by responsibility and retain dispatch order", () => {
+  const events = fs.readFileSync("features/events.js", "utf8");
+  for (const handler of [
+    "handleLanguageAndNavigationClick",
+    "handleFavoriteClick",
+    "handleCompareClick",
+    "handleDetailClick",
+    "handleAddToCartClick",
+    "handleQuantityClick"
+  ]) {
+    assert.match(events, new RegExp("function " + handler + "\\("), handler + " should exist");
+  }
+  const dispatch = events.slice(events.indexOf("function handleDelegatedClick"), events.indexOf("function handleLanguageAndNavigationClick"));
+  const order = [
+    "handleLanguageAndNavigationClick",
+    "handleFavoriteClick",
+    "handleCompareClick",
+    "handleDetailClick",
+    "handleAddToCartClick",
+    "handleQuantityClick"
+  ];
+  let previous = -1;
+  for (const handler of order) {
+    const position = dispatch.indexOf(handler);
+    assert.ok(position > previous, handler + " dispatch order changed");
+    previous = position;
+  }
+});

@@ -7,16 +7,27 @@ function bindApplicationEvents() {
 }
 
 function bindGlobalClickEvents() {
-// Global Click Delegation
-document.addEventListener("click", e => {
+  document.addEventListener("click", handleDelegatedClick);
+}
+
+function handleDelegatedClick(e) {
+  if (handleLanguageAndNavigationClick(e)) return;
+  if (handleFavoriteClick(e)) return;
+  if (handleCompareClick(e)) return;
+  if (handleDetailClick(e)) return;
+  if (handleAddToCartClick(e)) return;
+  handleQuantityClick(e);
+}
+
+function handleLanguageAndNavigationClick(e) {
   const langBtn = e.target.closest(".lang-btn");
   if (langBtn) {
     const next = langBtn.dataset.lang === "en" ? "en" : "fr";
     if (next !== lang) { lang = next; saveStore("timelux-lang", lang); applyTranslations(); }
-    return;
+    return true;
   }
   const dot = e.target.closest("[data-hero-dot]");
-  if (dot) { setHeroSlide(Number(dot.dataset.heroDot)); return; }
+  if (dot) { setHeroSlide(Number(dot.dataset.heroDot)); return true; }
   const mChip = e.target.closest("[data-maison]");
   if (mChip) {
     activeBrand = mChip.dataset.maison;
@@ -25,91 +36,105 @@ document.addEventListener("click", e => {
     renderMaisonsRibbon();
     renderProducts();
     $("#collection").scrollIntoView({ behavior: "smooth", block: "start" });
-    return;
+    return true;
   }
   const aiPrompt = e.target.closest("[data-ai-prompt]");
-  if (aiPrompt) { $("#ai-input").value = aiPrompt.dataset.aiPrompt; runAiAdvisor(); return; }
+  if (aiPrompt) { $("#ai-input").value = aiPrompt.dataset.aiPrompt; runAiAdvisor(); return true; }
   const st = e.target.closest("[data-studio-index]");
-  if (st) { activeStudioIdx = Number(st.dataset.studioIndex); renderStudio(); return; }
+  if (st) { activeStudioIdx = Number(st.dataset.studioIndex); renderStudio(); return true; }
   const gBtn = e.target.closest("[data-gallery]");
   if (gBtn && activeAtelierViews.length > 1) {
     activeAtelierIdx = (activeAtelierIdx + (gBtn.dataset.gallery === "next" ? 1 : -1) + activeAtelierViews.length) % activeAtelierViews.length;
     renderAtelierStage();
-    return;
+    return true;
   }
   const gThumb = e.target.closest("[data-gallery-index]");
-  if (gThumb) { activeAtelierIdx = Number(gThumb.dataset.galleryIndex); renderAtelierStage(); return; }
+  if (gThumb) { activeAtelierIdx = Number(gThumb.dataset.galleryIndex); renderAtelierStage(); return true; }
+  return false;
+}
+
+function handleFavoriteClick(e) {
   const favBtn = e.target.closest("[data-fav]");
-  if (favBtn) {
-    const id = Number(favBtn.dataset.fav);
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-    if (favorites.includes(id)) {
-      favorites = favorites.filter(x => x !== id);
-      showToast(dict().cart.favRemovedToast);
-    } else {
-      favorites.push(id);
-      showToast(dict().cart.favAddedToast + p.name);
-    }
-    saveStore("timelux-favs-v2", favorites);
-    renderProducts();
-    if (activeDetailProduct?.id === id) {
-      const df = $("#detail-fav");
-      df.classList.toggle("active", favorites.includes(id));
-      df.textContent = (favorites.includes(id) ? "♥ " : "♡ ") + dict().actions.favoriteBtn;
-    }
-    return;
+  if (!favBtn) return false;
+  const id = Number(favBtn.dataset.fav);
+  const p = products.find(x => x.id === id);
+  if (!p) return true;
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(x => x !== id);
+    showToast(dict().cart.favRemovedToast);
+  } else {
+    favorites.push(id);
+    showToast(dict().cart.favAddedToast + p.name);
   }
+  saveStore("timelux-favs-v2", favorites);
+  renderProducts();
+  if (activeDetailProduct?.id === id) {
+    const df = $("#detail-fav");
+    df.classList.toggle("active", favorites.includes(id));
+    df.textContent = (favorites.includes(id) ? "♥ " : "♡ ") + dict().actions.favoriteBtn;
+  }
+  return true;
+}
+
+function handleCompareClick(e) {
   const cmpBtn = e.target.closest("[data-compare]");
-  if (cmpBtn) {
-    const id = Number(cmpBtn.dataset.compare);
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-    if (compareIds.includes(id)) compareIds = compareIds.filter(x => x !== id);
-    else if (compareIds.length >= 3) { showToast(dict().compare.maxToast); return; }
-    else { compareIds.push(id); showToast(dict().compare.addedToast + p.name); }
-    saveStore("timelux-compare-v2", compareIds);
-    renderCompareBar();
-    renderProducts();
-    if (activeDetailProduct?.id === id) {
-      const dc = $("#detail-compare");
-      dc.classList.toggle("active", compareIds.includes(id));
-      dc.textContent = "⇄ " + (compareIds.includes(id) ? dict().actions.comparingBtn : dict().actions.compareBtn);
-    }
-    return;
+  if (!cmpBtn) return false;
+  const id = Number(cmpBtn.dataset.compare);
+  const p = products.find(x => x.id === id);
+  if (!p) return true;
+  if (compareIds.includes(id)) compareIds = compareIds.filter(x => x !== id);
+  else if (compareIds.length >= 3) { showToast(dict().compare.maxToast); return true; }
+  else { compareIds.push(id); showToast(dict().compare.addedToast + p.name); }
+  saveStore("timelux-compare-v2", compareIds);
+  renderCompareBar();
+  renderProducts();
+  if (activeDetailProduct?.id === id) {
+    const dc = $("#detail-compare");
+    dc.classList.toggle("active", compareIds.includes(id));
+    dc.textContent = "⇄ " + (compareIds.includes(id) ? dict().actions.comparingBtn : dict().actions.compareBtn);
   }
+  return true;
+}
+
+function handleDetailClick(e) {
   const det = e.target.closest("[data-detail]");
-  if (det) { openDetails(Number(det.dataset.detail)); return; }
+  if (!det) return false;
+  openDetails(Number(det.dataset.detail));
+  return true;
+}
+
+function handleAddToCartClick(e) {
   const add = e.target.closest("[data-add]");
-  if (add) {
-    const id = Number(add.dataset.add);
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-    const item = cart.find(x => x.id === id);
-    if (item) {
-      if (item.qty >= 5) { showToast(dict().cart.maxQtyToast); return; }
-      item.qty += 1;
-    } else cart.push({ id, qty: 1 });
-    saveCart();
-    ui.modal.classList.remove("show");
-    showToast(dict().cart.addedToast + p.name);
-    openCart();
-    return;
-  }
+  if (!add) return false;
+  const id = Number(add.dataset.add);
+  const p = products.find(x => x.id === id);
+  if (!p) return true;
+  const item = cart.find(x => x.id === id);
+  if (item) {
+    if (item.qty >= 5) { showToast(dict().cart.maxQtyToast); return true; }
+    item.qty += 1;
+  } else cart.push({ id, qty: 1 });
+  saveCart();
+  ui.modal.classList.remove("show");
+  showToast(dict().cart.addedToast + p.name);
+  openCart();
+  return true;
+}
+
+function handleQuantityClick(e) {
   const qty = e.target.closest("[data-qty]");
-  if (qty) {
-    const item = cart.find(x => x.id === Number(qty.dataset.qty));
-    if (item) {
-      const delta = Number(qty.dataset.delta);
-      if (delta !== -1 && delta !== 1) return;
-      const next = item.qty + delta;
-      if (next <= 0) cart = cart.filter(x => x !== item);
-      else if (next <= 5) item.qty = next;
-      else showToast(dict().cart.maxQtyToast);
-      saveCart();
-    }
+  if (!qty) return false;
+  const item = cart.find(x => x.id === Number(qty.dataset.qty));
+  if (item) {
+    const delta = Number(qty.dataset.delta);
+    if (delta !== -1 && delta !== 1) return true;
+    const next = item.qty + delta;
+    if (next <= 0) cart = cart.filter(x => x !== item);
+    else if (next <= 5) item.qty = next;
+    else showToast(dict().cart.maxQtyToast);
+    saveCart();
   }
-});
+  return true;
 }
 
 function bindPageControls() {
