@@ -237,6 +237,7 @@ if ("IntersectionObserver" in window && !reducedMotion) {
 
 // Compose user interactions after all feature dependencies are initialized.
 bindApplicationEvents();
+window.TIME_LUX_AUTH?.init();
 
 // Boot
 attachTilt($("#studio-stage-card"));
