@@ -1,3 +1,5 @@
+// Hero animation and navigation are initialized once; reduced-motion preferences take precedence.
+// Featured imagery is high priority while secondary Studio imagery stays lazy-loaded.
 function populateBrandFilter() {
   const brands = [...new Set(products.map(p => p.brand))].sort((a, b) => a.localeCompare(b, lang));
   ui.brand.replaceChildren(
