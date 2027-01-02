@@ -84,8 +84,8 @@ for (const [name, value] of Object.entries(expectedHeaders)) {
 const wasmerManifest = fs.readFileSync("wasmer.toml", "utf8");
 for (const required of [
   '"wasmer/static-web-server" = "^1"',
-  '" /public" = "public"'.replace(" ", ""),
-  '" /settings" = "settings"'.replace(" ", ""),
+  '"/public" = "public"',
+  '"/settings" = "settings"',
   'module = "wasmer/static-web-server:webserver"',
   'main-args = ["-w", "/settings/config.toml"]'
 ]) {
