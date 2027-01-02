@@ -1,0 +1,95 @@
+name: Optimize oversized local studio images
+
+on:
+  push:
+    branches: [audit/remediation-2027-01-02]
+    paths:
+      - ".github/workflows/optimize-studio-assets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timelux-studio-image-optimization
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: audit/remediation-2027-01-02
+      - name: Install WebP encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes webp
+      - name: Convert oversized studio photos and update references
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { spawnSync } from "node:child_process";
+
+          const names = [
+            "angle-01-front.jpg",
+            "angle-02-threequarter.jpg",
+            "angle-03-dial-macro.jpg",
+            "angle-05-calibre.jpg",
+            "angle-07-bracelet.jpg",
+            "angle-08-lume.jpg",
+            "angle-09-box.jpg"
+          ];
+          const root = process.cwd();
+          const replacements = [];
+          for (const name of names) {
+            const source = path.join(root, "assets/studio", name);
+            const targetName = name.replace(/\.jpg$/i, ".webp");
+            const target = path.join(root, "assets/studio", targetName);
+            if (!fs.existsSync(source)) throw new Error("Missing source image: " + name);
+            const result = spawnSync("cwebp", ["-q", "82", "-m", "6", "-mt", "-resize", "1400", "0", source, "-o", target], { encoding: "utf8" });
+            if (result.status !== 0) throw new Error("WebP conversion failed for " + name + ": " + result.stderr);
+            const bytes = fs.statSync(target).size;
+            if (bytes >= 300 * 1024) throw new Error("Optimized image is still too large: " + targetName + " (" + bytes + " bytes)");
+            replacements.push(["assets/studio/" + name, "assets/studio/" + targetName]);
+          }
+
+          function visit(directory) {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              if (entry.name === ".git" || entry.name === "node_modules") continue;
+              const full = path.join(directory, entry.name);
+              if (entry.isDirectory()) visit(full);
+              else if (/\.(?:html|js|mjs|md|toml)$/i.test(entry.name)) {
+                let source = fs.readFileSync(full, "utf8");
+                let updated = source;
+                for (const [before, after] of replacements) updated = updated.split(before).join(after);
+                if (updated !== source) fs.writeFileSync(full, updated);
+              }
+            }
+          }
+          visit(root);
+          for (const name of names) fs.unlinkSync(path.join(root, "assets/studio", name));
+          for (const [before, after] of replacements) {
+            console.log(before + " -> " + after + " (" + fs.statSync(path.join(root, after)).size + " bytes)");
+          }
+          NODE
+      - name: Verify application after image conversion
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -path './.git' -prune -o -name '*.js' -type f -print0)
+          node --test tests/*.test.mjs
+          node scripts/audit-catalogue.mjs
+          node scripts/check-security-headers.mjs
+      - name: Commit optimized images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No optimized image changes to commit."
+            exit 0
+          fi
+          git commit -m "Optimize oversized studio photos as WebP"
+          git push origin HEAD:audit/remediation-2027-01-02
