@@ -1,4 +1,4 @@
-name: Optimize oversized local studio images
+name: Optimize studio images and split long data dictionaries
 # This one-time workflow runs only when its own definition changes on the remediation branch.
 
 on:
@@ -49,9 +49,12 @@ jobs:
             const source = path.join(root, "assets/studio", name);
             const targetName = name.replace(/\.jpg$/i, ".webp");
             const target = path.join(root, "assets/studio", targetName);
-            if (!fs.existsSync(source)) throw new Error("Missing source image: " + name);
-            const result = spawnSync("cwebp", ["-q", "82", "-m", "6", "-mt", "-resize", "1400", "0", source, "-o", target], { encoding: "utf8" });
-            if (result.status !== 0) throw new Error("WebP conversion failed for " + name + ": " + result.stderr);
+            if (fs.existsSync(source)) {
+              const result = spawnSync("cwebp", ["-q", "82", "-m", "6", "-mt", "-resize", "1400", "0", source, "-o", target], { encoding: "utf8" });
+              if (result.status !== 0) throw new Error("WebP conversion failed for " + name + ": " + result.stderr);
+            } else if (!fs.existsSync(target)) {
+              throw new Error("Missing both source and optimized image: " + name);
+            }
             const bytes = fs.statSync(target).size;
             if (bytes >= 300 * 1024) throw new Error("Optimized image is still too large: " + targetName + " (" + bytes + " bytes)");
             replacements.push(["assets/studio/" + name, "assets/studio/" + targetName]);
@@ -71,10 +74,166 @@ jobs:
             }
           }
           visit(root);
-          for (const name of names) fs.unlinkSync(path.join(root, "assets/studio", name));
+          for (const name of names) { const source = path.join(root, "assets/studio", name); if (fs.existsSync(source)) fs.unlinkSync(source); }
+
+          // Split the two long, single-purpose data dictionaries into ordered modules.
+          // A small lexer finds matching delimiters while ignoring strings and comments.
+          function matchingClose(source, openIndex) {
+            const pairs = { "{": "}", "[": "]", "(": ")" };
+            const stack = [];
+            let quote = "";
+            let escaped = false;
+            let lineComment = false;
+            let blockComment = false;
+            for (let i = openIndex; i < source.length; i++) {
+              const ch = source[i], next = source[i + 1];
+              if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+              if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i++; } continue; }
+              if (quote) {
+                if (escaped) escaped = false;
+                else if (ch === "\\") escaped = true;
+                else if (ch === quote) quote = "";
+                continue;
+              }
+              if (ch === "/" && next === "/") { lineComment = true; i++; continue; }
+              if (ch === "/" && next === "*") { blockComment = true; i++; continue; }
+              if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+              if (pairs[ch]) stack.push(pairs[ch]);
+              else if (ch === "}" || ch === "]" || ch === ")") {
+                if (stack.pop() !== ch) throw new Error("Mismatched delimiter while splitting data files.");
+                if (stack.length === 0) return i;
+              }
+            }
+            throw new Error("Unclosed data structure while splitting data files.");
+          }
+
+          function splitArrayItems(body) {
+            const items = [];
+            const stack = [];
+            let quote = "", escaped = false, lineComment = false, blockComment = false, start = 0;
+            const pairs = { "{": "}", "[": "]", "(": ")" };
+            for (let i = 0; i < body.length; i++) {
+              const ch = body[i], next = body[i + 1];
+              if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+              if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i++; } continue; }
+              if (quote) {
+                if (escaped) escaped = false;
+                else if (ch === "\\") escaped = true;
+                else if (ch === quote) quote = "";
+                continue;
+              }
+              if (ch === "/" && next === "/") { lineComment = true; i++; continue; }
+              if (ch === "/" && next === "*") { blockComment = true; i++; continue; }
+              if (ch === "'" || ch === '"' || ch === "`") { quote = ch; continue; }
+              if (pairs[ch]) stack.push(pairs[ch]);
+              else if (ch === "}" || ch === "]" || ch === ")") {
+                if (stack.pop() !== ch) throw new Error("Mismatched product delimiter.");
+              } else if (ch === "," && stack.length === 0) {
+                const item = body.slice(start, i).trim();
+                if (item) items.push(item);
+                start = i + 1;
+              }
+            }
+            const last = body.slice(start).trim();
+            if (last) items.push(last);
+            return items;
+          }
+
+          const dataPath = path.join(root, "data/watches.js");
+          const dataSource = fs.readFileSync(dataPath, "utf8");
+          const studioMatch = dataSource.match(/window\.TIME_LUX_STUDIO\s*=\s*/);
+          const productsMatch = dataSource.match(/window\.TIME_LUX_PRODUCTS\s*=\s*/);
+          if (!studioMatch || !productsMatch) throw new Error("Expected catalogue declarations were not found.");
+          const studioOpen = dataSource.indexOf("{", studioMatch.index + studioMatch[0].length);
+          const studioEnd = matchingClose(dataSource, studioOpen);
+          const productsOpen = dataSource.indexOf("[", productsMatch.index + productsMatch[0].length);
+          const productsEnd = matchingClose(dataSource, productsOpen);
+          const studioObject = dataSource.slice(studioOpen, studioEnd + 1);
+          const productItems = splitArrayItems(dataSource.slice(productsOpen + 1, productsEnd));
+          if (productItems.length !== 60) throw new Error("Expected 60 product records before splitting; found " + productItems.length);
+          fs.writeFileSync(path.join(root, "data/studio.js"),
+            "// TIME LUX studio presentation data. Frame order matches the bilingual studio captions.\nwindow.TIME_LUX_STUDIO = " + studioObject + ";\n");
+          const core = productItems.slice(0, 30), extended = productItems.slice(30);
+          fs.writeFileSync(path.join(root, "data/watches-core.js"),
+            "// Catalogue records 1–30. IDs and orderable flags are stable server-facing identifiers.\nwindow.TIME_LUX_PRODUCTS_CORE = [\n" + core.join(",\n") + "\n];\n");
+          fs.writeFileSync(path.join(root, "data/watches-extended.js"),
+            "// Catalogue records 31–60. Preserve source order for filters, recommendations and timeline references.\nwindow.TIME_LUX_PRODUCTS_EXTENDED = [\n" + extended.join(",\n") + "\n];\n");
+          fs.writeFileSync(dataPath,
+            "// Catalogue composition root: both ordered data chunks are loaded immediately before this file.\nwindow.TIME_LUX_PRODUCTS = [...window.TIME_LUX_PRODUCTS_CORE, ...window.TIME_LUX_PRODUCTS_EXTENDED];\n");
+
+          // Split locale payloads while keeping the public TIME_LUX_I18N API unchanged.
+          const i18nPath = path.join(root, "i18n.js");
+          const i18nSource = fs.readFileSync(i18nPath, "utf8");
+          const frLabel = i18nSource.indexOf("fr: {");
+          const enLabel = i18nSource.indexOf("en: {", frLabel + 5);
+          if (frLabel < 0 || enLabel < 0) throw new Error("French/English dictionary roots were not found.");
+          const frOpen = i18nSource.indexOf("{", frLabel);
+          const frEnd = matchingClose(i18nSource, frOpen);
+          const enOpen = i18nSource.indexOf("{", enLabel);
+          const enEnd = matchingClose(i18nSource, enOpen);
+          const frObject = i18nSource.slice(frOpen, frEnd + 1);
+          const enObject = i18nSource.slice(enOpen, enEnd + 1);
+          fs.mkdirSync(path.join(root, "i18n"), { recursive: true });
+          fs.writeFileSync(path.join(root, "i18n/fr.js"),
+            "// French UI dictionary. Keep key paths aligned with i18n/en.js.\nwindow.TIME_LUX_I18N_FR = " + frObject + ";\n");
+          fs.writeFileSync(path.join(root, "i18n/en.js"),
+            "// English UI dictionary. Keep key paths aligned with i18n/fr.js.\nwindow.TIME_LUX_I18N_EN = " + enObject + ";\n");
+          fs.writeFileSync(i18nPath,
+            "// Locale composition root. Existing consumers continue using TIME_LUX_I18N unchanged.\nwindow.TIME_LUX_I18N = { fr: window.TIME_LUX_I18N_FR, en: window.TIME_LUX_I18N_EN };\n");
+
+          const indexPath = path.join(root, "index.html");
+          let html = fs.readFileSync(indexPath, "utf8");
+          const localeScript = '<script src="i18n.js?v=20270102-v2" defer></script>';
+          if (!html.includes(localeScript)) throw new Error("i18n script tag not found in index.html.");
+          html = html.replace(localeScript,
+            '<script src="i18n/fr.js?v=20270102-v1" defer></script>\n' +
+            '<script src="i18n/en.js?v=20270102-v1" defer></script>\n' + localeScript);
+          const catalogueScript = '<script src="data/watches.js?v=20270102-v2" defer></script>';
+          if (!html.includes(catalogueScript)) throw new Error("Catalogue script tag not found in index.html.");
+          html = html.replace(catalogueScript,
+            '<script src="data/studio.js?v=20270102-v1" defer></script>\n' +
+            '<script src="data/watches-core.js?v=20270102-v1" defer></script>\n' +
+            '<script src="data/watches-extended.js?v=20270102-v1" defer></script>\n' + catalogueScript);
+          fs.writeFileSync(indexPath, html);
+
+          // Update all source-based test/audit loaders to execute the same dependency order.
+          const qualityPath = path.join(root, "tests/quality.test.mjs");
+          let quality = fs.readFileSync(qualityPath, "utf8");
+          const oldLoad = 'vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), context);';
+          const newLoad = 'for (const file of ["data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);';
+          if (!quality.includes(oldLoad)) throw new Error("Quality test catalogue loader was not found.");
+          quality = quality.replace(oldLoad, newLoad);
+          quality = quality.replace('"data/watches.js", "i18n.js"', '"data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "i18n/fr.js", "i18n/en.js", "i18n.js"');
+          const oldOrder = '    "data/watches.js",';
+          if (!quality.includes(oldOrder)) throw new Error("Quality test script order anchor was not found.");
+          quality = quality.replace(oldOrder,
+            '    "data/studio.js",\n    "data/watches-core.js",\n    "data/watches-extended.js",\n' + oldOrder);
+          fs.writeFileSync(qualityPath, quality);
+
+          const auditPath = path.join(root, "scripts/audit-catalogue.mjs");
+          let audit = fs.readFileSync(auditPath, "utf8");
+          if (!audit.includes(oldLoad)) throw new Error("Catalogue audit loader was not found.");
+          audit = audit.replace(oldLoad, newLoad);
+          fs.writeFileSync(auditPath, audit);
+
+          // Locale composition is checked explicitly to prevent an incomplete split.
+          const localeTest = `
+          test("bilingual locale chunks preserve the existing public dictionary API", () => {
+            const context = { window: {} };
+            for (const file of ["i18n/fr.js", "i18n/en.js", "i18n.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
+            assert.ok(context.window.TIME_LUX_I18N.fr && context.window.TIME_LUX_I18N.en);
+            assert.ok(context.window.TIME_LUX_I18N.fr.nav && context.window.TIME_LUX_I18N.en.nav);
+            assert.deepEqual(Object.keys(context.window.TIME_LUX_I18N.fr.nav), Object.keys(context.window.TIME_LUX_I18N.en.nav));
+          });
+          `;
+          if (!quality.includes('test("bilingual locale chunks preserve the existing public dictionary API"')) {
+            quality += "\n" + localeTest;
+            fs.writeFileSync(qualityPath, quality);
+          }
           for (const [before, after] of replacements) {
             console.log(before + " -> " + after + " (" + fs.statSync(path.join(root, after)).size + " bytes)");
           }
+          console.log("Split 60 products into two ordered modules and split French/English locale dictionaries.");
           NODE
       - name: Verify application after image conversion
         run: |
