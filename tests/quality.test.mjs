@@ -38,7 +38,7 @@ test("only the three explicitly approved references are orderable", () => {
 test("all ten local studio images exist", () => {
   assert.equal(studio.frames.length, 10);
   for (const frame of studio.frames) {
-    assert.match(frame.src, /\\.webp$/);
+    assert.ok(frame.src.endsWith(".webp"));
     assert.ok(fs.existsSync(frame.src), "missing " + frame.src);
     assert.ok(fs.existsSync(frame.src.replace(/\\.webp$/, ".jpg")), "original image must be preserved");
     const bytes = fs.readFileSync(frame.src);
@@ -57,9 +57,9 @@ test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
 
 test("index loads the data modules before the application", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.match(html, /<script src="app\\.min\\.js\\?v=[^"]+" defer><\\/script>/);
-  assert.equal((html.match(/<script\\b/g) || []).length, 1);
-  assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
+  assert.ok(html.includes('<script src="app.min.js?v=20270102-audit1" defer></script>'));
+  assert.equal((html.split("<script").length - 1), 1);
+  assert.equal(html.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), false);
 });
 
 test("application controller stays small and feature modules are separated", () => {
@@ -418,17 +418,17 @@ test("Turnstile is loaded only when verified checkout opens", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const events = fs.readFileSync("features/events.js", "utf8");
   assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
-  assert.match(events, /function loadTurnstile\\(\\)/);
-  assert.match(events, /await loadTurnstile\\(\\)/);
+  assert.ok(events.includes("function loadTurnstile()"));
+  assert.ok(events.includes("await loadTurnstile()"));
 });
 
 test("Wasmer manifest mounts only the generated public directory", () => {
   const manifest = fs.readFileSync("wasmer.toml", "utf8");
   const config = fs.readFileSync("settings/config.toml", "utf8");
-  assert.match(manifest, /"\\/public" = "public"/);
-  assert.match(manifest, /"\\/settings" = "settings"/);
-  assert.match(manifest, /wasmer\\/static-web-server:webserver/);
-  assert.match(config, /^root = "\\/public"$/m);
+  assert.ok(manifest.includes('"/public" = "public"'));
+  assert.ok(manifest.includes('"/settings" = "settings"'));
+  assert.ok(manifest.includes("wasmer/static-web-server:webserver"));
+  assert.ok(config.includes('root = "/public"'));
 });
 
 test("Wasmer publishes only WebP Studio images, not the heavy JPEG originals", () => {
