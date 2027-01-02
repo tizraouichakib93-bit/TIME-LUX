@@ -1,4 +1,6 @@
 // Translations
+// Applies the selected locale to text, placeholders, labels and accessible attributes.
+// Missing optional keys leave the existing fallback text intact.
 function applyTranslations() {
   const t = dict();
   document.documentElement.lang = lang;
