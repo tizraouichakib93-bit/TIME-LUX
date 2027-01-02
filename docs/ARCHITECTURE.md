@@ -37,7 +37,7 @@ Domain code must not import DOM, localStorage, Fetch, Supabase SDKs or framework
 
 ## Migration status
 
-**Implemented:** catalogue separation, cart policy, cart storage adapter, order validation policy, HTTP gateway and unit tests.
+**Implemented:** catalogue separation, cart policy, cart storage adapter, order validation policy, HTTP gateway, checkout use case, checkout presentation controller and unit tests.
 
 **Not yet completed:** extracting the remaining DOM/event logic from `app.js` into presentation controllers; extracting checkout orchestration into an application use case; introducing a typed repository port for catalogue retrieval; end-to-end browser tests; accessibility testing; live Supabase policy verification.
 
