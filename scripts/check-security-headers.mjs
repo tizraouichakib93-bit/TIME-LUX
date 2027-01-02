@@ -24,7 +24,39 @@ for (const [name, value] of Object.entries(expectedHeaders)) {
 
 const html = fs.readFileSync("index.html", "utf8");
 const htmlCsp = html.match(/http-equiv=["']Content-Security-Policy["']\s+content="([^"]+)"/i)?.[1] ?? "";
+
 if (!htmlCsp) throw new Error("Missing or malformed CSP meta tag in index.html");
+
+function parseCsp(policy) {
+  return new Map(policy.split(";").map(part => {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    return [tokens.shift(), tokens.sort().join(" ")];
+  }).filter(([name]) => name));
+}
+
+const headerDirectives = parseCsp(headerCsp);
+const htmlDirectives = parseCsp(htmlCsp);
+const sharedDirectives = [
+  "default-src", "base-uri", "object-src", "form-action",
+  "upgrade-insecure-requests", "script-src", "frame-src",
+  "style-src", "font-src", "img-src", "connect-src"
+];
+for (const directive of sharedDirectives) {
+  if (!headerDirectives.has(directive) || !htmlDirectives.has(directive)) {
+    throw new Error("Both CSP policies must define " + directive);
+  }
+  if (headerDirectives.get(directive) !== htmlDirectives.get(directive)) {
+    throw new Error("CSP directive differs between index.html and _headers: " + directive);
+  }
+}
+if (headerDirectives.get("frame-ancestors") !== "'none'") {
+  throw new Error("_headers CSP must deny framing with frame-ancestors 'none'");
+}
+for (const directive of ["script-src", "frame-src", "img-src", "connect-src"]) {
+  if (headerDirectives.get(directive).split(" ").includes("*")) {
+    throw new Error("Wildcard source is not allowed in CSP directive: " + directive);
+  }
+}
 
 const requiredDirectives = ["default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"];
 for (const [name, policy] of [["index.html", htmlCsp], ["_headers", headerCsp]]) {
