@@ -13,7 +13,7 @@
 - The repository root contains `_headers` with the intended production response headers: HSTS (`max-age=31536000`), CSP with `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`. It also sets `Cross-Origin-Opener-Policy: same-origin` and `X-Permitted-Cross-Domain-Policies: none`. `scripts/check-security-headers.mjs` validates this configuration in CI. This is a configuration check only: GitHub Pages does not process `_headers`.
 
 ## Required deployment actions
-1. Apply migrations 001, 002, 003, 004, 005, then 006 in that order. Migration 006 is required for the database-backed per-IP rate limiter. A GitHub commit does not apply SQL to Supabase.
+1. Apply migrations 001, 002, 003, 004, 005, 006, 007, then 008 (`202701020008_auth_admin_roles.sql`) in that order. Migration 006 is required for the database-backed per-IP rate limiter. A GitHub commit does not apply SQL to Supabase.
 2. Deploy supabase/functions/create-order as the Supabase Edge Function named create-order.
 3. Configure Edge Function secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, ALLOWED_ORIGIN (the exact production origin), and ALLOWED_HOSTNAME (the exact host returned by Turnstile, e.g. tizraouichakib93-bit.github.io). Never expose SUPABASE_SERVICE_ROLE_KEY to the browser. Confirm that the edge platform supplies a trusted client-IP header; do not rely on a client-controlled X-Forwarded-For value unless a trusted proxy overwrites it.
 4. Set the public Cloudflare Turnstile site key in supabase-config.js. The checkout is wired to the Edge Function and fails closed when the public site key or Supabase public key is missing. Test the challenge on the deployed Pages origin before enabling orders.
@@ -27,3 +27,13 @@ GitHub Pages is static hosting: it cannot protect server secrets, provide an app
 
 ## Incident response
 If a secret key is committed, revoke/rotate it immediately in the provider dashboard, inspect logs, remove it from current files and history as appropriate, and verify no other credentials were exposed. Never share service-role keys, passwords, private tokens or payment-card data in chat or source control.
+
+
+## Supabase authentication and administrator access
+
+- Browser authentication uses the Supabase Auth endpoints with the public anon/publishable key only.
+- The access and refresh tokens are held in `sessionStorage` and are cleared on sign-out. The browser never receives the service-role key.
+- Admin membership is stored in `public.admin_users`, whose RLS policy exposes only the signed-in user's own membership row. Clients cannot insert, update or delete membership rows.
+- The `is_time_lux_admin()` function is SECURITY DEFINER with a fixed search path. Admin order policies use this database check; the UI's hidden Admin button is not an authorization boundary.
+- Admins receive read access to orders and order items and update permission only for `orders.status`. Ordinary users receive no such access.
+- Do not provision Admin until the intended Supabase Auth account has been created and its email confirmed. Apply migration 008 before enabling the feature.
