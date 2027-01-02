@@ -204,6 +204,8 @@ jobs:
           if (!quality.includes(oldLoad)) throw new Error("Quality test catalogue loader was not found.");
           quality = quality.replace(oldLoad, newLoad);
           quality = quality.replace('"data/watches.js", "i18n.js"', '"data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "i18n/fr.js", "i18n/en.js", "i18n.js"');
+          quality = quality.replace('"supabase-config.js", "i18n.js", "data/watches.js"', '"supabase-config.js", "i18n/fr.js", "i18n/en.js", "i18n.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"');
+          quality = quality.replace('    "i18n.js",', '    "i18n/fr.js",\n    "i18n/en.js",\n    "i18n.js",');
           const oldOrder = '    "data/watches.js",';
           if (!quality.includes(oldOrder)) throw new Error("Quality test script order anchor was not found.");
           quality = quality.replace(oldOrder,
