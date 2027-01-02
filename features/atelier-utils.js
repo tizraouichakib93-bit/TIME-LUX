@@ -1,4 +1,6 @@
 // Build 10 interactive inspection views for EVERY SINGLE WATCH (real photos + optical macro/light/blueprint/calibre studies)
+// Normalizes the ten studio frames into the view model used by the product viewer.
+// The source frame order is preserved because captions and keyboard navigation are positional.
 function buildAtelierViews(p) {
   const t = dict().atelier;
   const realUrls = [...new Set((p.gallery?.length ? p.gallery : [p.image]).map(u => safeUrl(u, true)).filter(Boolean))];
@@ -34,6 +36,8 @@ function buildAtelierViews(p) {
   return views.slice(0, 10);
 }
 
+// Builds the balance-wheel illustration with DOM/SVG nodes rather than HTML strings.
+// Keeping attributes explicit avoids introducing an HTML parsing sink.
 function buildBalanceWheelSvg() {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
