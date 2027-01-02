@@ -1,3 +1,5 @@
+// Event delegation is used because catalogue cards are replaced during filtering and pagination.
+// One stable listener avoids duplicate handlers and stale references after each render.
 // Event wiring is grouped by responsibility; handlers retain the existing shared app state.
 function bindApplicationEvents() {
   bindGlobalClickEvents();
