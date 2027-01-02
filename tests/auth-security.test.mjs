@@ -10,7 +10,7 @@ test("account and admin UI are wired without changing storefront bootstrap order
   assert.match(html, /id="account-login-form"/);
   assert.match(html, /id="account-signup-form"/);
   assert.match(html, /id="admin-modal"/);
-  assert.equal((html.match(/<script\\b/g) || []).length, 1);
+  assert.equal((html.split("<script").length - 1), 1);
   assert.ok(CLIENT_FILES.indexOf("supabase-config.js") < CLIENT_FILES.indexOf("features/auth.js"));
   assert.ok(CLIENT_FILES.indexOf("features/auth.js") < CLIENT_FILES.indexOf("app.js"));
   assert.match(app, /window\.TIME_LUX_AUTH\?\.init\(\)/);
