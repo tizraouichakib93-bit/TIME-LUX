@@ -108,6 +108,16 @@
     isAdmin = Array.isArray(rows) && rows.some(row => row.user_id === user.id);
   }
 
+  // Administrator lookup is supplementary: a database/RLS lookup failure must
+  // never turn a valid customer authentication into a failed sign-in.
+  async function resolveRoleSafely() {
+    try {
+      await resolveRole();
+    } catch {
+      isAdmin = false;
+    }
+  }
+
   function setVisible() {
     const trigger = $("#account-open");
     const adminTrigger = $("#admin-open");
@@ -154,7 +164,7 @@
       const result = await authRequest("token?grant_type=password", { email, password });
       if (!result.access_token || !result.refresh_token || !result.user?.id) throw new Error("Invalid session");
       saveSession(result); user = result.user;
-      await resolveRole();
+      await resolveRoleSafely();
       renderAccountState();
       message(output, isAdmin ? "Connexion administrateur réussie." : "Connexion réussie.");
       form.reset();
@@ -180,7 +190,7 @@
       const result = await authRequest("signup", { email, password });
       if (result.access_token && result.refresh_token && result.user?.id) {
         saveSession(result); user = result.user;
-        await resolveRole();
+        await resolveRoleSafely();
         renderAccountState();
         message(output, "Compte créé. Votre session est ouverte.");
       } else {
