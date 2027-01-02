@@ -376,8 +376,8 @@ test("background clock and hero timers pause while the page is hidden and resume
 test("Supabase account module is loaded before bootstrap and initialized once", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const app = fs.readFileSync("app.js", "utf8");
-  assert.ok(html.indexOf("features/auth.js") > html.indexOf("features/events.js"));
-  assert.ok(html.indexOf("features/auth.js") < html.indexOf("app.js"));
+  assert.ok(CLIENT_FILES.indexOf("features/auth.js") > CLIENT_FILES.indexOf("features/events.js"));
+  assert.ok(CLIENT_FILES.indexOf("features/auth.js") < CLIENT_FILES.indexOf("app.js"));
   assert.match(app, /window\.TIME_LUX_AUTH\?\.init\(\)/);
   assert.equal((html.match(/id="account-open"/g) || []).length, 1);
   assert.equal((html.match(/id="admin-modal"/g) || []).length, 1);
