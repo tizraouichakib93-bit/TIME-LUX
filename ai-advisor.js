@@ -71,31 +71,33 @@ window.TIME_LUX_AI = (function () {
     return prefs;
   }
 
-  function scoreWatch(p, parsed, filters, lang) {
-    let score = 42;
-    const reasons = [];
-    const blob = `${p.brand} ${p.name} ${p.category} ${p.movement} ${p.case} ${p.dial?.fr || ""} ${p.dial?.en || ""} ${p.history?.fr || ""} ${p.history?.en || ""}`.toLowerCase();
+  // Scoring is split by concern so each rule group can be reviewed independently.
+  function createScoreContext(p) {
+    return {
+      score: 42,
+      reasons: [],
+      blob: `${p.brand} ${p.name} ${p.category} ${p.movement} ${p.case} ${p.dial?.fr || ""} ${p.dial?.en || ""} ${p.history?.fr || ""} ${p.history?.en || ""}`.toLowerCase()
+    };
+  }
 
-    const targetCategory = filters.style !== "any" ? filters.style : parsed.category;
-    if (targetCategory) {
-      if (p.category === targetCategory) {
-        score += 24;
-        reasons.push(lang === "en" ? `Matches your ${targetCategory} universe` : `Correspond à votre univers ${targetCategory}`);
-      } else {
-        score -= 6;
-      }
-    }
+  function scoreCategory(context, p, parsed, filters, lang) {
+    const target = filters.style !== "any" ? filters.style : parsed.category;
+    if (!target) return;
+    if (p.category === target) {
+      context.score += 24;
+      context.reasons.push(lang === "en" ? `Matches your ${target} universe` : `Correspond à votre univers ${target}`);
+    } else context.score -= 6;
+  }
 
-    if (parsed.brands.length) {
-      if (parsed.brands.includes(p.brand)) {
-        score += 34;
-        reasons.push(lang === "en" ? `Requested maison: ${p.brand}` : `Maison demandée : ${p.brand}`);
-      } else {
-        score -= 10;
-      }
-    }
+  function scoreBrand(context, p, parsed, lang) {
+    if (!parsed.brands.length) return;
+    if (parsed.brands.includes(p.brand)) {
+      context.score += 34;
+      context.reasons.push(lang === "en" ? `Requested maison: ${p.brand}` : `Maison demandée : ${p.brand}`);
+    } else context.score -= 10;
+  }
 
-    // Budget matching (dropdown overrides or combines with prompt)
+  function scoreBudget(context, p, parsed, filters, lang) {
     let minB = null, maxB = parsed.maxPrice;
     if (filters.budget === "under10") maxB = 10500;
     if (filters.budget === "10to30") { minB = 9500; maxB = 31000; }
@@ -103,107 +105,88 @@ window.TIME_LUX_AI = (function () {
     if (filters.budget === "ultra") { minB = 95000; }
 
     if (filters.budget === "ultra" && (p.price === null || p.price >= 95000)) {
-      score += 20;
-      reasons.push(lang === "en" ? "Ultra-luxury / collector tier" : "Segment ultra-luxe / collection");
+      context.score += 20;
+      context.reasons.push(lang === "en" ? "Ultra-luxury / collector tier" : "Segment ultra-luxe / collection");
     } else if (p.price !== null) {
       if (maxB !== null && p.price <= maxB && (minB === null || p.price >= minB)) {
-        score += 18;
-        reasons.push(lang === "en" ? "Fits your target EUR budget" : "Respecte votre budget EUR");
-      } else if (maxB !== null && p.price > maxB) {
-        score -= 22;
-      } else if (minB !== null && p.price < minB) {
-        score -= 12;
-      }
-    } else if (maxB !== null && maxB < 100000) {
-      score -= 15;
-    }
+        context.score += 18;
+        context.reasons.push(lang === "en" ? "Fits your target EUR budget" : "Respecte votre budget EUR");
+      } else if (maxB !== null && p.price > maxB) context.score -= 22;
+      else if (minB !== null && p.price < minB) context.score -= 12;
+    } else if (maxB !== null && maxB < 100000) context.score -= 15;
+  }
 
-    // Occasion matching
+  function scoreOccasion(context, p, filters, lang) {
     const occ = filters.occasion;
     if (occ === "diving" && /300 m|200 m|1 220 m|150 m/.test(p.water)) {
-      score += 20;
-      reasons.push(lang === "en" ? `High water resistance (${p.water})` : `Haute étanchéité (${p.water})`);
+      context.score += 20;
+      context.reasons.push(lang === "en" ? `High water resistance (${p.water})` : `Haute étanchéité (${p.water})`);
     }
-    if (occ === "travel" && /gmt|dual time|world time|zulu/i.test(blob)) {
-      score += 22;
-      reasons.push(lang === "en" ? "Built for multi-timezone travel" : "Conçue pour les voyages multi-fuseaux");
+    if (occ === "travel" && /gmt|dual time|world time|zulu/i.test(context.blob)) {
+      context.score += 22;
+      context.reasons.push(lang === "en" ? "Built for multi-timezone travel" : "Conçue pour les voyages multi-fuseaux");
     }
-    if (occ === "gala" && (p.category === "Classique" || /gold|platinum|or |platine|enamel|émail/.test(blob))) {
-      score += 18;
-      reasons.push(lang === "en" ? "Refined evening dress profile" : "Silhouette élégante pour soirée");
+    if (occ === "gala" && (p.category === "Classique" || /gold|platinum|or |platine|enamel|émail/.test(context.blob))) {
+      context.score += 18;
+      context.reasons.push(lang === "en" ? "Refined evening dress profile" : "Silhouette élégante pour soirée");
     }
     if (occ === "collector" && (p.category === "Haute horlogerie" || p.price === null)) {
-      score += 22;
-      reasons.push(lang === "en" ? "Rare haute horlogerie collector piece" : "Pièce rare de haute horlogerie");
+      context.score += 22;
+      context.reasons.push(lang === "en" ? "Rare haute horlogerie collector piece" : "Pièce rare de haute horlogerie");
     }
-    if (occ === "daily" && p.price !== null && p.price <= 35000 && /steel|titanium|acier/.test(blob)) {
-      score += 16;
-      reasons.push(lang === "en" ? "Versatile robust everyday case" : "Boîtier polyvalent au quotidien");
+    if (occ === "daily" && p.price !== null && p.price <= 35000 && /steel|titanium|acier/.test(context.blob)) {
+      context.score += 16;
+      context.reasons.push(lang === "en" ? "Versatile robust everyday case" : "Boîtier polyvalent au quotidien");
     }
+  }
 
-    // Keyword bonuses
-    for (const kw of parsed.keywords) {
-      if (kw === "dive" && /300 m|200 m|1 220 m|submariner|seamaster|fifty fathoms|pelagos|black bay/.test(blob)) {
-        score += 18;
-        reasons.push(lang === "en" ? `Iconic diver (${p.water})` : `Plongeuse iconique (${p.water})`);
-      }
-      if (kw === "chrono" && /chrono|flyback|daytona|speedmaster|navitimer|datograph/.test(blob)) {
-        score += 16;
-        reasons.push(lang === "en" ? "Precision chronograph complication" : "Chronographe de précision");
-      }
-      if (kw === "gmt" && /gmt|dual time|world time|zulu/.test(blob)) {
-        score += 18;
-        reasons.push(lang === "en" ? "Dual/world time GMT function" : "Fonction GMT / double fuseau");
-      }
-      if (kw === "complication" && /tourbillon|perpetual|chime|sonnerie|zeitwerk|skeleton|squelett|astronomia|bugatti/.test(blob)) {
-        score += 20;
-        reasons.push(lang === "en" ? "Exceptional mechanical complication" : "Complication mécanique majeure");
-      }
-      if (kw === "gold" && /gold|or rose|or gris|or jaune|or blanc/.test(blob)) {
-        score += 14;
-        reasons.push(lang === "en" ? "Precious gold case" : "Boîtier en or précieux");
-      }
-      if (kw === "blue" && /blue|bleu/.test(blob)) {
-        score += 12;
-        reasons.push(lang === "en" ? "Signature blue dial" : "Cadran bleu signature");
-      }
-      if (kw === "black" && /black|noir/.test(blob)) {
-        score += 10;
-        reasons.push(lang === "en" ? "Timeless black dial" : "Cadran noir intemporel");
-      }
-      if (kw === "green" && /green|vert/.test(blob)) {
-        score += 12;
-        reasons.push(lang === "en" ? "Distinctive green accent" : "Accent vert recherché");
-      }
-      if (kw === "moon" && /moon|lune/.test(blob)) {
-        score += 18;
-        reasons.push(lang === "en" ? "Astronomical moonphase" : "Phase de lune astronomique");
-      }
-      if (kw === "light" && /titanium|titane|carbon|carbone|alumagnesium|quartz tpt/.test(blob)) {
-        score += 16;
-        reasons.push(lang === "en" ? "Ultra-light technical case" : "Boîtier technique ultra-léger");
-      }
-      if (kw === "diamond" && /diamond|diamant/.test(blob)) {
-        score += 22;
-        reasons.push(lang === "en" ? "High-jewelry diamond setting" : "Sertissage haute joaillerie");
-      }
+  function scoreKeywords(context, p, parsed, lang) {
+    const rules = {
+      dive: [/300 m|200 m|1 220 m|submariner|seamaster|fifty fathoms|pelagos|black bay/, 18, "Iconic diver", "Plongeuse iconique", true],
+      chrono: [/chrono|flyback|daytona|speedmaster|navitimer|datograph/, 16, "Precision chronograph complication", "Chronographe de précision"],
+      gmt: [/gmt|dual time|world time|zulu/, 18, "Dual/world time GMT function", "Fonction GMT / double fuseau"],
+      complication: [/tourbillon|perpetual|chime|sonnerie|zeitwerk|skeleton|squelett|astronomia|bugatti/, 20, "Exceptional mechanical complication", "Complication mécanique majeure"],
+      gold: [/gold|or rose|or gris|or jaune|or blanc/, 14, "Precious gold case", "Boîtier en or précieux"],
+      blue: [/blue|bleu/, 12, "Signature blue dial", "Cadran bleu signature"],
+      black: [/black|noir/, 10, "Timeless black dial", "Cadran noir intemporel"],
+      green: [/green|vert/, 12, "Distinctive green accent", "Accent vert recherché"],
+      moon: [/moon|lune/, 18, "Astronomical moonphase", "Phase de lune astronomique"],
+      light: [/titanium|titane|carbon|carbone|alumagnesium|quartz tpt/, 16, "Ultra-light technical case", "Boîtier technique ultra-léger"],
+      diamond: [/diamond|diamant/, 22, "High-jewelry diamond setting", "Sertissage haute joaillerie"]
+    };
+    for (const keyword of parsed.keywords) {
+      const rule = rules[keyword];
+      if (!rule || !rule[0].test(context.blob)) continue;
+      context.score += rule[1];
+      const reason = rule[4] ? `${lang === "en" ? rule[2] : rule[3]} (${p.water})` : (lang === "en" ? rule[2] : rule[3]);
+      context.reasons.push(reason);
     }
+  }
 
+  function scoreAvailabilityAndQuality(context, p, parsed, filters, lang) {
     if (parsed.requireOrderable && p.orderable === true) {
-      score += 32;
-      reasons.push(lang === "en" ? "Ready for verified checkout" : "Disponible en commande vérifiée");
+      context.score += 32;
+      context.reasons.push(lang === "en" ? "Ready for verified checkout" : "Disponible en commande vérifiée");
     }
+    // A small gallery bonus favors well-documented pieces without dominating relevance.
+    if ((p.gallery?.length || 0) >= 2) context.score += 3;
+    if (p.orderable === true && !parsed.brands.length && filters.style === "any" && filters.budget === "any") context.score += 4;
+    if (!context.reasons.length) context.reasons.push(`${p.movement} · ${p.power}`);
+  }
 
-    // Quality/diversity nudge for iconic pieces with multi-angle photos
-    if ((p.gallery?.length || 0) >= 2) score += 3;
-    if (p.orderable === true && !parsed.brands.length && filters.style === "any" && filters.budget === "any") score += 4;
-
-    if (!reasons.length) {
-      reasons.push(lang === "en" ? `${p.movement} · ${p.power}` : `${p.movement} · ${p.power}`);
-    }
-
-    const clamped = Math.max(48, Math.min(99, Math.round(score)));
-    return { product: p, match: clamped, reasons: [...new Set(reasons)].slice(0, 3) };
+  function scoreWatch(p, parsed, filters, lang) {
+    const context = createScoreContext(p);
+    scoreCategory(context, p, parsed, filters, lang);
+    scoreBrand(context, p, parsed, lang);
+    scoreBudget(context, p, parsed, filters, lang);
+    scoreOccasion(context, p, filters, lang);
+    scoreKeywords(context, p, parsed, lang);
+    scoreAvailabilityAndQuality(context, p, parsed, filters, lang);
+    return {
+      product: p,
+      match: Math.max(48, Math.min(99, Math.round(context.score))),
+      reasons: [...new Set(context.reasons)].slice(0, 3)
+    };
   }
 
   function recommend(products, query, filters, lang) {
