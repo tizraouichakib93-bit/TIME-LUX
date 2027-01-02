@@ -6,7 +6,7 @@
   "description": "TIME LUX horology storefront",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check src/domain/catalog/products.js && node --check src/domain/cart/cart-policy.js && node --check src/domain/order/order-policy.js && node --check src/infrastructure/browser/cart-storage.js && node --check src/infrastructure/http/order-gateway.js",
+    "check": "node --check app.js && node --check src/domain/catalog/products.js && node --check src/domain/cart/cart-policy.js && node --check src/domain/order/order-policy.js && node --check src/infrastructure/browser/cart-storage.js && node --check src/infrastructure/http/order-gateway.js && node --check src/application/checkout/submit-order.js",
     "audit:catalogue": "node scripts/audit-catalogue.mjs",
     "check:headers": "node scripts/check-security-headers.mjs"
   },
