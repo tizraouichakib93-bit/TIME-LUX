@@ -79,7 +79,7 @@ test("application controller stays small and feature modules are separated", () 
 
 test("classic script dependencies are loaded before their consumers", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.equal((html.match(/<script\\b/g) || []).length, 1, "one bundled script should be loaded");
+  assert.equal(html.split("<script").length - 1, 1, "one bundled script should be loaded");
   assert.ok(CLIENT_FILES.indexOf("core/persistence.js") < CLIENT_FILES.indexOf("supabase-config.js"));
   assert.equal(CLIENT_FILES[CLIENT_FILES.length - 1], "app.js");
 });
@@ -342,15 +342,16 @@ test("order gateway enforces the documented minimum rate-limit secret strength",
   assert.match(gateway, /RATE_LIMIT_SECRET \(random 32\+ byte secret\)/);
 });
 
-test("duplicate studio image files are replaced by their canonical identical assets", () => {
+test("Studio references use the optimized WebP files and remove duplicate JPEG aliases", () => {
   assert.equal(fs.existsSync("assets/editorial-calibre.jpg"), false);
   assert.equal(fs.existsSync("assets/hero-watch.jpg"), false);
   const index = fs.readFileSync("index.html", "utf8");
   const app = fs.readFileSync("app.js", "utf8");
-  assert.match(index, /assets\/studio\/angle-05-calibre\.jpg/);
-  assert.match(index, /assets\/studio\/angle-02-threequarter\.jpg/);
-  assert.match(app, /assets\/studio\/angle-02-threequarter\.jpg/);
-  assert.doesNotMatch(index + app, /assets\/(?:editorial-calibre|hero-watch)\.jpg/);
+  assert.ok(index.includes("assets/studio/angle-05-calibre.webp"));
+  assert.ok(index.includes("assets/studio/angle-02-threequarter.webp"));
+  assert.ok(app.includes("assets/studio/angle-02-threequarter.webp"));
+  assert.doesNotMatch(index + app, /assets\\/(?:editorial-calibre|hero-watch)\\.jpg/);
+  assert.equal(/assets\\/studio\\/[a-z0-9-]+\\.jpg/i.test(index + app), false);
 });
 
 test("background clock and hero timers pause while the page is hidden and resume on return", () => {
