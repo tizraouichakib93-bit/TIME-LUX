@@ -81,4 +81,16 @@ for (const [name, value] of Object.entries(expectedHeaders)) {
   }
 }
 
+const wasmerManifest = fs.readFileSync("wasmer.toml", "utf8");
+for (const required of [
+  '"wasmer/static-web-server" = "^1"',
+  '"/public" = "public"',
+  '"/settings" = "settings"',
+  'module = "wasmer/static-web-server:webserver"',
+  'main-args = ["-w", "/settings/config.toml"]'
+]) {
+  if (!wasmerManifest.includes(required)) throw new Error("Wasmer manifest missing required static-site wiring: " + required);
+}
+if (!wasmerConfig.includes('root = "/public"')) throw new Error("Wasmer must serve the isolated public directory");
+
 console.log("PASS: browser, GitHub Pages, and Wasmer security policies are consistent.");
