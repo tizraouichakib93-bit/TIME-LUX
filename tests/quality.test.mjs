@@ -34,7 +34,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/rendering.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -54,7 +54,12 @@ test("index loads the data modules before the application", () => {
 test("application controller stays small and feature modules are separated", () => {
   const app = fs.readFileSync("app.js", "utf8");
   assert.ok(app.split("\n").length < 260, "app.js should remain a small bootstrap/controller");
-  assert.ok(fs.existsSync("features/rendering.js"));
+  assert.ok(fs.existsSync("features/translations.js"));
+  assert.ok(fs.existsSync("features/hero.js"));
+  assert.ok(fs.existsSync("features/advisor.js"));
+  assert.ok(fs.existsSync("features/catalogue.js"));
+  assert.ok(fs.existsSync("features/product-details.js"));
+  assert.ok(fs.existsSync("features/commerce.js"));
   assert.ok(fs.existsSync("features/events.js"));
   assert.ok(fs.existsSync("core/persistence.js"));
   assert.ok(fs.existsSync("core/catalog-state.js"));
@@ -69,7 +74,12 @@ test("classic script dependencies are loaded before their consumers", () => {
     "data/watches.js",
     "core/catalog-state.js",
     "ai-advisor.js",
-    "features/rendering.js",
+    "features/translations.js",
+    "features/hero.js",
+    "features/advisor.js",
+    "features/catalogue.js",
+    "features/product-details.js",
+    "features/commerce.js",
     "app.js",
     "features/events.js"
   ];

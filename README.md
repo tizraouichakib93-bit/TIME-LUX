@@ -27,7 +27,12 @@ Le site est statique et ne nécessite pas de compilation. Les responsabilités s
 | `app.js` | Bootstrap, état de page et initialisation |
 | `core/persistence.js` | Accès protégé au stockage local et validation des URL |
 | `core/catalog-state.js` | Validation du panier, des favoris et des comparaisons |
-| `features/rendering.js` | Traductions, rendu du catalogue, fiches, studio et modales |
+| `features/translations.js` | Application des textes français/anglais |
+| `features/hero.js` | Navigation du carrousel et effets du hero |
+| `features/advisor.js` | Rendu et orchestration du conseiller |
+| `features/catalogue.js` | Rendu du studio, timeline, catalogue et cartes |
+| `features/product-details.js` | Atelier détaillé et modales produit |
+| `features/commerce.js` | Panier, comparateur et tiroirs de commande |
 | `features/events.js` | Délégation des clics, formulaires et événements clavier |
 | `data/watches.js` | Source de vérité des 60 références et du studio |
 | `i18n.js` | Dictionnaire français/anglais |
