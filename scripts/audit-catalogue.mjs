@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const source = fs.readFileSync("app.js", "utf8");
+const source = fs.readFileSync("src/domain/catalog/products.js", "utf8");
 const match = source.match(/const products = \[([\s\S]*?)\n\];/);
 if (!match) throw new Error("Catalogue block not found.");
 
