@@ -87,7 +87,7 @@ test("classic script dependencies are loaded before their consumers", () => {
   ];
   let previous = -1;
   for (const file of order) {
-    const position = html.indexOf(file);
+    const position = html.indexOf('src="' + file);
     assert.ok(position > previous, file + " is missing or loaded out of order");
     previous = position;
   }
@@ -356,9 +356,9 @@ test("duplicate studio image files are replaced by their canonical identical ass
   assert.equal(fs.existsSync("assets/hero-watch.jpg"), false);
   const index = fs.readFileSync("index.html", "utf8");
   const app = fs.readFileSync("app.js", "utf8");
-  assert.match(index, /assets\/studio\/angle-05-calibre\.jpg/);
-  assert.match(index, /assets\/studio\/angle-02-threequarter\.jpg/);
-  assert.match(app, /assets\/studio\/angle-02-threequarter\.jpg/);
+  assert.match(index, /assets\/studio\/angle-05-calibre\.webp/);
+  assert.match(index, /assets\/studio\/angle-02-threequarter\.webp/);
+  assert.match(app, /assets\/studio\/angle-02-threequarter\.webp/);
   assert.doesNotMatch(index + app, /assets\/(?:editorial-calibre|hero-watch)\.jpg/);
 });
 
