@@ -213,3 +213,17 @@ test("cart persistence rejects malformed, excessive and unknown product entries"
   const state = context.window.TIME_LUX_CATALOG_STATE.create(products, key => storage[key] || []);
   assert.deepEqual(Array.from(state.loadCart(), item => [item.id, item.qty]), [[7, 5]]);
 });
+
+test("URL policy rejects embedded credentials while preserving valid HTTPS and local assets", () => {
+  const context = {
+    URL,
+    window: { localStorage: { getItem: () => null, setItem: () => {} } }
+  };
+  vm.runInNewContext(fs.readFileSync("core/persistence.js", "utf8"), context);
+  const safeUrl = context.window.TIME_LUX_CORE.safeUrl;
+  assert.equal(safeUrl("https://example.com/watch.jpg"), "https://example.com/watch.jpg");
+  assert.equal(safeUrl("https://user:password@example.com/watch.jpg"), "");
+  assert.equal(safeUrl("https://user@example.com/watch.jpg"), "");
+  assert.equal(safeUrl("assets/studio/angle-01-front.jpg", true), "assets/studio/angle-01-front.jpg");
+  assert.equal(safeUrl("javascript:alert(1)", true), "");
+});
