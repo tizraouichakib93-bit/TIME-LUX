@@ -1,8 +1,20 @@
+import fs from "node:fs";
+
+const brandFiles = fs.readdirSync("data/catalog/brands")
+  .filter(file => file.endsWith(".js"))
+  .sort()
+  .map(file => "data/catalog/brands/" + file);
+
 export const CLIENT_FILES = [
   "core/persistence.js",
   "supabase-config.js",
-  "i18n.js",
-  "data/watches.js",
+  "i18n/index.js",
+  "i18n/fr.js",
+  "i18n/en.js",
+  "data/catalog/index.js",
+  "data/studio.js",
+  ...brandFiles,
+  "data/catalog/finalize.js",
   "core/catalog-state.js",
   "core/catalog-query.js",
   "ai-advisor.js",
