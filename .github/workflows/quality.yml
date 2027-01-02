@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 24
       - name: Install pinned browser minifier
-        run: npm install --no-save --no-package-lock --no-audit --no-fund --allow-scripts=sharp terser@5.39.0 sharp@0.33.5
+        run: npm install --no-audit --no-fund
       - name: Build optimized browser bundle and isolated Wasmer package
         run: |
           node scripts/migrate-data-modules.mjs
