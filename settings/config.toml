@@ -10,6 +10,36 @@ compression = true
 
 [advanced]
 
+# Explicitly cover the root document and its resolved file path. Some static
+# servers match the request URI before resolving index.html.
+[[advanced.headers]]
+source = "/"
+
+[advanced.headers.headers]
+Strict-Transport-Security = "max-age=31536000"
+Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://media.rolex.com https://patek-res.cloudinary.com https://dynamicmedia.audemarspiguet.com https://img.iwc.com https://api.ecom.longines.com https://ad.kapoorwatch.com https://cdn.thehourglass.com https://cdn2.ethoswatches.com https://www.watchclub.com https://delugs.com https://sands-uae.com https://www.rueschenbeck.de https://cdn.hodinkee.com https://firstclasstimepieces.com https://ijl.ca https://www.hughrice.co.uk https://adm-horloger.com https://tiedex.co.uk https://assets.voila.id https://jaeger-lecoultre.rokka.io https://img.thehourglass.com https://api.esquirehk.com https://api.lamaisonmonaco.com https://azzamwatches.com https://cartiermx.vtexassets.com https://cdn.shopify.com https://cdn.swisswatchexpo.com https://cdn.thewatchpages.com https://cdn.watchbase.com https://content.thewosgroup.com https://d1geppxuygvllu.cloudfront.net https://empireluxury.vn https://genevawatchco.com https://hodinkee-production.s3.amazonaws.com https://images.hbjo-online.com https://img.chrono24.com https://img.jaeger-lecoultre.com https://kennedy.com.au https://lunns.co.uk https://media.tudorwatch.com https://piazo.jp https://res.cloudinary.com https://sothebys-md.brightspotcdn.com https://swisstime.co https://watchmydiamonds.com https://worldtechno.net https://wristaficionado.com https://www.clemvercammen.be https://www.datocms-assets.com https://www.hanak-brno.cz https://www.horando.de https://www.kamine.co.jp https://www.my-watchsite.com https://www.watchconnect.com.au https://www.watchesofswitzerland.com; connect-src 'self' https://maiglsltlzbywtlmrvjm.supabase.co https://challenges.cloudflare.com"
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+Cross-Origin-Resource-Policy = "same-origin"
+X-Permitted-Cross-Domain-Policies = "none"
+Cross-Origin-Opener-Policy = "same-origin"
+
+[[advanced.headers]]
+source = "/index.html"
+
+[advanced.headers.headers]
+Strict-Transport-Security = "max-age=31536000"
+Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://media.rolex.com https://patek-res.cloudinary.com https://dynamicmedia.audemarspiguet.com https://img.iwc.com https://api.ecom.longines.com https://ad.kapoorwatch.com https://cdn.thehourglass.com https://cdn2.ethoswatches.com https://www.watchclub.com https://delugs.com https://sands-uae.com https://www.rueschenbeck.de https://cdn.hodinkee.com https://firstclasstimepieces.com https://ijl.ca https://www.hughrice.co.uk https://adm-horloger.com https://tiedex.co.uk https://assets.voila.id https://jaeger-lecoultre.rokka.io https://img.thehourglass.com https://api.esquirehk.com https://api.lamaisonmonaco.com https://azzamwatches.com https://cartiermx.vtexassets.com https://cdn.shopify.com https://cdn.swisswatchexpo.com https://cdn.thewatchpages.com https://cdn.watchbase.com https://content.thewosgroup.com https://d1geppxuygvllu.cloudfront.net https://empireluxury.vn https://genevawatchco.com https://hodinkee-production.s3.amazonaws.com https://images.hbjo-online.com https://img.chrono24.com https://img.jaeger-lecoultre.com https://kennedy.com.au https://lunns.co.uk https://media.tudorwatch.com https://piazo.jp https://res.cloudinary.com https://sothebys-md.brightspotcdn.com https://swisstime.co https://watchmydiamonds.com https://worldtechno.net https://wristaficionado.com https://www.clemvercammen.be https://www.datocms-assets.com https://www.hanak-brno.cz https://www.horando.de https://www.kamine.co.jp https://www.my-watchsite.com https://www.watchconnect.com.au https://www.watchesofswitzerland.com; connect-src 'self' https://maiglsltlzbywtlmrvjm.supabase.co https://challenges.cloudflare.com"
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+Cross-Origin-Resource-Policy = "same-origin"
+X-Permitted-Cross-Domain-Policies = "none"
+Cross-Origin-Opener-Policy = "same-origin"
+
 [[advanced.headers]]
 source = "**"
 
