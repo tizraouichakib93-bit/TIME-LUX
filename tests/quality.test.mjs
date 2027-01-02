@@ -232,7 +232,7 @@ test("both enforced CSP policies permit every external catalogue image and galle
   const headers = fs.readFileSync("_headers", "utf8");
   const html = fs.readFileSync("index.html", "utf8");
   const metaTag = html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0] ?? "";
-  const metaPolicy = metaTag.match(/content=["']([^"']+)["']/i)?.[1] ?? "";
+  const metaPolicy = metaTag.match(/content=(["'])(.*?)\1/i)?.[2] ?? "";
   const headerPolicy = headers.match(/Content-Security-Policy:\s*([^\n]+)/i)?.[1] ?? "";
   assert.ok(metaPolicy, "index.html CSP meta policy must exist");
   assert.ok(headerPolicy, "_headers CSP response policy must exist");
