@@ -795,3 +795,50 @@ form textarea { min-height: 76px; resize: vertical; }
   .preloader { display: none; }
   .reveal, .reveal-hero { opacity: 1 !important; transform: none !important; }
 }
+
+
+/* Private administrator access — isolated from the storefront layout. */
+.auth-open-btn {
+  border: 1px solid var(--line-dark); background: transparent; color: var(--gold-bright);
+  padding: 9px 11px; font: 700 8px "DM Sans", sans-serif; letter-spacing: 1px;
+  cursor: pointer; white-space: nowrap; transition: border-color .2s, background .2s;
+}
+.auth-open-btn:hover { border-color: var(--gold); background: rgba(201,169,110,.09); }
+.auth-modal {
+  display: none; position: fixed; inset: 0; z-index: 110; overflow: auto;
+  padding: 5vh 16px; background: rgba(3,3,3,.88); backdrop-filter: blur(12px);
+}
+.auth-modal.show { display: grid; place-items: center; }
+.auth-panel {
+  position: relative; width: min(100%, 720px); max-height: 90vh; overflow: auto;
+  padding: 38px; border: 1px solid var(--line-dark); background: #11100d;
+  box-shadow: 0 28px 90px rgba(0,0,0,.5);
+}
+.auth-panel h2 { margin: 0 0 10px; font: 500 30px "Playfair Display",serif; }
+.auth-intro { color: var(--muted-dark); font-size: 12px; margin: 0 0 24px; }
+#auth-form { display: grid; gap: 10px; }
+#auth-form label { color: var(--gold-bright); font-size: 10px; letter-spacing: 1px; }
+#auth-form input {
+  width: 100%; min-height: 46px; margin-bottom: 10px; padding: 12px;
+  border: 1px solid var(--line-dark); border-radius: 0; outline: 0;
+  background: #090908; color: var(--ivory); font: 14px "DM Sans",sans-serif;
+}
+#auth-form input:focus { border-color: var(--gold); }
+.auth-account-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+#auth-account h3 { font: 500 21px "Playfair Display",serif; }
+.admin-orders-wrap { overflow-x: auto; border: 1px solid var(--line-dark); }
+.admin-orders-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+.admin-orders-table th, .admin-orders-table td { padding: 11px; border-bottom: 1px solid var(--line-dark); white-space: nowrap; }
+.admin-orders-table th { color: var(--gold-bright); font-weight: 600; }
+#auth-message { min-height: 20px; margin-top: 14px; }
+#auth-message[data-state="error"] { color: #ef9b91; }
+#auth-message[data-state="ok"] { color: var(--gold-bright); }
+@media (max-width: 1100px) { .auth-open-btn { padding: 8px; font-size: 7px; } }
+@media (max-width: 760px) {
+  .auth-open-btn { padding: 7px 8px; font-size: 7px; letter-spacing: .5px; }
+  .auth-panel { padding: 34px 18px 22px; }
+  .auth-panel h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-open-btn { transition: none; }
+}
