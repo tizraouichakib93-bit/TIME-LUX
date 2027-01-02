@@ -12,6 +12,8 @@ function populateAiControls() {
   ));
 }
 
+// Validates the visitor's local preferences and renders deterministic catalogue suggestions.
+// The advisor only ranks the existing catalogue; it does not create or authorize orders.
 function runAiAdvisor() {
   const query = $("#ai-input").value.trim();
   const filters = {
