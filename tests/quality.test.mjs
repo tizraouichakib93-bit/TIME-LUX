@@ -227,3 +227,17 @@ test("URL policy rejects embedded credentials while preserving valid HTTPS and l
   assert.equal(safeUrl("assets/studio/angle-01-front.jpg", true), "assets/studio/angle-01-front.jpg");
   assert.equal(safeUrl("javascript:alert(1)", true), "");
 });
+
+test("CSP permits every external catalogue image and gallery origin", () => {
+  const html = fs.readFileSync("_headers", "utf8");
+  const directive = html.match(/img-src ([^;]+)/);
+  assert.ok(directive, "img-src directive must exist");
+  const allowed = new Set(directive[1].split(/\s+/));
+  const externalUrls = products.flatMap(product => [
+    product.image,
+    ...(Array.isArray(product.gallery) ? product.gallery : [])
+  ]).filter(value => typeof value === "string" && /^https:\/\//i.test(value));
+  const blocked = [...new Set(externalUrls.map(value => new URL(value).origin))]
+    .filter(origin => !allowed.has(origin));
+  assert.deepEqual(blocked, [], "catalogue image origins missing from CSP");
+});
