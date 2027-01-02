@@ -1,3 +1,5 @@
+// Atelier views are derived from validated product galleries and the local Studio dataset.
+// User-visible details are written through safe DOM helpers rather than HTML string parsing.
 function renderAtelierStage() {
   const t = dict().atelier;
   const root = $("#detail-image");
