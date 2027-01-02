@@ -15,26 +15,8 @@ const PAGE_SIZE = 12;
 if (!window.TIME_LUX_CORE) throw new Error("TIME LUX core module must load before app.js.");
 const { safeUrl, loadStore, saveStore, loadLang } = window.TIME_LUX_CORE;
 
-function loadCart() {
-  const raw = loadStore("timelux-cart-v3", []);
-  if (!Array.isArray(raw)) return [];
-  const clean = [];
-  for (const e of raw) {
-    if (!e || !Number.isSafeInteger(e.id) || !Number.isSafeInteger(e.qty)) continue;
-    if (!products.some(p => p.id === e.id)) continue;
-    if (e.qty < 1 || e.qty > 5) continue;
-    const ex = clean.find(x => x.id === e.id);
-    if (ex) ex.qty = Math.min(5, ex.qty + e.qty);
-    else clean.push({ id: e.id, qty: e.qty });
-  }
-  return clean;
-}
-
-function loadIdSet(key, maxLen = 60) {
-  const raw = loadStore(key, []);
-  if (!Array.isArray(raw)) return [];
-  return [...new Set(raw.filter(id => Number.isSafeInteger(id) && products.some(p => p.id === id)))].slice(0, maxLen);
-}
+// Catalogue-backed user state is isolated from rendering and event handling.
+const { loadCart, loadIdSet } = window.TIME_LUX_CATALOG_STATE.create(products, loadStore);
 
 let lang = loadLang();
 let cart = loadCart();
