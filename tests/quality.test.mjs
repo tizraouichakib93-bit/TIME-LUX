@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { buildBundle, BUNDLE_FILES } from "../scripts/build-bundle.mjs";
 
 const context = { window: {} };
 for (const file of ["data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
@@ -34,21 +35,20 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "i18n/fr.js", "i18n/en.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "i18n/fr.js", "i18n/en.js", "i18n.js", "assets/app.bundle.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
 });
 
-test("index loads the data modules before the application", () => {
+test("index loads one production bundle built from the ordered source modules", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const order = ["supabase-config.js", "i18n/fr.js", "i18n/en.js", "i18n.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "ai-advisor.js", "app.js"];
-  let previous = -1;
-  for (const file of order) {
-    const position = html.indexOf('src="' + file);
-    assert.ok(position > previous, file + " is missing or loaded out of order");
-    previous = position;
-  }
+  assert.match(html, /<script src="assets\\/app\\.bundle\\.js[^"]*" defer><\\/script>/);
+  assert.equal((html.match(/<script src=/g) || []).length, 1, "the page should request one first-party script bundle");
+  assert.ok(BUNDLE_FILES.includes("supabase-config.js"));
+  assert.ok(BUNDLE_FILES.includes("data/watches.js"));
+  assert.ok(BUNDLE_FILES.includes("i18n.js"));
+  assert.ok(BUNDLE_FILES.indexOf("features/auth.js") < BUNDLE_FILES.indexOf("app.js"));
 });
 
 test("application controller stays small and feature modules are separated", () => {
@@ -66,36 +66,15 @@ test("application controller stays small and feature modules are separated", () 
   assert.ok(fs.existsSync("core/catalog-query.js"));
 });
 
-test("classic script dependencies are loaded before their consumers", () => {
-  const html = fs.readFileSync("index.html", "utf8");
-  const order = [
-    "core/persistence.js",
-    "supabase-config.js",
-    "i18n/fr.js",
-    "i18n/en.js",
-    "i18n.js",
-    "data/studio.js",
-    "data/watches-core.js",
-    "data/watches-extended.js",
-    "data/watches.js",
-    "core/catalog-state.js",
-    "core/catalog-query.js",
-    "ai-advisor.js",
-    "features/translations.js",
-    "features/hero.js",
-    "features/advisor.js",
-    "features/catalogue.js",
-    "features/product-details.js",
-    "features/commerce.js",
-    "features/events.js",
-    "app.js"
-  ];
-  let previous = -1;
-  for (const file of order) {
-    const position = html.indexOf('src="' + file);
-    assert.ok(position > previous, file + " is missing or loaded out of order");
-    previous = position;
-  }
+test("bundle source modules preserve the established dependency order and stay reproducible", () => {
+  assert.deepEqual(Array.from(BUNDLE_FILES), [
+    "core/persistence.js", "supabase-config.js", "i18n/fr.js", "i18n/en.js", "i18n.js",
+    "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js",
+    "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "features/atelier-utils.js",
+    "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js",
+    "features/product-details.js", "features/commerce.js", "features/events.js", "features/auth.js", "app.js"
+  ]);
+  assert.equal(fs.readFileSync("assets/app.bundle.js", "utf8"), buildBundle(), "production bundle must match its source modules");
 });
 
 test("persistence module exposes a frozen and safe core API", () => {
