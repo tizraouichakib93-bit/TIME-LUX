@@ -417,7 +417,7 @@ test("the single browser bundle and isolated Wasmer package are generated", () =
 test("Turnstile is loaded only when verified checkout opens", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const events = fs.readFileSync("features/events.js", "utf8");
-  assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
+  assert.equal(html.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"), false);
   assert.ok(events.includes("function loadTurnstile()"));
   assert.ok(events.includes("await loadTurnstile()"));
 });
