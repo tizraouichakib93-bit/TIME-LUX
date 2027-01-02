@@ -31,7 +31,7 @@ for (const name of names) {
 }
 
 if (!checkOnly) {
-  const dataPath = "data/watches.js";
+  const dataPath = fs.existsSync("data/studio.js") ? "data/studio.js" : "data/watches.js";
   let data = fs.readFileSync(dataPath, "utf8");
   data = data.replace(/(assets\/studio\/[a-z0-9-]+)\.jpg/gi, "$1.webp");
   fs.writeFileSync(dataPath, data);
@@ -39,7 +39,8 @@ if (!checkOnly) {
   html = html.replace(/(assets\/studio\/[a-z0-9-]+)\.jpg/gi, "$1.webp");
   fs.writeFileSync("index.html", html);
 }
-const runtimeRefs = fs.readFileSync("data/watches.js", "utf8") + fs.readFileSync("index.html", "utf8");
+const dataPath = fs.existsSync("data/studio.js") ? "data/studio.js" : "data/watches.js";
+const runtimeRefs = fs.readFileSync(dataPath, "utf8") + fs.readFileSync("index.html", "utf8");
 if (/assets\/studio\/[a-z0-9-]+\.jpg/i.test(runtimeRefs)) {
   throw new Error("A runtime Studio reference still uses a JPEG.");
 }
