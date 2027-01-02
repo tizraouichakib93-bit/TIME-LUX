@@ -35,6 +35,7 @@ let activeAtelierIdx = 0;
 let activeIsStudio = false;
 let heroSlideIdx = 0;
 let heroTimer = 0;
+let clockTimer = 0;
 let turnstileToken = "";
 let turnstileWidgetId = null;
 
@@ -145,8 +146,40 @@ function updateClock() {
     }).format(new Date());
   } catch {}
 }
-updateClock();
-setInterval(updateClock, 1000);
+function startClock() {
+  if (clockTimer || document.hidden) return;
+  updateClock();
+  clockTimer = setInterval(updateClock, 1000);
+}
+
+function stopClock() {
+  if (clockTimer) clearInterval(clockTimer);
+  clockTimer = 0;
+}
+
+function startHeroRotation() {
+  if (reducedMotion || heroTimer || document.hidden) return;
+  heroTimer = setInterval(() => {
+    if (!ui.modal.classList.contains("show")) setHeroSlide(heroSlideIdx + 1);
+  }, 5500);
+}
+
+function stopHeroRotation() {
+  if (heroTimer) clearInterval(heroTimer);
+  heroTimer = 0;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopClock();
+    stopHeroRotation();
+  } else {
+    startClock();
+    startHeroRotation();
+  }
+});
+
+startClock();
 
 // Scroll Progress & Header Shrink
 let scRaf = 0;
@@ -209,8 +242,6 @@ bindApplicationEvents();
 attachTilt($("#studio-stage-card"));
 initHeroCanvas();
 applyTranslations();
-if (!reducedMotion) {
-  heroTimer = setInterval(() => { if (!document.hidden && !ui.modal.classList.contains("show")) setHeroSlide(heroSlideIdx + 1); }, 5500);
-}
+startHeroRotation();
 const done = () => { document.body.classList.add("loaded"); ui.preloader?.classList.add("done"); };
 if (reducedMotion) done(); else setTimeout(done, 480);

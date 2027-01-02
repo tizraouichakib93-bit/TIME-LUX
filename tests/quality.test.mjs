@@ -329,3 +329,23 @@ test("custom cursor animation runs only while the pointer is moving", () => {
   assert.match(cursor, /cursorRaf = 0/);
   assert.doesNotMatch(cursor, /\n {4}requestAnimationFrame\(follow\);\n {2}};/);
 });
+
+
+test("background clock and hero timers pause while the page is hidden and resume on return", () => {
+  const app = fs.readFileSync("app.js", "utf8");
+  assert.match(app, /function startClock\(\)/);
+  assert.match(app, /function stopClock\(\)/);
+  assert.match(app, /function startHeroRotation\(\)/);
+  assert.match(app, /function stopHeroRotation\(\)/);
+  assert.match(app, /document\.addEventListener\(["']visibilitychange["']/);
+  const visibilityStart = app.indexOf('document.addEventListener("visibilitychange"');
+  const visibilityEnd = app.indexOf("\nstartClock();", visibilityStart);
+  const visibility = app.slice(visibilityStart, visibilityEnd);
+  assert.match(visibility, /if \(document\.hidden\)/);
+  assert.match(visibility, /stopClock\(\)/);
+  assert.match(visibility, /stopHeroRotation\(\)/);
+  assert.match(visibility, /startClock\(\)/);
+  assert.match(visibility, /startHeroRotation\(\)/);
+  assert.match(app, /if \(clockTimer \|\| document\.hidden\) return/);
+  assert.match(app, /if \(reducedMotion \|\| heroTimer \|\| document\.hidden\) return/);
+});
