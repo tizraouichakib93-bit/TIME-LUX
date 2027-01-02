@@ -27,6 +27,8 @@ test("browser authentication never trusts client metadata or stores sessions per
   assert.match(auth, /async function resolveRoleSafely\(\)/);
   assert.equal((auth.match(/await resolveRoleSafely\(\)/g) || []).length, 2,
     "signup and sign-in must remain successful when the supplementary admin lookup fails");
+  assert.match(auth, /catch \(error\)[\s\S]*?Création impossible" \+ code \+ " : " \+ detail/,
+    "signup must display the actual Supabase or network error instead of hiding it");
 });
 
 test("database grants administrator access through an explicit UUID allow-list and RLS", () => {

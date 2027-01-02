@@ -198,8 +198,10 @@
         message(output, "Compte créé. Consultez votre e-mail pour confirmer l’adresse avant la connexion.");
       }
       form.reset();
-    } catch {
-      message(output, "Création impossible. Vérifiez l’adresse, le mot de passe et réessayez.", true);
+    } catch (error) {
+      const detail = error.description || error.message || "Erreur réseau inconnue";
+      const code = error.code ? " [" + error.code + "]" : "";
+      message(output, "Création impossible" + code + " : " + detail, true);
     } finally { busy = false; button.disabled = false; }
   }
 
