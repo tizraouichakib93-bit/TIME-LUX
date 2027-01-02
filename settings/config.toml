@@ -2,6 +2,8 @@
 # Wasmer's static-site template loads this file from settings/config.toml.
 
 [general]
+root = "."
+port = 8080
 security-headers = false
 directory-listing = false
 compression = true
