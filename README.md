@@ -57,7 +57,7 @@ Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le bui
 ```bash
 git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
 cd TIME-LUX
-npm install --no-save --no-package-lock terser@5.39.0 sharp@0.33.5
+npm install
 node scripts/migrate-data-modules.mjs
 node scripts/optimize-studio-images.mjs --check
 node scripts/build-client.mjs
