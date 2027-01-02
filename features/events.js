@@ -199,9 +199,30 @@ $("#modal-close").addEventListener("click", closeAll);
 $("#concierge-close").addEventListener("click", closeAll);
 }
 
+// Cloudflare requires its live, provider-hosted Turnstile API; it must not be self-hosted
+// or pinned to a stale integrity hash. Load it only when a configured verified checkout opens.
+let turnstileApiPromise = null;
+function loadTurnstileApi() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (turnstileApiPromise) return turnstileApiPromise;
+  turnstileApiPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile API unavailable"));
+    script.onerror = () => reject(new Error("Turnstile script failed to load"));
+    document.head.append(script);
+  }).catch(error => {
+    turnstileApiPromise = null;
+    throw error;
+  });
+  return turnstileApiPromise;
+}
+
 function bindCheckoutEvents() {
 // Verified Checkout (strictly IDs 3–5 -> Supabase Edge Function)
-ui.checkoutVerifiedBtn.addEventListener("click", () => {
+ui.checkoutVerifiedBtn.addEventListener("click", async () => {
   const verifiedItems = cart.filter(x => products.find(p => p.id === x.id)?.orderable === true);
   if (!verifiedItems.length) return;
   ui.drawer.classList.remove("open");
@@ -209,14 +230,19 @@ ui.checkoutVerifiedBtn.addEventListener("click", () => {
   ui.checkoutModal.classList.add("show");
   const msg = $("#form-message");
   if (!dbReady || !dbConfig.turnstileSiteKey) { msg.textContent = dict().checkout.disabledMsg; return; }
-  if (!window.turnstile) { msg.textContent = dict().checkout.turnstileMissing; return; }
-  if (turnstileWidgetId === null) {
-    turnstileWidgetId = window.turnstile.render("#turnstile-container", {
-      sitekey: dbConfig.turnstileSiteKey,
-      callback: tok => { turnstileToken = tok; },
-      "expired-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileExpired; },
-      "error-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileError; }
-    });
+  msg.textContent = dict().checkout.sending;
+  try {
+    const turnstile = await loadTurnstileApi();
+    if (turnstileWidgetId === null) {
+      turnstileWidgetId = turnstile.render("#turnstile-container", {
+        sitekey: dbConfig.turnstileSiteKey,
+        callback: tok => { turnstileToken = tok; },
+        "expired-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileExpired; },
+        "error-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileError; }
+      });
+    }
+  } catch {
+    msg.textContent = dict().checkout.turnstileMissing;
   }
 });
 
