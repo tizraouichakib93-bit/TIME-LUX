@@ -33,6 +33,7 @@ jobs:
           import fs from "node:fs";
           import path from "node:path";
           import { spawnSync } from "node:child_process";
+          import { pathToFileURL } from "node:url";
 
           const names = [
             "angle-01-front.jpg",
@@ -194,6 +195,18 @@ jobs:
             '<script src="data/studio.js?v=20270102-v1" defer></script>\n' +
             '<script src="data/watches-core.js?v=20270102-v1" defer></script>\n' +
             '<script src="data/watches-extended.js?v=20270102-v1" defer></script>\n' + catalogueScript);
+          fs.writeFileSync(indexPath, html);
+
+          // Generate one production request from the ordered, maintainable source modules.
+          const bundleBuilder = await import(pathToFileURL(path.join(root, "scripts/build-bundle.mjs")).href);
+          fs.writeFileSync(path.join(root, "assets/app.bundle.js"), bundleBuilder.buildBundle());
+          const firstScript = html.indexOf('<script src="core/persistence.js');
+          const finalScriptTag = '<script src="app.js?v=20270102-v4" defer></script>';
+          const finalScript = html.indexOf(finalScriptTag, firstScript);
+          if (firstScript < 0 || finalScript < 0) throw new Error("Original ordered script block not found.");
+          html = html.slice(0, firstScript) +
+            '<script src="assets/app.bundle.js?v=20270102-v1" defer></script>' +
+            html.slice(finalScript + finalScriptTag.length);
           fs.writeFileSync(indexPath, html);
 
           // Update all source-based test/audit loaders to execute the same dependency order.
