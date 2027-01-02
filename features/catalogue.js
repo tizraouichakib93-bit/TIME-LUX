@@ -1,3 +1,5 @@
+// Catalogue rendering builds nodes from structured records and lazy-loads off-screen imagery.
+// Presentation effects never mutate the canonical product data.
 // Catalogue rendering creates DOM nodes from structured records and lazy-loads off-screen imagery.
 // Source product records are never mutated by presentation state or animation effects.
 // Studio 10-Angle Showcase
