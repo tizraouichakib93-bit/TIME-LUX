@@ -170,9 +170,10 @@
       message(output, isAdmin ? "Connexion administrateur réussie." : "Connexion réussie.");
       form.reset();
     } catch (error) {
+      const reason = [error.status || "réseau", error.code].filter(Boolean).join(" / ");
       message(output, error.code === "email_not_confirmed"
         ? "Confirmez votre adresse e-mail avant de vous connecter."
-        : "Connexion impossible. Vérifiez vos identifiants ou réessayez.", true);
+        : "Connexion impossible (" + reason + "). Vérifiez votre adresse et votre mot de passe.", true);
     } finally { busy = false; button.disabled = false; }
   }
 
@@ -198,8 +199,9 @@
         message(output, "Compte créé. Consultez votre e-mail pour confirmer l’adresse avant la connexion.");
       }
       form.reset();
-    } catch {
-      message(output, "Création impossible. Vérifiez l’adresse, le mot de passe et réessayez.", true);
+    } catch (error) {
+      const reason = [error.status || "réseau", error.code].filter(Boolean).join(" / ");
+      message(output, "Création impossible (" + reason + "). Vérifiez la configuration du service et réessayez.", true);
     } finally { busy = false; button.disabled = false; }
   }
 
