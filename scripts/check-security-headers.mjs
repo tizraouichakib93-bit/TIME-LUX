@@ -15,18 +15,15 @@ const expectedHeaders = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-const escapeRegExp = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const headerLines = headers.split(/\r?\n/).map(line => line.trim());
 for (const [name, value] of Object.entries(expectedHeaders)) {
-  const escapedName = escapeRegExp(name);
-  const escapedValue = escapeRegExp(value);
-  if (!new RegExp("^\\s*" + escapedName + ":\\s*" + escapedValue + "\\s*$", "mi").test(headers)) {
+  if (!headerLines.includes(name + ": " + value)) {
     throw new Error("_headers has a missing or invalid response header: " + name);
   }
 }
 
 const html = fs.readFileSync("index.html", "utf8");
-const metaTag = html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0] ?? "";
-const htmlCsp = metaTag.match(/content=(["'])(.*?)\\1/i)?.[2] ?? "";
+const htmlCsp = html.match(/http-equiv=["']Content-Security-Policy["']\s+content="([^"]+)"/i)?.[1] ?? "";
 if (!htmlCsp) throw new Error("Missing or malformed CSP meta tag in index.html");
 
 const requiredDirectives = ["default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"];
@@ -42,11 +39,11 @@ const wasmerCsp = wasmerConfig.match(/^\s*Content-Security-Policy\s*=\s*"([^"]+)
 if (!wasmerCsp) throw new Error("Wasmer response CSP is missing from settings/config.toml");
 if (wasmerCsp !== headerCsp) throw new Error("Wasmer CSP and _headers CSP must stay identical");
 
+const wasmerLines = wasmerConfig.split(/\r?\n/).map(line => line.trim());
 for (const [name, value] of Object.entries(expectedHeaders)) {
-  const pattern = new RegExp("^\\s*" + escapeRegExp(name) + "\\s*=\\s*\"" + escapeRegExp(value) + "\"\\s*$", "mi");
-  if (!pattern.test(wasmerConfig)) {
+  if (!wasmerLines.includes(name + ' = "' + value + '"')) {
     throw new Error("Wasmer response-header configuration missing or invalid: " + name);
   }
 }
 
-process.stdout.write("PASS: browser, GitHub Pages, and Wasmer security policies are consistent.\\n");
+console.log("PASS: browser, GitHub Pages, and Wasmer security policies are consistent.");
