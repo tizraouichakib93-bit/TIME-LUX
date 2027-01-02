@@ -2,7 +2,8 @@
 
 **Le temps a du style.** TIME LUX est une vitrine de haute horlogerie traditionnelle, avec une interface française/anglaise, un catalogue de 60 références et des prix affichés en euros.
 
-- **Site GitHub Pages :** https://tizraouichakib93-bit.github.io/TIME-LUX/
+- **Production Wasmer :** https://time-lux.wasmer.app/
+- **Aperçu GitHub Pages :** https://tizraouichakib93-bit.github.io/TIME-LUX/
 - **Dépôt :** https://github.com/tizraouichakib93-bit/TIME-LUX
 - **Branche de publication :** `main`
 
@@ -56,6 +57,11 @@ Les sources restent modulaires dans `core`, `data`, `i18n` et `features`. Le bui
 ```bash
 git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
 cd TIME-LUX
+npm install --no-save --no-package-lock terser@5.39.0 sharp@0.33.5
+node scripts/migrate-data-modules.mjs
+node scripts/optimize-studio-images.mjs --check
+node scripts/build-client.mjs
+node scripts/build-public.mjs
 python -m http.server 8000
 ```
 
@@ -66,6 +72,10 @@ Ouvrir ensuite http://localhost:8000.
 Avec Node.js 24 :
 
 ```bash
+node scripts/migrate-data-modules.mjs
+node scripts/optimize-studio-images.mjs --check
+node scripts/build-client.mjs
+node scripts/build-public.mjs
 node --test tests/*.test.mjs
 node scripts/audit-catalogue.mjs
 node scripts/check-security-headers.mjs
@@ -109,7 +119,7 @@ La clé publique Supabase et la clé publique Turnstile sont vides dans `supabas
 
 ## Catalogue et images
 
-Les 60 fiches utilisent actuellement des URL d'images externes. Les dix images locales du studio TIME LUX sont conservées dans `assets/studio/`. Une URL externe n'est pas une image locale et n'est pas une preuve de licence ou d'authenticité. Les galeries par montre restent à compléter avec des images exactes, autorisées et vérifiées. Ne pas remplacer une photo de montre par une image générique.
+Les 60 fiches utilisent actuellement des URL d'images externes. Les dix originaux JPEG du studio TIME LUX sont conservés dans `assets/studio/`; la production sert leurs versions WebP optimisées (maximum 300 Ko chacune). Une URL externe n'est pas une image locale et n'est pas une preuve de licence ou d'authenticité. Les galeries par montre restent à compléter avec des images exactes, autorisées et vérifiées. Ne pas remplacer une photo de montre par une image générique.
 
 Les prix non confirmés doivent rester clairement identifiés comme estimations ou « sur demande ». TIME LUX ne prétend pas être revendeur agréé ni affilié aux manufactures citées.
 
