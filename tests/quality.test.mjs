@@ -439,6 +439,22 @@ test("ordinary users cannot self-promote or directly access customer orders", ()
 });
 
 
+test("large catalogue and translation sources are split by responsibility", () => {
+  const focusedFiles = [
+    "data/studio.js",
+    "data/watches-core.js",
+    "data/watches-extended.js",
+    "data/watches.js",
+    "i18n/fr.js",
+    "i18n/en.js",
+    "i18n.js"
+  ];
+  for (const file of focusedFiles) {
+    const lines = fs.readFileSync(file, "utf8").split("\n").length;
+    assert.ok(lines < 400, file + " should remain a focused, maintainable module");
+  }
+});
+
 test("bilingual locale chunks preserve the existing public dictionary API", () => {
   const context = { window: {} };
   for (const file of ["i18n/fr.js", "i18n/en.js", "i18n.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
