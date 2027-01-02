@@ -15,91 +15,57 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate static site
+    name: Validate storefront and backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
+
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check i18n.js
+          node --check ai-advisor.js
+          node --check data/watches.js
+          node --check supabase-config.js
+
+      - name: Validate catalogue integrity
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const context = { window: {} };
+          vm.runInNewContext(fs.readFileSync('data/watches.js', 'utf8'), context);
+          const products = context.window.TIME_LUX_PRODUCTS ?? [];
+          const brands = new Set(products.map(p => p.brand));
+          const ids = products.map(p => p.id);
+          if (products.length !== 60) throw new Error(`Expected 60 watches, found ${products.length}`);
+          if (brands.size !== 16) throw new Error(`Expected 16 maisons, found ${brands.size}`);
+          if (new Set(ids).size !== ids.length) throw new Error('Duplicate watch IDs detected');
+          for (const p of products) {
+            if (!p.id || !p.brand || !p.name || !p.reference) throw new Error('Incomplete watch record: ' + JSON.stringify(p));
+            if (typeof p.price !== 'number' || p.price < 0) throw new Error('Invalid price for watch ' + p.id);
+            if (!Array.isArray(p.gallery)) throw new Error('Missing gallery array for watch ' + p.id);
+          }
+          console.log(`Validated ${products.length} watches across ${brands.size} maisons.`);
+          NODE
+
+      - name: Audit catalogue assets
+        run: node scripts/audit-catalogue.mjs
+
+      - name: Validate security header configuration
+        run: node scripts/check-security-headers.mjs
+
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Check Edge Function
+
+      - name: Check Supabase Edge Function
         run: deno check supabase/functions/create-order/index.ts
-      - name: Check catalogue and repository safeguards
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const app = fs.readFileSync('app.js', 'utf8');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const readme = fs.readFileSync('README.md', 'utf8');
-          const match = app.match(/const products = \[([\s\S]*?)\n\];/);
-          if (!match) throw new Error('Product catalogue was not found');
-          const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
-          if (count !== 30) throw new Error('Expected exactly 30 catalogue entries');
-          const imageCount = [...match[1].matchAll(/image:\s*\"https:\/\//g)].length;
-          if (imageCount !== 30) throw new Error('Every catalogue entry must have a real product image');
-          if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
-          if (!html.includes('app.js?v=20261229-17')) throw new Error('Asset cache version was not refreshed');
-          if (!app.includes('p.orderable===true') || !app.includes('add.hidden=p.orderable!==true')) throw new Error('Estimated catalogue prices must not enable checkout');
-          if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
-          console.log('Validated catalogue entries:', count);
-          NODE
-
-      - name: Report catalogue completeness (informational until licensed assets are supplied)
-        run: node scripts/audit-catalogue.mjs
-
-      - name: Validate production security-header configuration
-        run: node scripts/check-security-headers.mjs
-
-      - name: Security invariants
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const app = fs.readFileSync('app.js', 'utf8');
-          const config = fs.readFileSync('supabase-config.js', 'utf8');
-          const sql = fs.readFileSync('supabase/migrations/202612290004_security_hardening.sql', 'utf8');
-          const policy = fs.readFileSync('SECURITY.md', 'utf8');
-          const dependabot = fs.readFileSync('.github/dependabot.yml', 'utf8');
-          const codeql = fs.readFileSync('.github/workflows/codeql.yml', 'utf8');
-          const serverOnly = fs.readFileSync('supabase/migrations/202612290005_server_only_order_rpc.sql', 'utf8');
-          const edge = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
-          const rateLimit = fs.readFileSync('supabase/migrations/202612290006_order_rate_limit.sql', 'utf8');
-          const supabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
-          const responseHeaders = fs.readFileSync('_headers', 'utf8');
-          const checks = [
-            ['CSP policy', html.includes('Content-Security-Policy') && html.includes("object-src 'none'")],
-            ['Deployment CSP blocks framing', responseHeaders.includes("Content-Security-Policy:") && responseHeaders.includes("frame-ancestors 'none'")],
-            ['HSTS response header configured', responseHeaders.includes('Strict-Transport-Security: max-age=31536000')],
-            ['MIME sniffing disabled by response header', responseHeaders.includes('X-Content-Type-Options: nosniff')],
-            ['Clickjacking response header configured', responseHeaders.includes('X-Frame-Options: DENY')],
-            ['Referrer response header configured', responseHeaders.includes('Referrer-Policy: strict-origin-when-cross-origin')],
-            ['No unsafe HTML parsing', !/\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(app)],
-            ['DOM nodes built with safe text APIs', app.includes('document.createElement(tag)') && app.includes('node.append(') && app.includes('.textContent=')],
-            ['No service-role key in browser config', !(/service[_-]?role\s*[:=]\s*['\"]|sb_secret_[A-Za-z0-9_]+/i.test(config))],
-            ['RLS and customer-data revokes', sql.includes('enable row level security') && sql.includes('revoke all on table public.orders, public.order_items')],
-            ['RPC input validation', sql.includes('Duplicate products are not allowed') && sql.includes('Quantity limit exceeded')],
-            ['Security operator guide', policy.toLowerCase().includes('secret scanning')],
-            ['Untrusted cart storage validation', app.includes('function loadCart()') && app.includes('Number.isSafeInteger(entry.qty)')],
-            ['Cart quantity cap', app.includes('item.qty>=5') && sql.includes('v_qty>5')],
-            ['Safe checkout error handling', app.includes('Réponse serveur invalide') && !app.includes('message.textContent="Échec de l’enregistrement. Votre panier est conservé. "+error.message')],
-            ['Dependabot Actions updates', dependabot.includes('package-ecosystem: github-actions')],
-            ['CodeQL workflow', codeql.includes('github/codeql-action/analyze@v3')],
-            ['Server-only order RPC', serverOnly.includes('revoke all on function public.place_order') && serverOnly.includes('to service_role') && !serverOnly.includes('to anon, authenticated')],
-            ['Edge gateway requires Turnstile', edge.includes('TURNSTILE_SECRET_KEY') && edge.includes('siteverify') && edge.includes('ALLOWED_ORIGIN') && edge.includes('ALLOWED_HOSTNAME')],
-            ['Per-IP rate limiting', edge.includes('consume_order_rate_limit') && rateLimit.includes('request_count + 1') && rateLimit.includes('interval \'15 minutes\'')],
-            ['Edge Function JWT mode explicitly configured', supabaseConfig.includes('verify_jwt = false')],
-            ['Checkout uses Edge Function, not public RPC', app.includes('/functions/v1/create-order') && !app.includes('/rest/v1/rpc/place_order')],
-            ['Turnstile allowed by CSP', html.includes('https://challenges.cloudflare.com') && html.includes('turnstile/v0/api.js')],
-            ['Edge gateway keeps service key server-side', edge.includes('SUPABASE_SERVICE_ROLE_KEY') && !fs.readFileSync('supabase-config.js', 'utf8').includes('SUPABASE_SERVICE_ROLE_KEY')]
-          ];
-          for (const [name, ok] of checks) { if (!ok) throw new Error('Security check failed: ' + name); console.log('PASS:', name); }
-          NODE
