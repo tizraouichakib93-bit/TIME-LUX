@@ -5,7 +5,13 @@ import vm from "node:vm";
 import { CLIENT_FILES } from "../scripts/client-files.mjs";
 
 const context = { window: {} };
-vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), context);
+const catalogSources = [
+  "data/catalog/index.js",
+  "data/studio.js",
+  ...fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).sort().map(file => "data/catalog/brands/" + file),
+  "data/catalog/finalize.js"
+];
+for (const file of catalogSources) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
 const products = context.window.TIME_LUX_PRODUCTS;
 const studio = context.window.TIME_LUX_STUDIO;
 
@@ -209,7 +215,7 @@ test("URL policy rejects embedded credentials while preserving valid HTTPS and l
   assert.equal(safeUrl("https://example.com/watch.jpg"), "https://example.com/watch.jpg");
   assert.equal(safeUrl("https://user:password@example.com/watch.jpg"), "");
   assert.equal(safeUrl("https://user@example.com/watch.jpg"), "");
-  assert.equal(safeUrl("assets/studio/angle-01-front.jpg", true), "assets/studio/angle-01-front.jpg");
+  assert.equal(safeUrl("assets/studio/angle-01-front.webp", true), "assets/studio/angle-01-front.webp");
   assert.equal(safeUrl("javascript:alert(1)", true), "");
 });
 
@@ -430,4 +436,21 @@ test("Wasmer publishes only WebP Studio images, not the heavy JPEG originals", (
   const entries = fs.readdirSync(studioDir);
   assert.equal(entries.length, 10);
   assert.ok(entries.every(file => file.endsWith(".webp")));
+});
+
+test("locale modules provide matching French and English dictionaries", () => {
+  const localeContext = { window: {} };
+  for (const file of ["i18n/index.js", "i18n/fr.js", "i18n/en.js"]) {
+    vm.runInNewContext(fs.readFileSync(file, "utf8"), localeContext);
+  }
+  assert.ok(localeContext.window.TIME_LUX_I18N.fr);
+  assert.ok(localeContext.window.TIME_LUX_I18N.en);
+  assert.deepEqual(Object.keys(localeContext.window.TIME_LUX_I18N.fr).sort(), Object.keys(localeContext.window.TIME_LUX_I18N.en).sort());
+});
+
+test("the long catalogue and locale monoliths are replaced by role-based source modules", () => {
+  assert.equal(fs.existsSync("data/watches.js"), false);
+  assert.equal(fs.existsSync("i18n.js"), false);
+  assert.ok(fs.readdirSync("data/catalog/brands").filter(file => file.endsWith(".js")).length === 16);
+  assert.ok(fs.existsSync("data/studio.js"));
 });
