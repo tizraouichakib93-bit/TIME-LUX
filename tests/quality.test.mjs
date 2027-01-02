@@ -251,3 +251,25 @@ test("both enforced CSP policies permit every external catalogue image and galle
     assert.deepEqual(blocked, [], name + " CSP blocks catalogue image origins");
   }
 });
+
+
+test("AI advisor scoring is deterministic, bounded and does not mutate catalogue data", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync("ai-advisor.js", "utf8"), context);
+  const before = JSON.stringify(products);
+  const filters = { style: "any", budget: "any", occasion: "diving" };
+  const first = context.window.TIME_LUX_AI.recommend(products, "Rolex diving under 15000 blue", filters, "en");
+  const second = context.window.TIME_LUX_AI.recommend(products, "Rolex diving under 15000 blue", filters, "en");
+
+  assert.equal(first.length, 4);
+  assert.deepEqual(
+    Array.from(first, item => [item.product.id, item.match, Array.from(item.reasons)]),
+    Array.from(second, item => [item.product.id, item.match, Array.from(item.reasons)]),
+    "identical preferences must produce identical ranked recommendations"
+  );
+  for (const item of first) {
+    assert.ok(Number.isInteger(item.match) && item.match >= 48 && item.match <= 99);
+    assert.ok(Array.isArray(item.reasons) && item.reasons.length > 0 && item.reasons.length <= 3);
+  }
+  assert.equal(JSON.stringify(products), before, "recommendation scoring must not mutate the catalogue");
+});
