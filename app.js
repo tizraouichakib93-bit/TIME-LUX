@@ -1,3 +1,8 @@
+// Application composition root:
+// Feature modules are loaded as ordered classic scripts and share the deliberately small page state below.
+// Keep data validation in core/, UI rendering in feature modules, and event orchestration in features/events.js.
+// Non-critical image nodes default to lazy loading; explicitly eager-load only content needed immediately.
+// Animation timers pause when the document is hidden and respect the user's reduced-motion preference.
 // TIME LUX V2 — Flagship Geneva Atelier Engine
 // Zero innerHTML / insertAdjacentHTML: every node uses createElement, append, replaceChildren, and textContent.
 
