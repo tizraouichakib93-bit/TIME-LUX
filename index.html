@@ -60,6 +60,7 @@
     </div>
     <button class="icon-btn" id="search-toggle" type="button" aria-label="Rechercher">⌕</button>
     <button class="icon-btn fav-nav-btn" id="fav-jump" type="button" aria-label="Favoris">♥ <span class="mini-count" id="fav-count">0</span></button>
+    <button class="auth-open-btn" id="auth-open" type="button">ESPACE ADMIN</button>
     <button class="cart-btn" id="cart-open" type="button"><span class="cart-label" data-i18n="actions.cart">PANIER</span> <span class="cart-badge" id="cart-count">0</span></button>
     <button class="menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   </div>
@@ -409,6 +410,28 @@
   <p id="concierge-message" class="form-message" role="status" aria-live="polite"></p>
 </div>
 
+<div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-label="Espace administrateur" aria-hidden="true">
+  <section class="auth-panel">
+    <button type="button" class="modal-close dark" id="auth-close" aria-label="Fermer">✕</button>
+    <p class="eyebrow">TIME LUX · ACCÈS PRIVÉ</p>
+    <h2>Espace administrateur</h2>
+    <p class="auth-intro">Authentification sécurisée · Accès réservé au personnel autorisé.</p>
+    <form id="auth-form" autocomplete="on">
+      <label for="auth-email">Adresse e-mail</label>
+      <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="username" required>
+      <label for="auth-password">Mot de passe</label>
+      <input id="auth-password" name="password" type="password" maxlength="256" autocomplete="current-password" required>
+      <button class="gold-btn full" type="submit">Se connecter</button>
+    </form>
+    <section id="auth-account" hidden>
+      <div class="auth-account-head"><span class="eyebrow">TABLEAU DE BORD</span><button type="button" class="ghost-light-btn" id="auth-signout">Déconnexion</button></div>
+      <h3>Commandes récentes</h3>
+      <div class="admin-orders-wrap" id="admin-orders"></div>
+    </section>
+    <p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
 <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -427,6 +450,7 @@
 <script src="features/product-details.js?v=20270102-v2"></script>
 <script src="features/commerce.js?v=20270102-v2"></script>
 <script src="features/events.js?v=20270102-v2"></script>
+<script src="features/admin-auth.js?v=20270102-v1"></script>
 <script src="app.js?v=20270102-v3"></script>
 </body>
 </html>
