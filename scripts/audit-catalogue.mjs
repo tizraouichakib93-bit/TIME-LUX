@@ -2,7 +2,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const ctx = { window: {} };
-vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), ctx);
+for (const file of ["data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), ctx);
 const products = ctx.window.TIME_LUX_PRODUCTS || [];
 const studio = ctx.window.TIME_LUX_STUDIO || { frames: [] };
 

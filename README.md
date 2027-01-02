@@ -38,8 +38,13 @@ Le site est statique et ne nécessite pas de compilation. Les responsabilités s
 | `features/commerce.js` | Panier, comparateur et tiroirs de commande |
 | `features/events.js` | Délégation des clics, formulaires et événements clavier |
 | `features/auth.js` | Authentification Supabase et console Admin |
-| `data/watches.js` | Source de vérité des 60 références et du studio |
-| `i18n.js` | Dictionnaire français/anglais |
+| `data/studio.js` | Données du studio local à dix vues |
+| `data/watches-core.js` | Références catalogue 1 à 30 |
+| `data/watches-extended.js` | Références catalogue 31 à 60 |
+| `data/watches.js` | Composition ordonnée des deux blocs catalogue |
+| `i18n/fr.js` | Dictionnaire français |
+| `i18n/en.js` | Dictionnaire anglais |
+| `i18n.js` | Composition des deux dictionnaires, API publique inchangée |
 | `ai-advisor.js` | Moteur local de recommandation |
 | `supabase-config.js` | URL et clés publiques uniquement |
 | `supabase/functions/create-order/` | Passerelle de commande côté serveur |

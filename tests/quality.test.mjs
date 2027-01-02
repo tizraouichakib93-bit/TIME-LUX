@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const context = { window: {} };
-vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), context);
+for (const file of ["data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
 const products = context.window.TIME_LUX_PRODUCTS;
 const studio = context.window.TIME_LUX_STUDIO;
 
@@ -34,7 +34,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "i18n/fr.js", "i18n/en.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -42,7 +42,7 @@ test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
 
 test("index loads the data modules before the application", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const order = ["supabase-config.js", "i18n.js", "data/watches.js", "ai-advisor.js", "app.js"];
+  const order = ["supabase-config.js", "i18n/fr.js", "i18n/en.js", "i18n.js", "data/studio.js", "data/watches-core.js", "data/watches-extended.js", "data/watches.js", "ai-advisor.js", "app.js"];
   let previous = -1;
   for (const file of order) {
     const position = html.indexOf('src="' + file);
@@ -71,7 +71,12 @@ test("classic script dependencies are loaded before their consumers", () => {
   const order = [
     "core/persistence.js",
     "supabase-config.js",
+    "i18n/fr.js",
+    "i18n/en.js",
     "i18n.js",
+    "data/studio.js",
+    "data/watches-core.js",
+    "data/watches-extended.js",
     "data/watches.js",
     "core/catalog-state.js",
     "core/catalog-query.js",
@@ -431,4 +436,13 @@ test("ordinary users cannot self-promote or directly access customer orders", ()
   assert.doesNotMatch(migration, /grant\s+(?:insert|update|delete|all)\s+on\s+(?:table\s+)?public\.admin_users\s+to\s+(?:anon|authenticated)/i);
   assert.match(migration, /using \(\(select public\.is_time_lux_admin\(\)\)\)/i);
   assert.match(migration, /with check \(\(select public\.is_time_lux_admin\(\)\)\)/i);
+});
+
+
+test("bilingual locale chunks preserve the existing public dictionary API", () => {
+  const context = { window: {} };
+  for (const file of ["i18n/fr.js", "i18n/en.js", "i18n.js"]) vm.runInNewContext(fs.readFileSync(file, "utf8"), context);
+  assert.ok(context.window.TIME_LUX_I18N.fr && context.window.TIME_LUX_I18N.en);
+  assert.ok(context.window.TIME_LUX_I18N.fr.nav && context.window.TIME_LUX_I18N.en.nav);
+  assert.deepEqual(Object.keys(context.window.TIME_LUX_I18N.fr.nav), Object.keys(context.window.TIME_LUX_I18N.en.nav));
 });
