@@ -1,3 +1,4 @@
+function bindApplicationEvents() {
 // Global Click Delegation
 document.addEventListener("click", e => {
   const langBtn = e.target.closest(".lang-btn");
@@ -253,3 +254,5 @@ $("#search-toggle").addEventListener("click", () => {
   $("#search-row").scrollIntoView({ behavior: "smooth", block: "center" });
   setTimeout(() => ui.search.focus(), 300);
 });
+
+}
