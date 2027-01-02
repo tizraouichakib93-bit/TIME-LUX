@@ -24,9 +24,9 @@ function updateRuntimeReferences(directory) {
     if (!/\\.(?:js|html)$/i.test(entry.name) || entry.name === "app.min.js") continue;
     const file = path.join(directory, entry.name);
     const original = fs.readFileSync(file, "utf8");
-    const updated = original.replace(/(assets\\/studio\\/[a-z0-9-]+)\\.jpg/gi, "$1.webp");
+    const updated = names.reduce((text, name) => text.split("assets/studio/" + name + ".jpg").join("assets/studio/" + name + ".webp"), original);
     if (!checkOnly && updated !== original) fs.writeFileSync(file, updated);
-    if (/assets\\/studio\\/[a-z0-9-]+\\.jpg/i.test(updated)) {
+    if (names.some(name => updated.includes("assets/studio/" + name + ".jpg"))) {
       throw new Error("A runtime Studio reference still uses a JPEG: " + file);
     }
   }
