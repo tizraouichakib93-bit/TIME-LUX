@@ -1,3 +1,10 @@
+// Data contract for the storefront:
+// - Product IDs are stable identifiers shared by favourites, comparisons, timeline links and SQL validation.
+// - Keep orderable=true restricted to server-approved IDs; browser prices are display hints, never authority.
+// - The first gallery image is the card image; preserve that relationship when changing image sources.
+// - External product imagery must remain HTTPS and be checked for availability, MIME type and embedding policy.
+// - Studio frame order is positional and must stay aligned with i18n.js studio.frames in both languages.
+// This file intentionally owns catalogue data only; UI and business rules live in features/ and core/.
 // TIME LUX — Single Source of Truth Catalog (60 references, 16 haute horlogerie maisons)
 // Prices in EUR (€). Only IDs 3, 4, and 5 carry orderable:true (validated server-side in Supabase migrations).
 // Every external image URL below passed live HTTP 200 + image/* + non-same-origin CORP verification.
