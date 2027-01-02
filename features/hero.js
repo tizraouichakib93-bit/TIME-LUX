@@ -55,10 +55,20 @@ function initHeroCanvas() {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  let w = 0, h = 0;
-  const resize = () => { w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; };
+
+  let w = 0, h = 0, rafId = 0, running = false, inViewport = true;
+  const resize = () => {
+    const bounds = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = Math.max(1, bounds.width);
+    h = Math.max(1, bounds.height);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
   resize();
   window.addEventListener("resize", resize, { passive: true });
+
   const motes = Array.from({ length: 40 }, () => ({
     x: Math.random() * w, y: Math.random() * h,
     r: 0.8 + Math.random() * 2.2,
@@ -66,21 +76,47 @@ function initHeroCanvas() {
     vy: -0.15 - Math.random() * 0.35,
     a: 0.16 + Math.random() * 0.45
   }));
+
   const tick = () => {
-    if (!document.hidden) {
-      ctx.clearRect(0, 0, w, h);
-      for (const m of motes) {
-        m.x += m.vx; m.y += m.vy;
-        if (m.y < -6) { m.y = h + 6; m.x = Math.random() * w; }
-        if (m.x < -6) m.x = w + 6;
-        if (m.x > w + 6) m.x = -6;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(220, 190, 128, ${m.a})`;
-        ctx.fill();
-      }
+    if (!running) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const m of motes) {
+      m.x += m.vx; m.y += m.vy;
+      if (m.y < -6) { m.y = h + 6; m.x = Math.random() * w; }
+      if (m.x < -6) m.x = w + 6;
+      if (m.x > w + 6) m.x = -6;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220, 190, 128, ${m.a})`;
+      ctx.fill();
     }
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+
+  const stop = () => {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
+  const start = () => {
+    if (running || document.hidden || !inViewport) return;
+    running = true;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      inViewport = entries.some(entry => entry.isIntersecting);
+      if (inViewport) start();
+      else stop();
+    }, { threshold: 0.01 });
+    observer.observe(canvas);
+  } else {
+    start();
+  }
 }
