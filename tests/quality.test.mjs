@@ -464,3 +464,11 @@ test("build dependencies are pinned and only Sharp's reviewed install script is 
   assert.equal(pkg.devDependencies.terser, "5.39.0");
   assert.equal(pkg.allowScripts["sharp@0.33.5"], true);
 });
+
+test("Wasmer Edge app config points to the existing TIME LUX package", () => {
+  const app = fs.readFileSync("app.yaml", "utf8");
+  assert.ok(app.includes("kind: wasmer.io/App.v0"));
+  assert.ok(app.includes("owner: tizraouichakib93-bit"));
+  assert.ok(app.includes("name: time-lux"));
+  assert.ok(app.includes("package: ."));
+});
