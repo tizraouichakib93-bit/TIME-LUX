@@ -3,7 +3,7 @@
 // Never put a service_role/secret key in this browser file.
 window.TIME_LUX_DB = {
   url: "https://maiglsltlzbywtlmrvjm.supabase.co",
-  anonKey: "",
+  anonKey: "sb_publishable_vMHA1f7225tDroHjFiHrRg_VCZeXBiG",
   // Public Turnstile site key only. Never place the secret key here.
   turnstileSiteKey: ""
 };
