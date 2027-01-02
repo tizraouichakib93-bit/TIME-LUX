@@ -10,6 +10,8 @@ function bindGlobalClickEvents() {
   document.addEventListener("click", handleDelegatedClick);
 }
 
+// Routes delegated storefront actions to their single-purpose handlers.
+// The explicit dispatch order prevents nested card controls from triggering twice.
 function handleDelegatedClick(e) {
   if (handleLanguageAndNavigationClick(e)) return;
   if (handleFavoriteClick(e)) return;
@@ -202,6 +204,8 @@ $("#concierge-close").addEventListener("click", closeAll);
 // Cloudflare requires its live, provider-hosted Turnstile API; it must not be self-hosted
 // or pinned to a stale integrity hash. Load it only when a configured verified checkout opens.
 let turnstileApiPromise = null;
+// Loads Cloudflare's managed challenge script only for configured verified checkout.
+// A shared promise prevents duplicate downloads when the checkout is opened repeatedly.
 function loadTurnstileApi() {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   if (turnstileApiPromise) return turnstileApiPromise;
@@ -220,6 +224,8 @@ function loadTurnstileApi() {
   return turnstileApiPromise;
 }
 
+// Separates server-verified orders from local quote/reservation requests.
+// Only explicitly orderable IDs and a verified Turnstile token reach the order endpoint.
 function bindCheckoutEvents() {
 // Verified Checkout (strictly IDs 3–5 -> Supabase Edge Function)
 ui.checkoutVerifiedBtn.addEventListener("click", async () => {
