@@ -82,6 +82,11 @@ for (const [name, value] of Object.entries(expectedHeaders)) {
 }
 
 const wasmerManifest = fs.readFileSync("wasmer.toml", "utf8");
+const wasmerApp = fs.readFileSync("app.yaml", "utf8");
+for (const required of ["kind: wasmer.io/App.v0", "owner: tizraouichakib93-bit", "name: time-lux", "package: ."]) {
+  if (!wasmerApp.includes(required)) throw new Error("Wasmer app.yaml is missing required deployment wiring: " + required);
+}
+
 for (const required of [
   '"wasmer/static-web-server" = "^1"',
   '"/public" = "public"',
