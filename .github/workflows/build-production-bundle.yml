@@ -1,0 +1,56 @@
+name: Build the optimized first-party bundle
+
+on:
+  push:
+    branches: [audit/remediation-2027-01-02]
+    paths:
+      - ".github/workflows/build-production-bundle.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timelux-production-bundle
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: audit/remediation-2027-01-02
+      - name: Generate one first-party browser bundle
+        run: |
+          set -e
+          node scripts/build-bundle.mjs
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file = "index.html";
+          let html = fs.readFileSync(file, "utf8");
+          const first = html.indexOf('<script src="core/persistence.js');
+          const finalTag = '<script src="app.js?v=20270102-v4" defer></script>';
+          const last = html.indexOf(finalTag, first);
+          if (first < 0 || last < 0) throw new Error("Could not locate the original first-party script block.");
+          html = html.slice(0, first) +
+            '<script src="assets/app.bundle.js?v=20270102-v1" defer></script>' +
+            html.slice(last + finalTag.length);
+          fs.writeFileSync(file, html);
+          NODE
+      - name: Verify bundled application and audit
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -path './.git' -prune -o -name '*.js' -type f -print0)
+          node --test tests/*.test.mjs
+          node scripts/build-bundle.mjs --check
+          node scripts/audit-catalogue.mjs
+          node scripts/check-security-headers.mjs
+      - name: Commit generated bundle and entry point
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/app.bundle.js
+          git commit -m "Bundle first-party modules into one browser request"
+          git push origin HEAD:audit/remediation-2027-01-02
