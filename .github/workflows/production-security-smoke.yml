@@ -1,0 +1,75 @@
+name: TIME LUX production security smoke test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timelux-production-security-smoke
+  cancel-in-progress: true
+
+jobs:
+  verify-wasmer-headers:
+    name: Verify live Wasmer response headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production HTTPS response
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://time-lux.wasmer.app/";
+          const response = await fetch(url, {
+            method: "GET",
+            redirect: "follow",
+            signal: AbortSignal.timeout(20000),
+            headers: { "User-Agent": "TIME-LUX-production-security-check/1.0" }
+          });
+
+          if (!response.ok) {
+            throw new Error(`Production endpoint returned HTTP ${response.status}`);
+          }
+          if (new URL(response.url).protocol !== "https:") {
+            throw new Error("Production endpoint did not remain on HTTPS");
+          }
+
+          const expected = {
+            "strict-transport-security": "max-age=31536000",
+            "x-content-type-options": "nosniff",
+            "x-frame-options": "DENY",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+            "cross-origin-resource-policy": "same-origin",
+            "x-permitted-cross-domain-policies": "none",
+            "cross-origin-opener-policy": "same-origin"
+          };
+
+          const failures = [];
+          for (const [name, value] of Object.entries(expected)) {
+            const actual = response.headers.get(name);
+            if (actual !== value) failures.push(`${name}: expected "${value}", received ${JSON.stringify(actual)}`);
+          }
+
+          const csp = response.headers.get("content-security-policy") || "";
+          for (const required of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
+            if (!csp.includes(required)) failures.push(`Content-Security-Policy missing: ${required}`);
+          }
+          if (csp.includes("'unsafe-inline'") || csp.includes("*")) {
+            failures.push("Content-Security-Policy contains an unsafe inline or wildcard source");
+          }
+
+          await response.body?.cancel();
+          if (failures.length) {
+            console.error("Production security-header verification FAILED:");
+            for (const failure of failures) console.error(" - " + failure);
+            process.exit(1);
+          }
+
+          console.log("PASS: production HTTPS endpoint returned all expected security headers.");
+          console.log("PASS: CSP includes restrictive baseline directives without unsafe-inline or wildcard sources.");
+          console.log("HTTP status:", response.status);
+          console.log("Final URL:", response.url);
+          NODE
