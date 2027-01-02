@@ -16,8 +16,8 @@ test("account and admin UI are wired without changing storefront bootstrap order
 
 test("browser authentication never trusts client metadata or stores sessions persistently", () => {
   const auth = read("features/auth.js");
-  assert.match(auth, /auth\/v1\/token\?grant_type=password/);
-  assert.match(auth, /auth\/v1\/signup/);
+  assert.match(auth, /authRequest\("token\?grant_type=password"/);
+  assert.match(auth, /authRequest\("signup"/);
   assert.match(auth, /sessionStorage/);
   assert.doesNotMatch(auth, /localStorage|service_role|serviceRole|SUPABASE_SERVICE_ROLE/);
   assert.doesNotMatch(auth, /user_metadata|app_metadata/);
