@@ -45,7 +45,7 @@ let turnstileToken = "";
 let turnstileWidgetId = null;
 
 const HERO_SLIDES = [
-  { type: "studio", src: "assets/studio/angle-02-threequarter.jpg", name: "TIME LUX Concept Octogonal", sub: "Studio 10/10" },
+  { type: "studio", src: "assets/studio/angle-02-threequarter.webp", name: "TIME LUX Concept Octogonal", sub: "Studio 10/10" },
   { type: "product", id: 1 },
   { type: "product", id: 3 },
   { type: "product", id: 2 },

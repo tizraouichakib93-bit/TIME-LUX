@@ -224,7 +224,7 @@ test("URL policy rejects embedded credentials while preserving valid HTTPS and l
   assert.equal(safeUrl("https://example.com/watch.jpg"), "https://example.com/watch.jpg");
   assert.equal(safeUrl("https://user:password@example.com/watch.jpg"), "");
   assert.equal(safeUrl("https://user@example.com/watch.jpg"), "");
-  assert.equal(safeUrl("assets/studio/angle-01-front.jpg", true), "assets/studio/angle-01-front.jpg");
+  assert.equal(safeUrl("assets/studio/angle-01-front.webp", true), "assets/studio/angle-01-front.webp");
   assert.equal(safeUrl("javascript:alert(1)", true), "");
 });
 
