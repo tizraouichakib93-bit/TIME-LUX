@@ -331,6 +331,17 @@ test("custom cursor animation runs only while the pointer is moving", () => {
 });
 
 
+test("duplicate studio image files are replaced by their canonical identical assets", () => {
+  assert.equal(fs.existsSync("assets/editorial-calibre.jpg"), false);
+  assert.equal(fs.existsSync("assets/hero-watch.jpg"), false);
+  const index = fs.readFileSync("index.html", "utf8");
+  const app = fs.readFileSync("app.js", "utf8");
+  assert.match(index, /assets\/studio\/angle-05-calibre\.jpg/);
+  assert.match(index, /assets\/studio\/angle-02-threequarter\.jpg/);
+  assert.match(app, /assets\/studio\/angle-02-threequarter\.jpg/);
+  assert.doesNotMatch(index + app, /assets\/(?:editorial-calibre|hero-watch)\.jpg/);
+});
+
 test("background clock and hero timers pause while the page is hidden and resume on return", () => {
   const app = fs.readFileSync("app.js", "utf8");
   assert.match(app, /function startClock\(\)/);
