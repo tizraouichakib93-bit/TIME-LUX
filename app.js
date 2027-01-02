@@ -1,228 +1,1202 @@
-// TIME LUX — 30 fiches horlogères illustrées. Les prix non contractuels sont des estimations éditoriales.
-// Seules les références 3 à 5 restent commandables : leur prix est déjà validé côté base de données.
-const products = [
-{id:1,brand:"Rolex",name:"Submariner Date",reference:"126610LN",category:"Sport",price:11200,priceLabel:"≈ 11 200 € · estimation indicative",orderable:false,image:"https://media.rolex.com/image/upload/q_auto/f_auto/t_v7-cover-majesty-landscape/c_limit%2Cw_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m126610ln-0001",source:"https://www.rolex.com/watches/submariner/m126610ln-0001",year:"Collection lancée en 1953.",history:"Montre de plongée iconique, avec une silhouette Oyster immédiatement reconnaissable et une lunette de plongée unidirectionnelle.",movement:"Calibre 3235, automatique",power:"Environ 70 heures",case:"Oystersteel, 41 mm",water:"300 mètres",dial:"Noir",bezel:"Cerachrom noir unidirectionnel",confidence:"Caractéristiques vérifiées auprès de Rolex. Prix affiché à titre indicatif, non contractuel.",gallery:["https://media.rolex.com/image/upload/q_auto/f_auto/t_v7-cover-majesty-landscape/c_limit%2Cw_1920/v1/a677b2c664f6/catalogue/2026/bg/model-cover-background","https://media.rolex.com/image/upload/q_auto/f_auto/t_v7-cover-majesty-landscape/c_limit%2Cw_1920/v1/a677b2c664f6/catalogue/2026/bg/cover-shadow/shadow-submariner-41","https://media.rolex.com/image/upload/q_auto/f_auto/t_v7-cover-glimmer-landscape/c_limit%2Cw_1920/v1/a677b2c664f6/catalogue/2026/bg/reflection/glimmer-41"]},
-{id:2,brand:"Patek Philippe",name:"Nautilus",reference:"5811/1G-001",category:"Prestige",price:72000,priceLabel:"≈ 72 000 € · estimation indicative",orderable:false,image:"https://patek-res.cloudinary.com/media/4827/51887",gallery:["https://patek-res.cloudinary.com/media/4827/51887","https://worldtechno.net/web/uploads/item/9674_0_1777431296_web.png"],source:"https://www.patek.com/en/collection/nautilus/5811-1g-001",year:"Collection Nautilus présentée en 1976.",history:"Une montre sport-chic à bracelet intégré, reconnaissable à son boîtier inspiré d'un hublot et à son cadran bleu.",movement:"Calibre 26-330 S C, automatique",power:"35 à 45 heures",case:"Or gris, 41 mm",water:"30 mètres",dial:"Bleu",bezel:"Octogonale aux angles adoucis",confidence:"Référence et caractéristiques selon Patek Philippe. Prix indicatif non contractuel."},
-{id:3,brand:"Audemars Piguet",name:"Royal Oak Selfwinding",reference:"15510ST.OO.1320ST.06",category:"Prestige",price:29400,priceLabel:"29 400 € · prix régional consulté",orderable:true,image:"https://dynamicmedia.audemarspiguet.com/is/image/audemarspiguet/watch-936?dpr=off&fmt=avif-alpha&size=548%2C0",gallery:["https://dynamicmedia.audemarspiguet.com/is/image/audemarspiguet/watch-936?dpr=off&fmt=avif-alpha&size=548%2C0","https://www.kamine.co.jp/uploads/images/products/images/15510ST.OO.1320ST.06_1-1280x1280.jpg"],source:"https://www.audemarspiguet.com/gb/en/watch-collection/royal-oak/15510ST.OO.1320ST.06",year:"La Royal Oak originale est lancée en 1972.",history:"Créée par Gérald Genta, la Royal Oak a redéfini la montre de sport de luxe avec sa lunette octogonale et son bracelet intégré.",movement:"Calibre 4302, automatique",power:"Environ 70 heures",case:"Acier inoxydable, 41 mm",water:"50 mètres",dial:"Bleu Nuit, Nuage 50",bezel:"Octogonale en acier",confidence:"Prix régional consulté et caractéristiques officielles. À reconfirmer selon pays et taxes."},
-{id:4,brand:"IWC Schaffhausen",name:"Portugieser Chronograph",reference:"IW371605",category:"Classique",price:9400,priceLabel:"9 400 € · prix régional consulté",orderable:true,image:"https://img.iwc.com/product-slideshow-thumbnail-1/8328d942f41efa95b37755a966ebfcf291128017.jpg",gallery:["https://img.iwc.com/product-slideshow-thumbnail-1/8328d942f41efa95b37755a966ebfcf291128017.jpg","https://www.altherr.de/_next/image?q=75&url=https%3A%2F%2Fbackend.altherr.de%2Fmedia%2F53%2Ff9%2Fef%2F1759522510%2FProduct_22743_Image_0.png%3Fts%3D1759522510&w=640"],source:"https://www.iwc.com/us-en/watches/portugieser/iw371605-portugieser-chronograph",year:"La famille Portugieser remonte à 1939.",history:"Un chronographe élégant inspiré des montres de marine, privilégiant la lisibilité et l'équilibre du cadran.",movement:"Calibre 69355, automatique",power:"46 heures",case:"Acier, 41 mm",water:"3 bar",dial:"Argenté",bezel:"Boîtier rond, bracelet cuir bleu",confidence:"Caractéristiques officielles IWC. Prix régional consulté, à reconfirmer."},
-{id:5,brand:"Breitling",name:"Navitimer B01 Chronograph 43",reference:"AB0138211B1A1",category:"Sport",price:9850,priceLabel:"9 850 € · prix régional consulté",orderable:true,image:"https://www.rueschenbeck.de/media/b1/4a/50/1759411954/w8VZk0JPcVQ17uvECylhMP2D44uOprZHuETfTvf1.jpg?ts=1759411954",gallery:["https://www.rueschenbeck.de/media/b1/4a/50/1759411954/w8VZk0JPcVQ17uvECylhMP2D44uOprZHuETfTvf1.jpg?ts=1759411954","https://www.clemvercammen.be/Repository/AA-BENJI/Breitling-Omega-aanvul/257355_01_Breitling_Navitimer_B01_Chronograph_43_AB0138211B1A1_Juwelier_Clem_Vercammen_1_1.jpg"],source:"https://www.breitling.com/re-en/watches/navitimer/navitimer-b01-chronograph-43-my22/AB0138211B1A1/",year:"La Navitimer apparaît en 1952.",history:"Montre d'aviation emblématique avec règle à calcul circulaire, chronographe et trois compteurs contrastés.",movement:"Manufacture Breitling 01, automatique",power:"Environ 70 heures",case:"Acier, 43 mm",water:"30 mètres",dial:"Noir",bezel:"Règle à calcul bidirectionnelle",confidence:"Référence AB0138211B1A1 et prix régional recoupés chez des détaillants. À reconfirmer."},
-{id:6,brand:"Longines",name:"Spirit Zulu Time",reference:"L3.812.4.63.6",category:"Classique",price:3400,priceLabel:"≈ 3 400 € · estimation indicative",orderable:false,image:"https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-812-4-63-6-7e1ea6-hero.png?w=1600",gallery:["https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-812-4-63-6-7e1ea6-hero.png?w=1600","https://www.my-watchsite.com/38698-thickbox_default/longines-spirit-zulu-time.jpg"],source:"https://www.longines.com/p/watch-longines-spirit-zulu-time-l3-812-4-63-6",year:"La désignation Zulu Time est liée à l'heure universelle en aviation.",history:"Une GMT de voyage issue de l'héritage aéronautique de Longines, conçue pour lire plusieurs fuseaux horaires.",movement:"Automatique GMT",power:"Environ 72 heures",case:"Acier, 42 mm",water:"10 bar",dial:"Anthracite",bezel:"Céramique",confidence:"Caractéristiques Longines. Prix indicatif non contractuel."},
-{id:7,brand:"Rolex",name:"GMT-Master II",reference:"126710GRNR",category:"Sport",price:11800,priceLabel:"≈ 11 800 € · estimation indicative",orderable:false,image:"https://ad.kapoorwatch.com/content/images/rolexv7/upright/m126710grnr-0003_portrait.jpg",gallery:["https://ad.kapoorwatch.com/content/images/rolexv7/upright/m126710grnr-0003_portrait.jpg","https://api.esquirehk.com/var/site/storage/images/_aliases/img_804_w_only/7/5/0/3/6373057-1-chi-HK/m126710grnr-0003-.jpg"],source:"https://www.rolex.com/watches/gmt-master-ii/m126710grnr-0004",year:"La GMT-Master apparaît en 1955.",history:"Pensée pour les voyageurs, elle affiche deux fuseaux horaires grâce à son aiguille 24 heures et sa lunette bicolore.",movement:"Calibre 3285, automatique GMT",power:"Environ 70 heures",case:"Oystersteel, 40 mm",water:"100 mètres",dial:"Noir",bezel:"Cerachrom gris et noir",confidence:"Visuel correspondant à la famille et variante GRNR. Prix indicatif non contractuel."},
-{id:8,brand:"Rolex",name:"Cosmograph Daytona",reference:"126500LN",category:"Sport",price:15500,priceLabel:"≈ 15 500 € · estimation indicative",orderable:false,image:"https://cdn.thehourglass.com/Watch_assets_webp/upright_watch_assets_portrait/m126500ln-0002.webp",gallery:["https://cdn.thehourglass.com/Watch_assets_webp/upright_watch_assets_portrait/m126500ln-0002.webp","https://www.watchclub.com/upload/watches/originali/watch-club-rolex-cosmograph-daytona-126500ln-latestmodel-ref-126500ln-year-2023-1702406702563-15587-wb.png"],source:"https://www.rolex.com/watches/cosmograph-daytona",year:"La Daytona est lancée en 1963.",history:"Chronographe associé à l'univers de la course automobile, doté d'une échelle tachymétrique et de compteurs dédiés.",movement:"Calibre 4131, automatique chronographe",power:"Environ 72 heures",case:"Oystersteel, 40 mm",water:"100 mètres",dial:"Noir",bezel:"Cerachrom noir avec échelle tachymétrique",confidence:"Référence et caractéristiques de la collection Rolex. Prix indicatif non contractuel."},
-{id:9,brand:"Rolex",name:"Explorer II",reference:"226570",category:"Sport",price:11200,priceLabel:"≈ 11 200 € · estimation indicative",orderable:false,image:"https://cdn2.ethoswatches.com/rolex/pub/media/catalog/product/cache/a68df29a9e2afb500a8d2ce09034894d/m/2/m226570-0001-multiple-1.jpg",gallery:["https://cdn2.ethoswatches.com/rolex/pub/media/catalog/product/cache/a68df29a9e2afb500a8d2ce09034894d/m/2/m226570-0001-multiple-1.jpg","https://watchesbysjx.com/wp-content/uploads/2021/04/rolex-explorer-ii-white-226570-0001-5.jpg"],source:"https://www.rolex.com/watches/explorer-ii",year:"La première Explorer II est présentée en 1971.",history:"Montre robuste conçue pour les environnements exigeants, avec aiguille 24 heures et lunette fixe graduée.",movement:"Calibre 3285, automatique GMT",power:"Environ 70 heures",case:"Oystersteel, 42 mm",water:"100 mètres",dial:"Blanc",bezel:"Acier gradué 24 heures",confidence:"Caractéristiques de la référence Explorer II. Prix indicatif non contractuel."},
-{id:10,brand:"Rolex",name:"Air-King",reference:"126900",category:"Classique",price:8200,priceLabel:"≈ 8 200 € · estimation indicative",orderable:false,image:"https://www.watchclub.com/upload/watches/gallery_big/watch-club-rolex-air-king-air-king-ref-126900-year-2023-1682522102647-15310-wb.png5.jpg",gallery:["https://www.watchclub.com/upload/watches/gallery_big/watch-club-rolex-air-king-air-king-ref-126900-year-2023-1682522102647-15310-wb.png5.jpg","https://res.cloudinary.com/wc-photo/image/upload/c_fill%2Cw_3000%2Ch_2000%2Cg_center/f_auto/q_auto/v1718766566/cms/Reference-Check--Rolex-Air-King-ref.-126900.1.0-market-_da019b0395?_a=BAVAfVDW0"],source:"https://www.rolex.com/watches/air-king",year:"La collection Air-King rend hommage aux pionniers de l'aviation.",history:"Une montre Oyster sportive au cadran noir très lisible, marqué par une combinaison distinctive de chiffres.",movement:"Calibre 3230, automatique",power:"Environ 70 heures",case:"Oystersteel, 40 mm",water:"100 mètres",dial:"Noir",bezel:"Lisse en acier",confidence:"Référence 126900. Prix indicatif non contractuel."},
-{id:11,brand:"Rolex",name:"Sea-Dweller",reference:"126600",category:"Sport",price:14500,priceLabel:"≈ 14 500 € · estimation indicative",orderable:false,image:"https://www.watchclub.com/upload/watches/gallery_big/watch-club-rolex-sea-dweller-126600-50thanniversary-ref-126600-year-2019-1759769111344-16207-2.jpg",gallery:["https://www.watchclub.com/upload/watches/gallery_big/watch-club-rolex-sea-dweller-126600-50thanniversary-ref-126600-year-2019-1759769111344-16207-2.jpg","https://www.watchclub.com/upload/watches/originali/watch-club-rolex-sea-dweller-126600-50thanniversary-ref-126600-year-2033-1683036903089-15320-wb.png"],source:"https://www.rolex.com/watches/sea-dweller",year:"La Sea-Dweller est introduite en 1967.",history:"Une montre de plongée professionnelle dotée d'une valve à hélium et d'une étanchéité conçue pour les grandes profondeurs.",movement:"Calibre 3235, automatique",power:"Environ 70 heures",case:"Oystersteel, 43 mm",water:"1 220 mètres",dial:"Noir",bezel:"Cerachrom noir unidirectionnel",confidence:"Caractéristiques de la famille Sea-Dweller. Prix indicatif non contractuel."},
-{id:12,brand:"Rolex",name:"Yacht-Master 40",reference:"126622",category:"Prestige",price:14500,priceLabel:"≈ 14 500 € · estimation indicative",orderable:false,image:"https://delugs.com/cdn/shop/files/Rolex_-_Yacht-Master_40_-_126622-0001_-_PRO_690x690_crop_center.jpg?v=1713947717",gallery:["https://delugs.com/cdn/shop/files/Rolex_-_Yacht-Master_40_-_126622-0001_-_PRO_690x690_crop_center.jpg?v=1713947717","https://wristaficionado.com/cdn/shop/files/rolex-yacht-master-40-126622-stainless-steel-blue-dial-2022-rolex-1206409315.jpg?v=1763486385&width=2160","https://watchesofwales.co.uk/cdn/shop/files/Untitled-1Artboard1copy_d76af55d-48b9-4416-99e6-e03dada8bbbf_800x.jpg?v=1685629331"],source:"https://www.rolex.com/watches/yacht-master",year:"La collection Yacht-Master est lancée en 1992.",history:"Une montre nautique raffinée associant une lunette tournante graduée à un boîtier Oyster et à un cadran ardoise.",movement:"Calibre 3235, automatique",power:"Environ 70 heures",case:"Oystersteel et platine, 40 mm",water:"100 mètres",dial:"Ardoise",bezel:"Lunette tournante en platine",confidence:"Référence 126622. Prix indicatif non contractuel."},
-{id:13,brand:"Rolex",name:"Datejust 41",reference:"126334",category:"Classique",price:12200,priceLabel:"≈ 12 200 € · estimation indicative",orderable:false,image:"https://sands-uae.com/cdn/shop/files/rolex-datejust-41-126334-0001-blue-index-dial-oyster-bracelet.webp?v=1752144454&width=3840",gallery:["https://sands-uae.com/cdn/shop/files/rolex-datejust-41-126334-0001-blue-index-dial-oyster-bracelet.webp?v=1752144454&width=3840","https://empireluxury.vn/wp-content/uploads/2022/04/dong-ho-rolex-datejust-41-126334-0001-mat-so-xanh-sang-day-deo-oyster-5.jpg"],source:"https://www.rolex.com/watches/datejust",year:"La Datejust est présentée en 1945.",history:"Une montre classique à date instantanée, ici avec lunette cannelée, cadran bleu et bracelet Oyster.",movement:"Calibre 3235, automatique",power:"Environ 70 heures",case:"Oystersteel et or blanc, 41 mm",water:"100 mètres",dial:"Bleu",bezel:"Cannelée en or blanc",confidence:"Référence et style de configuration identifiés. Prix indicatif non contractuel."},
-{id:14,brand:"Patek Philippe",name:"Aquanaut",reference:"5168G-001",category:"Prestige",price:49000,priceLabel:"≈ 49 000 € · estimation indicative",orderable:false,image:"https://www.rueschenbeck.de/media/31/57/6f/1759407182/1g0pDuJUzpy132Ptcn8JyXhSJZOOlG6q2hmbkpBx.jpg?ts=1759407182",gallery:["https://www.rueschenbeck.de/media/31/57/6f/1759407182/1g0pDuJUzpy132Ptcn8JyXhSJZOOlG6q2hmbkpBx.jpg?ts=1759407182","https://img.thehourglass.com/tachyon/2023/10/5168G-001_10.jpg?quality=90&w=3840"],source:"https://www.patek.com/en/collection/aquanaut",year:"L'Aquanaut fait ses débuts en 1997.",history:"Une interprétation sportive et contemporaine de Patek Philippe, reconnaissable à son cadran gaufré et à son bracelet composite.",movement:"Calibre automatique avec date",power:"Environ 45 heures",case:"Or gris, 42,2 mm",water:"120 mètres",dial:"Bleu nuit",bezel:"Octogonale arrondie",confidence:"Image et référence 5168G-001. Prix indicatif non contractuel."},
-{id:15,brand:"Patek Philippe",name:"Calatrava",reference:"5227J-001",category:"Classique",price:36000,priceLabel:"≈ 36 000 € · estimation indicative",orderable:false,image:"https://cdn.hodinkee.com/uploads/block/gallery_entry/content_image/2142/5227J_001_img4.jpg",gallery:["https://cdn.hodinkee.com/uploads/block/gallery_entry/content_image/2142/5227J_001_img4.jpg","https://watchmydiamonds.com/wp-content/uploads/2025/01/calatrava_5227j001_yellow_gold_watch__pp0110.jpg"],source:"https://www.patek.com/en/collection/calatrava",year:"La Calatrava est lancée en 1932.",history:"Une montre habillée aux lignes épurées, boîtier rond en or jaune et fond officier articulé.",movement:"Calibre automatique avec date",power:"Environ 45 heures",case:"Or jaune, 39 mm",water:"30 mètres",dial:"Crème",bezel:"Lisse",confidence:"Référence 5227J-001 documentée. Prix indicatif non contractuel."},
-{id:16,brand:"Audemars Piguet",name:"Code 11.59 Selfwinding",reference:"15210BC.OO.A002KB.01",category:"Prestige",price:39000,priceLabel:"≈ 39 000 € · estimation indicative",orderable:false,image:"https://firstclasstimepieces.com/cdn/shop/products/audemars-piguet-code-1159-41mm-15210bc-black-dial-first-class-timepieces-2_1080x.jpg?v=1590044135",source:"https://www.audemarspiguet.com/us/en/watch-collection/code-1159/15210BC.OO.A002KB.01",year:"La collection Code 11.59 est dévoilée en 2019.",history:"Une montre contemporaine caractérisée par son architecture de boîtier complexe, ses cornes ajourées et son cadran raffiné.",movement:"Calibre 4302, automatique",power:"70 heures",case:"Or blanc, 41 mm",water:"30 mètres",dial:"Noir fumé",bezel:"Lisse",confidence:"Référence AP documentée. Prix indicatif non contractuel.",gallery:["https://firstclasstimepieces.com/cdn/shop/products/audemars-piguet-code-1159-41mm-15210bc-black-dial-first-class-timepieces-2_1080x.jpg?v=1590044135"]},
-{id:17,brand:"IWC Schaffhausen",name:"Portugieser Automatic 42",reference:"IW501701",category:"Classique",price:14500,priceLabel:"≈ 14 500 € · estimation indicative",orderable:false,image:"https://ijl.ca/cdn/shop/files/vmtl5f7jhkpnv8taxjha.png?v=1716494762&width=1880",gallery:["https://ijl.ca/cdn/shop/files/vmtl5f7jhkpnv8taxjha.png?v=1716494762&width=1880","https://kennedy.com.au/cdn/shop/files/iwc-portugieser-automatic-42-IW501701-2.jpg?crop=center&height=1200&v=1756359514&width=1200","https://elcronometro.com/wp-content/uploads/2024/10/IWC-Portugieser-Automatico-42-IW501701-4.jpg"],source:"https://www.iwc.com/us-en/watches/portugieser",year:"La lignée Portugieser remonte à 1939.",history:"Une grande montre de précision au cadran ouvert, avec petite seconde et indicateur de réserve de marche.",movement:"Calibre 52011, automatique",power:"168 heures",case:"Acier, 42,4 mm",water:"5 bar",dial:"Argenté",bezel:"Boîtier rond, bracelet cuir",confidence:"Référence IW501701. Prix indicatif non contractuel."},
-{id:18,brand:"Longines",name:"Spirit Zulu Time 39 mm",reference:"L3.802.4.63.6",category:"Classique",price:3200,priceLabel:"≈ 3 200 € · estimation indicative",orderable:false,image:"https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-802-4-63-6-1f3e25-hero.png?w=2560",gallery:["https://api.ecom.longines.com/media/catalog/product/w/a/watch-collection-longines-spirit-zulu-time-l3-802-4-63-6-1f3e25-hero.png?w=2560","https://www.my-watchsite.com/38698-thickbox_default/longines-spirit-zulu-time.jpg"],source:"https://www.longines.com/p/watch-longines-spirit-zulu-time-l3-802-4-63-6",year:"La collection Spirit célèbre l'héritage des pionniers.",history:"Une GMT compacte de 39 mm avec lunette tournante et cadran anthracite, conçue pour les voyageurs.",movement:"Calibre L844.4, automatique GMT",power:"Environ 72 heures",case:"Acier, 39 mm",water:"10 bar",dial:"Anthracite",bezel:"Céramique verte",confidence:"Référence Longines L3.802.4.63.6. Prix indicatif non contractuel."},
-{id:19,brand:"Longines",name:"HydroConquest GMT",reference:"L3.890.4.56.6",category:"Sport",price:3000,priceLabel:"≈ 3 000 € · estimation indicative",orderable:false,image:"https://amighini.it/65043-large_default/orologio-da-uomo-longines-hydroconquest-gmt.jpg",gallery:["https://amighini.it/65043-large_default/orologio-da-uomo-longines-hydroconquest-gmt.jpg","https://img.watchcrunch.com/6fq68HzN3AX18hah1WXohvSamSoYxXX4pG_vYtNqiHg/w%3A330/h%3A387/rt%3Afit/g%3Ace%3A0%3A0/dpr%3A3/aW1nOi8vMjAyNi8wMS8xMS9iY2YwOThhZC04NzQ0LTQzYzctYTE5OC04ODg0NGJkMDRjZTAuanBn.jpg"],source:"https://www.longines.com/watches/conquest/hydroconquest",year:"La ligne HydroConquest est dédiée aux sports nautiques.",history:"Une montre de plongée sportive associant lunette céramique, étanchéité élevée et lecture d'un second fuseau.",movement:"Automatique GMT",power:"Environ 72 heures",case:"Acier, 43 mm",water:"300 mètres",dial:"Noir",bezel:"Céramique unidirectionnelle",confidence:"Visuel HydroConquest GMT. Référence et disponibilité à confirmer auprès de Longines. Prix indicatif."},
-{id:20,brand:"Omega",name:"Speedmaster Moonwatch Professional",reference:"310.30.42.50.01.002",category:"Sport",price:7800,priceLabel:"≈ 7 800 € · estimation indicative",orderable:false,image:"https://www.hughrice.co.uk/media/catalog/product/cache/f8158826193ba5faa8b862a9bd1eb9e9/0/0/00-40128.jpg",gallery:["https://www.hughrice.co.uk/media/catalog/product/cache/f8158826193ba5faa8b862a9bd1eb9e9/0/0/00-40128.jpg","https://kurz1948.ch/media/catalog/product/cache/dc39c6296bd7824015a0b1297a2841fa/3/1/310.30.42.50.01.002_01.png"],source:"https://www.omegawatches.com/watches/speedmaster/moonwatch",year:"La Speedmaster est lancée en 1957.",history:"Le chronographe devenu célèbre lors des missions lunaires, avec échelle tachymétrique et mouvement manuel.",movement:"Calibre 3861, remontage manuel",power:"50 heures",case:"Acier, 42 mm",water:"50 mètres",dial:"Noir",bezel:"Aluminium noir tachymétrique",confidence:"Référence 310.30.42.50.01.002 documentée. Prix indicatif non contractuel."},
-{id:21,brand:"Omega",name:"Seamaster Diver 300M",reference:"210.30.42.20.03.001",category:"Sport",price:6500,priceLabel:"≈ 6 500 € · estimation indicative",orderable:false,image:"https://adm-horloger.com/cdn/shop/products/omega-seamaster-diver-300m-21030422003001-l_1000x.png?v=1662111109",gallery:["https://adm-horloger.com/cdn/shop/products/omega-seamaster-diver-300m-21030422003001-l_1000x.png?v=1662111109","https://www.hanak-brno.cz/user/categories/orig/seamaster_diver_300_result.jpg"],source:"https://www.omegawatches.com/watches/seamaster",year:"La Seamaster apparaît en 1948.",history:"Une montre de plongée contemporaine au cadran bleu décoré de vagues et à la lunette de plongée en céramique.",movement:"Calibre 8800, automatique Co-Axial",power:"55 heures",case:"Acier, 42 mm",water:"300 mètres",dial:"Bleu",bezel:"Céramique bleue",confidence:"Référence et caractéristiques de la famille Diver 300M. Prix indicatif non contractuel."},
-{id:22,brand:"Cartier",name:"Tank Must Large",reference:"WSTA0136",category:"Classique",price:3900,priceLabel:"≈ 3 900 € · estimation indicative",orderable:false,image:"https://tiedex.co.uk/cdn/shop/files/17311716_1.jpg?v=1759930006&width=1080",gallery:["https://tiedex.co.uk/cdn/shop/files/17311716_1.jpg?v=1759930006&width=1080","https://cartiermx.vtexassets.com/arquivos/ids/229770/WSTA0136_4.jpg?v=639038468291600000"],source:"https://www.cartier.com/en-us/watches/collections/tank/tank-must-watch.html",year:"La Tank originale est créée en 1917.",history:"Un dessin rectangulaire emblématique inspiré des lignes des chars, avec chiffres romains et aiguilles bleuies.",movement:"Quartz haute autonomie",power:"Pile longue durée",case:"Acier, 33,7 × 25,5 mm",water:"30 mètres",dial:"Argenté",bezel:"Boîtier rectangulaire",confidence:"Référence WSTA0136. Prix indicatif non contractuel."},
-{id:23,brand:"Cartier",name:"Santos de Cartier Medium",reference:"WSSA0029",category:"Prestige",price:7500,priceLabel:"≈ 7 500 € · estimation indicative",orderable:false,image:"https://assets.voila.id/voila/images/product/cartier/2product-WSSA0029-Xms-2024-01-08T0950500700.jpeg",gallery:["https://assets.voila.id/voila/images/product/cartier/2product-WSSA0029-Xms-2024-01-08T0950500700.jpeg","https://www.watchconnect.com.au/wordpress/wp-content/uploads/20250204_135108.jpg"],source:"https://www.cartier.com/en-us/watches/collections/santos-de-cartier.html",year:"La Santos est créée en 1904.",history:"Une des premières montres-bracelets conçues pour l'aviation, reconnaissable à ses vis apparentes et à son cadran carré.",movement:"Automatique",power:"Environ 40 heures",case:"Acier, 35,1 mm",water:"100 mètres",dial:"Argenté opalin",bezel:"Carrée à vis apparentes",confidence:"Référence WSSA0029. Prix indicatif non contractuel."},
-{id:24,brand:"Jaeger-LeCoultre",name:"Reverso Classic Monoface",reference:"Q2602540",category:"Classique",price:7200,priceLabel:"≈ 7 200 € · estimation indicative",orderable:false,image:"https://jaeger-lecoultre.rokka.io/product-card-2/o-dpr-2/013fb21261008c01547d9d2145a16ca303f73529.jpg",gallery:["https://jaeger-lecoultre.rokka.io/product-card-2/o-dpr-2/013fb21261008c01547d9d2145a16ca303f73529.jpg","https://genevawatchco.com/cdn/shop/files/download-image_eb6774f5-5484-4230-b296-dd185d638bda.jpg?v=1743719714&width=2048"],source:"https://www.jaeger-lecoultre.com/us-en/watches/reverso",year:"La Reverso est créée en 1931.",history:"Son boîtier réversible protège le cadran et incarne le style Art déco de la manufacture.",movement:"Mécanique à remontage manuel",power:"Environ 42 heures",case:"Acier, rectangulaire",water:"3 bar",dial:"Argenté guilloché",bezel:"Boîtier réversible",confidence:"Image issue de la collection Reverso Classic. Prix indicatif non contractuel."},
-{id:25,brand:"Tudor",name:"Black Bay 58",reference:"M79030B-0001",category:"Sport",price:4300,priceLabel:"≈ 4 300 € · estimation indicative",orderable:false,image:"https://img.thehourglass.com/tachyon/2024/01/M79030B-0001-tudor_watch_carousel_3_4-10-2023.jpg?quality=90&w=3840",gallery:["https://img.thehourglass.com/tachyon/2024/01/M79030B-0001-tudor_watch_carousel_3_4-10-2023.jpg?quality=90&w=3840","https://piazo.jp/image/blogimage/202007/0/TUDOR-BLACK-BAY-FIFTY-EIGHT-NAVY-BLUE-79030B.jpg"],source:"https://www.tudorwatch.com/en/watches/black-bay-58",year:"La Black Bay s'inspire de l'héritage de plongée Tudor.",history:"Une plongeuse néo-vintage aux proportions contenues, cadran bleu et aiguilles Snowflake caractéristiques.",movement:"Calibre MT5402, automatique",power:"Environ 70 heures",case:"Acier, 39 mm",water:"200 mètres",dial:"Bleu",bezel:"Aluminium bleu unidirectionnel",confidence:"Référence M79030B-0001. Prix indicatif non contractuel."},
-{id:26,brand:"Rolex",name:"GMT-Master II « Sprite »",reference:"126720VTNR",category:"Prestige",price:null,priceLabel:"Sur demande · estimation selon marché",orderable:false,image:"https://d1geppxuygvllu.cloudfront.net/watch/watchimages/green-black-2.webp_240518T054857-56b8",gallery:["https://d1geppxuygvllu.cloudfront.net/watch/watchimages/green-black-2.webp_240518T054857-56b8"],source:"https://www.rolex.com/watches/gmt-master-ii/m126720vtnr-0001",year:"GMT-Master II, génération actuelle.",history:"La très recherchée Sprite se distingue par sa lunette Cerachrom verte et noire et sa couronne placée à gauche, pensée pour être portée au poignet droit.",movement:"Calibre Rolex 3285, automatique GMT",power:"Environ 70 heures",case:"Oystersteel, 40 mm",water:"100 mètres",dial:"Noir",bezel:"Cerachrom vert et noir, lunette 24 heures",confidence:"Référence et caractéristiques vérifiées sur la fiche officielle Rolex. Prix variable selon disponibilité et marché secondaire."},
-{id:27,brand:"Rolex",name:"GMT-Master II « Pepsi »",reference:"126710BLRO",category:"Prestige",price:null,priceLabel:"Sur demande · marché collectionneur",orderable:false,image:"https://sothebys-md.brightspotcdn.com/54/0c/f8669ad246eb9f1ee7c32afaf529/ge2034-bddsd-1.jpg",gallery:["https://sothebys-md.brightspotcdn.com/54/0c/f8669ad246eb9f1ee7c32afaf529/ge2034-bddsd-1.jpg"],source:"https://www.rolex.com/watches/gmt-master-ii",year:"La GMT-Master est née pour les voyageurs et les pilotes.",history:"La Pepsi doit son surnom à sa lunette bicolore rouge et bleue. Cette configuration Oystersteel de 40 mm est très recherchée par les collectionneurs.",movement:"Calibre Rolex 3285, automatique GMT",power:"Environ 70 heures",case:"Oystersteel, 40 mm",water:"100 mètres",dial:"Noir",bezel:"Cerachrom rouge et bleu, lunette 24 heures",confidence:"Référence 126710BLRO documentée. La disponibilité et les prix de collection varient fortement."},
-{id:28,brand:"Patek Philippe",name:"Grandmaster Chime",reference:"6300G-010",category:"Haute horlogerie",price:null,priceLabel:"Prix sur demande · très grande complication",orderable:false,image:"https://hodinkee-production.s3.amazonaws.com/uploads/images/1458166077076-trp4vrg97hd-0f41df5c55e2aa1d503c206b86ef2441/Patek6300G-15.jpg",gallery:["https://hodinkee-production.s3.amazonaws.com/uploads/images/1458166077076-trp4vrg97hd-0f41df5c55e2aa1d503c206b86ef2441/Patek6300G-15.jpg"],source:"https://www.patek.com/en/collection/grand-complications",year:"Une pièce majeure de la collection Grand Complications.",history:"Montre réversible à grande complication, réunissant plusieurs fonctions de sonnerie et un calendrier perpétuel. Une pièce d'exception destinée aux collectionneurs avertis.",movement:"Calibre 300 GS AL 36-750 QIS FUS IRM, remontage manuel",power:"Réserve de marche avec indicateur",case:"Or gris, 47,7 mm environ",water:"Non destinée à la plongée",dial:"Deux cadrans réversibles",bezel:"Grande sonnerie, petite sonnerie, répétition minutes et calendrier perpétuel",confidence:"Fiche de collection à consulter auprès de Patek Philippe. Prix non affiché : sur demande."},
-{id:29,brand:"Richard Mille",name:"RM 11-03 McLaren",reference:"RM 11-03",category:"Haute horlogerie",price:null,priceLabel:"Prix sur demande · édition de collection",orderable:false,image:"https://swisstime.co/images/products/p2989_i9681_richard-mille-rm-11-03-mclaren-carbon-titanium-automatic-flyback-chronograph-self-winding-cal--rma.png",gallery:["https://swisstime.co/images/products/p2989_i9681_richard-mille-rm-11-03-mclaren-carbon-titanium-automatic-flyback-chronograph-self-winding-cal--rma.png"],source:"https://www.richardmille.com/",year:"Édition développée dans le cadre du partenariat Richard Mille × McLaren.",history:"Chronographe flyback spectaculaire associant boîtier technique en carbone et titane, détails orange inspirés de McLaren et architecture squelettée.",movement:"Calibre automatique RMAC3, chronographe flyback",power:"Environ 55 heures",case:"Carbone et titane, forme tonneau",water:"50 mètres",dial:"Squeletté",bezel:"Architecture technique avec poussoirs inspirés de McLaren",confidence:"Visuel et description de la référence RM 11-03 McLaren. Prix et disponibilité uniquement sur demande."},
-{id:30,brand:"Jacob & Co.",name:"Astronomia Tourbillon",reference:"AT100.40.AC.SD.A",category:"Haute horlogerie",price:null,priceLabel:"Prix sur demande · série limitée",orderable:false,image:"https://cdn.thewatchpages.com/app/uploads/2020/03/13214504/jacob-co-astronomia-tourbillon-at10040acsda.jpg",gallery:["https://cdn.thewatchpages.com/app/uploads/2020/03/13214504/jacob-co-astronomia-tourbillon-at10040acsda.jpg"],source:"https://jacobandco.com/",year:"Une création emblématique de la collection Astronomia.",history:"Une mise en scène mécanique tridimensionnelle sous un vaste verre saphir, avec tourbillon et éléments orbitaux en rotation. Une pièce spectaculaire de haute horlogerie.",movement:"Calibre mécanique manuel JCAM10",power:"Environ 60 heures",case:"Or rose, environ 50 mm",water:"30 mètres",dial:"Architecture tridimensionnelle ouverte",bezel:"Tourbillon et affichages orbitaux",confidence:"Référence et caractéristiques issues d'une fiche spécialisée. Confirmer la variante exacte auprès de Jacob & Co."}
-];
-const dbConfig=window.TIME_LUX_DB||{};
-const dbReady=!!(dbConfig.url&&dbConfig.anonKey&&!dbConfig.url.includes("YOUR_PROJECT_ID")&&!dbConfig.anonKey.includes("YOUR_SUPABASE"));
-let turnstileToken="",turnstileWidgetId=null;
-function loadCart(){
- try{
-  const raw=JSON.parse(localStorage.getItem("timelux-cart-v2")||"[]");
-  if(!Array.isArray(raw))return [];
-  const clean=[];
-  for(const entry of raw){
-   if(!entry||!Number.isSafeInteger(entry.id)||!Number.isSafeInteger(entry.qty))continue;
-   const product=products.find(p=>p.id===entry.id&&p.orderable===true&&Number.isFinite(p.price)&&p.price>0);
-   if(!product||entry.qty<1||entry.qty>5)continue;
-   const existing=clean.find(item=>item.id===entry.id);
-   if(existing)existing.qty=Math.min(5,existing.qty+entry.qty);
-   else clean.push({id:entry.id,qty:entry.qty});
+// TIME LUX V2 — Flagship Geneva Atelier Engine
+// Zero innerHTML / insertAdjacentHTML: every node uses createElement, append, replaceChildren, and textContent.
+
+const products = window.TIME_LUX_PRODUCTS || [];
+const studioShowcase = window.TIME_LUX_STUDIO || { frames: [] };
+const I18N = window.TIME_LUX_I18N || {};
+const AI = window.TIME_LUX_AI || { recommend: () => [] };
+const dbConfig = window.TIME_LUX_DB || {};
+const dbReady = !!(dbConfig.url && dbConfig.anonKey && !dbConfig.url.includes("YOUR_PROJECT_ID") && !dbConfig.anonKey.includes("YOUR_SUPABASE"));
+const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAGE_SIZE = 12;
+
+// Safe URL sanitizer (external HTTPS or strict local assets/)
+function safeUrl(value, allowLocalAsset = false) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  const t = value.trim();
+  if (allowLocalAsset && /^assets\/[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp|avif|svg)$/i.test(t) && !t.includes("..")) return t;
+  try {
+    const u = new URL(t);
+    return u.protocol === "https:" ? u.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function loadStore(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+}
+function saveStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+function loadLang() {
+  try {
+    const v = localStorage.getItem("timelux-lang");
+    return v === "en" || v === "fr" ? v : "fr";
+  } catch { return "fr"; }
+}
+
+function loadCart() {
+  const raw = loadStore("timelux-cart-v3", []);
+  if (!Array.isArray(raw)) return [];
+  const clean = [];
+  for (const e of raw) {
+    if (!e || !Number.isSafeInteger(e.id) || !Number.isSafeInteger(e.qty)) continue;
+    if (!products.some(p => p.id === e.id)) continue;
+    if (e.qty < 1 || e.qty > 5) continue;
+    const ex = clean.find(x => x.id === e.id);
+    if (ex) ex.qty = Math.min(5, ex.qty + e.qty);
+    else clean.push({ id: e.id, qty: e.qty });
   }
   return clean;
- }catch{return [];}
 }
-let cart=loadCart(),active="Tous",activeBrand="Toutes",sortMode="featured",currentPage=1;
-const PAGE_SIZE=12;
-const euro=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
-// DOM references, looked up once.
-const $=selector=>document.querySelector(selector);
-const ui={grid:$("#product-grid"),pagination:$("#pagination"),count:$("#catalogue-count"),search:$("#search-input"),brand:$("#brand-filter"),cartCount:$("#cart-count"),cartTotal:$("#cart-total"),cartItems:$("#cart-items"),modal:$("#product-modal")};
-// Builds DOM elements: every string is inserted as text, never parsed as HTML.
-function el(tag,attrs={},...children){
- const node=document.createElement(tag);
- for(const [name,value] of Object.entries(attrs)){
-  if(value===false||value===null||value===undefined)continue;
-  node.setAttribute(name,value===true?"":String(value));
- }
- node.append(...children.filter(child=>child!==null&&child!==undefined&&child!==false));
- return node;
+
+function loadIdSet(key, maxLen = 60) {
+  const raw = loadStore(key, []);
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter(id => Number.isSafeInteger(id) && products.some(p => p.id === id)))].slice(0, maxLen);
 }
-function productCard(p){
- const fallback=()=>el("div",{class:"reference-art image-unavailable"},
-  el("span",{},"TIME LUX · "+p.brand.toUpperCase()),
-  el("b",{},p.name),
-  el("small",{},"RÉF. "+p.reference),
-  el("em",{},"PHOTO INDISPONIBLE · CONSULTER LA FICHE OFFICIELLE"));
- let visual=p.image
-  ?el("img",{loading:"lazy",src:p.image,alt:"Photo de "+p.brand+" "+p.name})
-  :fallback();
- if(visual.tagName==="IMG")visual.addEventListener("error",()=>visual.replaceWith(fallback()),{once:true});
- return el("article",{class:"product-card"},
-  el("button",{class:"product-open","data-detail":p.id,"aria-label":"Voir les détails de "+p.brand+" "+p.name},
-   el("div",{class:"product-image"},visual,el("span",{class:"tag"},p.brand)),
-   el("div",{class:"product-info"},
-    el("div",{class:"product-meta"},p.category+" · Réf. "+p.reference),
-    el("h3",{},p.name),
-    el("div",{class:"product-desc"},[p.movement,p.power?"Réserve : "+p.power:"",p.water?"Étanchéité : "+p.water:""].filter(Boolean).join(" · ")),
-    el("div",{class:"product-bottom"},el("span",{class:"price"},p.priceLabel|| (p.price===null?p.priceLabel:euro(p.price))),el("span",{class:"detail-link"},"DÉTAILS ↗")))));
+
+let lang = loadLang();
+let cart = loadCart();
+let favorites = loadIdSet("timelux-favs-v2", 60);
+let compareIds = loadIdSet("timelux-compare-v2", 3);
+let activeCategory = "Tous";
+let activeBrand = "Toutes";
+let activeAvail = "all";
+let sortMode = "featured";
+let viewMode = "grid";
+let currentPage = 1;
+let activeStudioIdx = 0;
+let activeDetailProduct = null;
+let activeAtelierViews = [];
+let activeAtelierIdx = 0;
+let activeIsStudio = false;
+let heroSlideIdx = 0;
+let heroTimer = 0;
+let turnstileToken = "";
+let turnstileWidgetId = null;
+
+const HERO_SLIDES = [
+  { type: "studio", src: "assets/hero-watch.jpg", name: "TIME LUX Concept Octogonal", sub: "Studio 10/10" },
+  { type: "product", id: 1 },
+  { type: "product", id: 3 },
+  { type: "product", id: 2 },
+  { type: "product", id: 29 },
+  { type: "product", id: 30 }
+];
+
+const TIMELINE_DATA = [
+  { year: "1904", id: 23 },
+  { year: "1917", id: 22 },
+  { year: "1931", id: 24 },
+  { year: "1932", id: 15 },
+  { year: "1945", id: 13 },
+  { year: "1952", id: 5 },
+  { year: "1953", id: 1 },
+  { year: "1953", id: 53 },
+  { year: "1957", id: 20 },
+  { year: "1972", id: 3 },
+  { year: "1976", id: 2 },
+  { year: "1994", id: 46 },
+  { year: "2018", id: 29 },
+  { year: "2020+", id: 34 }
+];
+
+const $ = s => document.querySelector(s);
+const ui = {
+  header: $("#site-header"),
+  nav: $("#main-nav"),
+  progress: $("#scroll-progress"),
+  preloader: $("#preloader"),
+  grid: $("#product-grid"),
+  pagination: $("#pagination"),
+  count: $("#catalogue-count"),
+  search: $("#search-input"),
+  brand: $("#brand-filter"),
+  avail: $("#availability-filter"),
+  sort: $("#sort-filter"),
+  cartCount: $("#cart-count"),
+  favCount: $("#fav-count"),
+  cartItems: $("#cart-items"),
+  cartTotal: $("#cart-total"),
+  cartVerifiedRow: $("#cart-verified-row"),
+  cartVerifiedTotal: $("#cart-verified-total"),
+  cartQuoteRow: $("#cart-quote-row"),
+  cartQuoteTotal: $("#cart-quote-total"),
+  checkoutVerifiedBtn: $("#checkout-verified-btn"),
+  checkoutQuoteBtn: $("#checkout-quote-btn"),
+  modal: $("#product-modal"),
+  drawer: $("#cart-drawer"),
+  overlay: $("#overlay"),
+  checkoutModal: $("#checkout-modal"),
+  conciergeModal: $("#concierge-modal"),
+  compareBar: $("#compare-bar"),
+  compareModal: $("#compare-modal"),
+  toasts: $("#toast-region")
+};
+
+const dict = () => I18N[lang] || I18N.fr;
+const loc = v => (v && typeof v === "object" ? (v[lang] || v.fr || v.en || "") : (v || ""));
+const euro = n => new Intl.NumberFormat(lang === "en" ? "en-IE" : "fr-FR", {
+  style: "currency", currency: "EUR", maximumFractionDigits: n % 1 === 0 ? 0 : 2
+}).format(n);
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v === null || v === undefined) continue;
+    node.setAttribute(k, v === true ? "" : String(v));
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+  return node;
 }
-function renderProducts(){
- const q=(ui.search?.value||"").trim().toLowerCase();
- const list=products.filter(p=>(active==="Tous"||p.category===active||(active==="Classiques"&&p.category==="Classique"))&&(activeBrand==="Toutes"||p.brand===activeBrand)&&(`${p.name} ${p.brand} ${p.category} ${p.reference}`).toLowerCase().includes(q));
- if(sortMode==="price-asc")list.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
- if(sortMode==="price-desc")list.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
- if(sortMode==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"fr"));
- const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));currentPage=Math.min(currentPage,pages);
- const shown=list.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
- ui.count.textContent=list.length+" référence"+(list.length>1?"s":"")+" · page "+currentPage+" / "+pages;
- ui.grid.replaceChildren(...(shown.length?shown.map(productCard):[el("p",{class:"empty"},"Aucune montre ne correspond à votre recherche.")]));
- ui.pagination.replaceChildren(...(pages>1?[
-  el("button",{"data-page":currentPage-1,disabled:currentPage===1},"← Précédent"),
-  el("span",{},"Page "+currentPage+" sur "+pages),
-  el("button",{"data-page":currentPage+1,disabled:currentPage===pages},"Suivant →")
- ]:[]));
+
+function imgEl(src, alt, attrs = {}) {
+  const url = safeUrl(src, true);
+  const node = el("img", { src: url, alt: alt || "", referrerpolicy: "no-referrer", decoding: "async", ...attrs });
+  return node;
 }
-function populateBrandFilter(){
- const brands=[...new Set(products.map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,"fr"));
- ui.brand.replaceChildren(el("option",{value:"Toutes"},"Toutes les maisons"),...brands.map(b=>el("option",{value:b},b)));
+
+function formatPrice(p) {
+  const t = dict().collection;
+  if (p.price === null || !Number.isFinite(p.price)) {
+    return p.priceType === "complication" ? `${t.priceOnRequest} · ${t.priceComplicationSuffix}` : t.priceOnRequest;
+  }
+  return p.priceType === "verified" ? `${euro(p.price)} · ${t.priceVerifiedSuffix}` : `≈ ${euro(p.price)} · ${t.priceEstimateSuffix}`;
 }
-let activeGallery=[],activeGalleryIndex=0;
-function renderDetailGallery(){
- const root=ui.modal.querySelector("#detail-image");
- const src=activeGallery[activeGalleryIndex];
- const image=el("img",{class:"detail-main-image",src,alt:"Vue "+(activeGalleryIndex+1)+" de la montre",loading:"eager"});
- image.addEventListener("error",()=>{
-  const failed=activeGallery[activeGalleryIndex];
-  activeGallery=activeGallery.filter(url=>url!==failed);
-  if(activeGallery.length){activeGalleryIndex=Math.min(activeGalleryIndex,activeGallery.length-1);renderDetailGallery();}
-  else root.replaceChildren(el("div",{class:"reference-art image-unavailable detail-image-unavailable"},
-   el("span",{},"TIME LUX · "+(products.find(p=>p.gallery?.includes(failed)||p.image===failed)?.brand||"ARCHIVE").toUpperCase()),
-   el("b",{},"Photo indisponible"),
-   el("small",{},"La fiche officielle de la manufacture reste accessible ci-contre.")));
- },{once:true});
- const controls=el("div",{class:"gallery-controls"},
-  el("button",{type:"button","data-gallery":"prev",disabled:activeGallery.length<2,"aria-label":"Image précédente"},"‹"),
-  el("span",{class:"gallery-counter"},(activeGalleryIndex+1)+" / "+activeGallery.length),
-  el("button",{type:"button","data-gallery":"next",disabled:activeGallery.length<2,"aria-label":"Image suivante"},"›"));
- const thumbs=el("div",{class:"gallery-thumbs"},...activeGallery.map((url,i)=>{
-  const thumb=el("img",{src:url,alt:"Miniature "+(i+1),loading:"lazy"});
-  thumb.addEventListener("error",()=>thumb.closest("button")?.remove(),{once:true});
-  return el("button",{type:"button",class:"gallery-thumb"+(i===activeGalleryIndex?" active":""),"data-gallery-index":i,"aria-label":"Afficher la photo "+(i+1)},thumb);
- }));
- const stage=el("div",{class:"gallery-stage"},image,controls);
- let touchStartX=0;
- stage.addEventListener("touchstart",event=>{touchStartX=event.changedTouches[0]?.screenX||0;},{passive:true});
- stage.addEventListener("touchend",event=>{const endX=event.changedTouches[0]?.screenX||0;const delta=endX-touchStartX;if(Math.abs(delta)>45&&activeGallery.length>1){activeGalleryIndex=(activeGalleryIndex+(delta<0?1:-1)+activeGallery.length)%activeGallery.length;renderDetailGallery();}},{passive:true});
- root.replaceChildren(stage,thumbs);
+
+function showToast(msg) {
+  const node = el("div", { class: "toast" }, msg);
+  ui.toasts.append(node);
+  setTimeout(() => node.remove(), 3000);
 }
-function openDetails(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- const modal=ui.modal;
- const set=(selector,text)=>{modal.querySelector(selector).textContent=text};
- set("#detail-brand",p.brand);set("#detail-name",p.name);set("#detail-ref","Référence "+p.reference);
- set("#detail-price",p.priceLabel);set("#detail-history",p.history);set("#detail-year",p.year);set("#detail-confidence",p.confidence);
- const specs=[["Mouvement",p.movement],["Réserve de marche",p.power],["Boîtier",p.case],["Étanchéité",p.water],["Cadran",p.dial],["Lunette / détails",p.bezel]];
- modal.querySelector("#detail-specs").replaceChildren(...specs.map(([k,v])=>el("div",{class:"spec-row"},el("span",{},k),el("b",{},v))));
- activeGallery=[...new Set((p.gallery?.length?p.gallery:[p.image]).filter(Boolean))];activeGalleryIndex=0;
- if(activeGallery.length)renderDetailGallery();
- else modal.querySelector("#detail-image").textContent="Consultez la galerie officielle de la manufacture.";
- const add=modal.querySelector("#detail-add");add.hidden=p.orderable!==true;add.dataset.add=String(p.id);
- modal.querySelector("#detail-source").href=p.source;
- modal.classList.add("show");
+
+function getByPath(obj, path) {
+  return path.split(".").reduce((acc, k) => (acc ? acc[k] : undefined), obj);
 }
-function save(){try{localStorage.setItem("timelux-cart-v2",JSON.stringify(cart))}catch{}renderCart()}
-function cartLine(x){
- const p=products.find(z=>z.id===x.id);if(!p)return null;
- return el("div",{class:"cart-line"},
-  el("div",{},
-   el("h4",{},p.brand+" · "+p.name),
-   el("small",{},euro(p.price)),
-   el("div",{class:"qty"},el("button",{"data-qty":p.id,"data-delta":-1},"−"),String(x.qty),el("button",{"data-qty":p.id,"data-delta":1},"+"))),
-  el("b",{},euro(p.price*x.qty)));
+
+// Build 10 interactive inspection views for EVERY SINGLE WATCH (real photos + optical macro/light/blueprint/calibre studies)
+function buildAtelierViews(p) {
+  const t = dict().atelier;
+  const realUrls = [...new Set((p.gallery?.length ? p.gallery : [p.image]).map(u => safeUrl(u, true)).filter(Boolean))];
+  const baseUrl = realUrls[0] || "";
+  const views = realUrls.map((src, i) => ({
+    src,
+    label: realUrls.length > 1 ? `${t.modes.real} ${i + 1}` : t.modes.real,
+    badge: t.badgeReal,
+    modeClass: "",
+    type: "real"
+  }));
+  const presets = [
+    { key: "dialMacro", badge: t.badgeZoom, modeClass: "mode-dial-macro", type: "zoom" },
+    { key: "crownStudy", badge: t.badgeZoom, modeClass: "mode-crown-study", type: "zoom" },
+    { key: "lugsDetail", badge: t.badgeZoom, modeClass: "mode-lugs-detail", type: "zoom" },
+    { key: "lowerDetail", badge: t.badgeZoom, modeClass: "mode-lower-detail", type: "zoom" },
+    { key: "lume", badge: t.badgeLight, modeClass: "mode-lume dark-bg", type: "light" },
+    { key: "museum", badge: t.badgeLight, modeClass: "mode-museum dark-bg", type: "light" },
+    { key: "mono", badge: t.badgeLight, modeClass: "mode-mono dark-bg", type: "light" },
+    { key: "blueprint", badge: t.badgeBlueprint, modeClass: "mode-blueprint dark-bg", type: "blueprint" },
+    { key: "calibre", badge: t.badgeCalibre, modeClass: "mode-calibre dark-bg", type: "calibre" }
+  ];
+  for (const pr of presets) {
+    if (views.length >= 10) break;
+    views.push({
+      src: baseUrl,
+      label: t.modes[pr.key],
+      badge: pr.badge,
+      modeClass: pr.modeClass,
+      type: pr.type
+    });
+  }
+  return views.slice(0, 10);
 }
-function renderCart(){
- const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.qty*(products.find(p=>p.id===x.id)?.price||0),0);
- ui.cartCount.textContent=count;
- ui.cartTotal.textContent=euro(total);
- const lines=cart.map(cartLine).filter(Boolean);
- ui.cartItems.replaceChildren(...(lines.length?lines:[el("div",{class:"empty"},"Votre panier est encore vide.")]));
+
+function buildBalanceWheelSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 160 160");
+  const add = (tag, attrs) => {
+    const n = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
+    svg.appendChild(n);
+  };
+  add("circle", { cx: 80, cy: 80, r: 66, fill: "none", stroke: "#c9a96e", "stroke-width": 2 });
+  add("circle", { cx: 80, cy: 80, r: 50, fill: "none", stroke: "#ead8b0", "stroke-width": 1.2, "stroke-dasharray": "6 6" });
+  add("line", { x1: 80, y1: 14, x2: 80, y2: 146, stroke: "#c9a96e", "stroke-width": 2 });
+  add("line", { x1: 14, y1: 80, x2: 146, y2: 80, stroke: "#c9a96e", "stroke-width": 2 });
+  add("circle", { cx: 80, cy: 80, r: 22, fill: "none", stroke: "#ead8b0", "stroke-width": 1 });
+  add("circle", { cx: 80, cy: 80, r: 7, fill: "#b0283d", stroke: "#ead8b0", "stroke-width": 1.5 });
+  return svg;
 }
-document.addEventListener("click",e=>{
- const gallery=e.target.closest("[data-gallery]");
- if(gallery&&activeGallery.length>1){activeGalleryIndex=(activeGalleryIndex+(gallery.dataset.gallery==="next"?1:-1)+activeGallery.length)%activeGallery.length;renderDetailGallery();return;}
- const thumb=e.target.closest("[data-gallery-index]");
- if(thumb){activeGalleryIndex=Number(thumb.dataset.galleryIndex);renderDetailGallery();return;}
- const detail=e.target.closest("[data-detail]");if(detail){openDetails(+detail.dataset.detail);return;}
- const add=e.target.closest("[data-add]");if(add){const id=+add.dataset.add,p=products.find(x=>x.id===id);if(!p||p.orderable!==true||!Number.isFinite(p.price)||p.price<=0)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5)return;item.qty+=1}else cart.push({id,qty:1});save();document.querySelector("#product-modal").classList.remove("show");openCart();return;}
- const qty=e.target.closest("[data-qty]");if(qty){const item=cart.find(x=>x.id===+qty.dataset.qty);if(item){const delta=Number(qty.dataset.delta);if(delta!==-1&&delta!==1)return;const next=item.qty+delta;if(next<=0)cart=cart.filter(x=>x!==item);else if(next<=5)item.qty=next;save();}}
-});
-document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;active=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
-document.querySelector("#search-input").addEventListener("input",()=>{currentPage=1;renderProducts()});
-document.querySelector("#brand-filter").addEventListener("change",e=>{activeBrand=e.target.value;currentPage=1;renderProducts()});
-document.querySelector("#sort-filter").addEventListener("change",e=>{sortMode=e.target.value;currentPage=1;renderProducts()});
-document.querySelector("#pagination").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;currentPage=+b.dataset.page;renderProducts();document.querySelector("#collection").scrollIntoView({behavior:"smooth",block:"start"})});
-const drawer=document.querySelector("#cart-drawer"),overlay=document.querySelector("#overlay");
-function openCart(){drawer.classList.add("open");overlay.classList.add("show")}
-function closeCart(){drawer.classList.remove("open");overlay.classList.remove("show")}
-document.querySelector("#cart-open").onclick=openCart;
-document.querySelector("#cart-close").onclick=closeCart;
-overlay.onclick=closeCart;
-document.querySelector("#detail-close").onclick=()=>document.querySelector("#product-modal").classList.remove("show");
-document.querySelector("#product-modal").addEventListener("click",e=>{if(e.target.id==="product-modal")e.currentTarget.classList.remove("show")});
-document.querySelector("#checkout").onclick=()=>{if(!cart.length)return;document.querySelector("#checkout-modal").classList.add("show");closeCart();const message=document.querySelector("#form-message");if(!dbReady||!dbConfig.turnstileSiteKey){message.textContent="Commandes désactivées : la configuration Supabase et la clé publique Turnstile sont nécessaires.";return;}if(!window.turnstile){message.textContent="Le contrôle anti-robot est indisponible. Réessayez plus tard.";return;}if(turnstileWidgetId===null){turnstileWidgetId=window.turnstile.render("#turnstile-container",{sitekey:dbConfig.turnstileSiteKey,callback:token=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";message.textContent="La vérification a expiré. Recommencez.";},"error-callback":()=>{turnstileToken="";message.textContent="Échec du contrôle anti-robot."}});}};
-document.querySelector("#modal-close").onclick=()=>document.querySelector("#checkout-modal").classList.remove("show");
-document.querySelector("#checkout-form").addEventListener("submit",async e=>{
- e.preventDefault();
- const message=document.querySelector("#form-message");
- const submitButton=e.target.querySelector('button[type="submit"]');
- if(submitButton.disabled)return;
- if(!dbReady||!dbConfig.turnstileSiteKey){message.textContent="Le système de commande n’est pas activé. Votre panier est conservé.";return;}
- if(!turnstileToken){message.textContent="Veuillez effectuer le contrôle anti-robot avant de continuer.";return;}
- if(!cart.length){message.textContent="Votre panier est vide.";return;}
- submitButton.disabled=true;
- message.textContent="Envoi sécurisé de votre demande…";
- const data=Object.fromEntries(new FormData(e.target));
- try{
-  const response=await fetch(dbConfig.url.replace(/\/$/,"")+"/functions/v1/create-order",{
-   method:"POST",
-   headers:{apikey:dbConfig.anonKey,Authorization:"Bearer "+dbConfig.anonKey,"Content-Type":"application/json"},
-   body:JSON.stringify({customer:data,items:cart.map(x=>({id:x.id,qty:x.qty})),turnstileToken}),
-   signal:AbortSignal.timeout(15000)
+
+// Translations
+function applyTranslations() {
+  const t = dict();
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute("content", t.metaDesc);
+  $("#announcement-bar").textContent = t.announcement;
+
+  document.querySelectorAll("[data-i18n]").forEach(n => {
+    const v = getByPath(t, n.dataset.i18n);
+    if (typeof v === "string") n.textContent = v;
   });
-  let result;
-  try{result=await response.json()}catch{throw new Error("Réponse serveur invalide")}
-  if(!response.ok)throw new Error("Le serveur a refusé la demande. Vérifiez les champs et réessayez.");
-  if(!result||typeof result.order_id!=="string"||!Number.isFinite(Number(result.total)))throw new Error("Impossible de confirmer la demande.");
-  message.textContent="Votre demande a été enregistrée. Référence : "+result.order_id+". Total estimé : "+euro(Number(result.total))+". Aucun paiement n’a été effectué.";
-  cart=[];save();e.target.reset();
- }catch{
-  message.textContent="Échec de l’enregistrement ou délai dépassé. Votre panier est conservé. Réessayez plus tard.";
- }finally{
-  // A Turnstile token is single-use: get a new one after every attempt.
-  turnstileToken="";if(turnstileWidgetId!==null)window.turnstile?.reset(turnstileWidgetId);
-  submitButton.disabled=false;
- }
+
+  $("#hero-line-1").textContent = t.hero.titleLine1;
+  $("#hero-italic").textContent = t.hero.titleItalic;
+  $("#ai-line-1").textContent = t.advisor.titleLine1;
+  $("#ai-italic").textContent = t.advisor.titleItalic;
+  $("#studio-line-1").textContent = t.studio.titleLine1;
+  $("#studio-italic").textContent = t.studio.titleItalic;
+  $("#timeline-line-1").textContent = t.timeline.titleLine1;
+  $("#timeline-italic").textContent = t.timeline.titleItalic;
+  $("#editorial-line-1").textContent = t.editorial.titleLine1;
+  $("#editorial-italic").textContent = t.editorial.titleItalic;
+  $("#security-line-1").textContent = t.security.titleLine1;
+  $("#security-italic").textContent = t.security.titleItalic;
+  $("#book-line-1").textContent = t.book.titleLine1;
+  $("#book-italic").textContent = t.book.titleItalic;
+
+  $("#ai-input").placeholder = t.advisor.placeholder;
+  ui.search.placeholder = t.collection.searchPlaceholder;
+  ui.search.setAttribute("aria-label", t.collection.searchAria);
+  ui.brand.setAttribute("aria-label", t.collection.brandAria);
+  ui.avail.setAttribute("aria-label", t.collection.availabilityAria);
+  ui.sort.setAttribute("aria-label", t.collection.sortAria);
+
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    const cur = b.dataset.lang === lang;
+    b.classList.toggle("active", cur);
+    b.setAttribute("aria-pressed", String(cur));
+  });
+  document.querySelectorAll("#filters .filter").forEach(b => {
+    b.textContent = t.collection.categories[b.dataset.category] || b.dataset.category;
+  });
+
+  // Trust Marquee
+  $("#trust-track").replaceChildren(
+    ...[...t.trust, ...t.trust].map(label => el("span", { class: "marquee-item" }, el("b", {}, "✦"), label))
+  );
+
+  // Dropdowns
+  const prevAvail = activeAvail;
+  ui.avail.replaceChildren(
+    el("option", { value: "all" }, t.collection.availAll),
+    el("option", { value: "orderable" }, t.collection.availOrderable),
+    el("option", { value: "estimate" }, t.collection.availEstimate),
+    el("option", { value: "request" }, t.collection.availRequest)
+  );
+  ui.avail.value = prevAvail;
+
+  const prevSort = sortMode;
+  ui.sort.replaceChildren(
+    el("option", { value: "featured" }, t.collection.sortFeatured),
+    el("option", { value: "price-asc" }, t.collection.sortPriceAsc),
+    el("option", { value: "price-desc" }, t.collection.sortPriceDesc),
+    el("option", { value: "name" }, t.collection.sortName),
+    el("option", { value: "brand" }, t.collection.sortBrand)
+  );
+  ui.sort.value = prevSort;
+
+  populateAiControls();
+  populateBrandFilter();
+  renderMaisonsRibbon();
+  renderHeroDots();
+  renderStudio();
+  renderTimeline();
+  renderSecurity();
+  renderBook();
+  renderProducts();
+  renderCart();
+  renderCompareBar();
+  runAiAdvisor();
+  if (ui.modal.classList.contains("show")) {
+    if (activeIsStudio) openStudioModal(activeAtelierIdx);
+    else if (activeDetailProduct) openDetails(activeDetailProduct.id, activeAtelierIdx);
+  }
+}
+
+function populateBrandFilter() {
+  const brands = [...new Set(products.map(p => p.brand))].sort((a, b) => a.localeCompare(b, lang));
+  ui.brand.replaceChildren(
+    el("option", { value: "Toutes" }, dict().collection.allBrands),
+    ...brands.map(b => el("option", { value: b }, b))
+  );
+  ui.brand.value = brands.includes(activeBrand) ? activeBrand : "Toutes";
+}
+
+function renderMaisonsRibbon() {
+  const brands = [...new Set(products.map(p => p.brand))].sort((a, b) => a.localeCompare(b, lang));
+  $("#maisons-track").replaceChildren(
+    el("button", { type: "button", class: "maison-chip" + (activeBrand === "Toutes" ? " active" : ""), "data-maison": "Toutes" }, dict().collection.allBrands),
+    ...brands.map(b => el("button", { type: "button", class: "maison-chip" + (activeBrand === b ? " active" : ""), "data-maison": b }, b))
+  );
+}
+
+// Hero Watch Carousel
+function renderHeroDots() {
+  $("#hero-dots").replaceChildren(...HERO_SLIDES.map((_, i) =>
+    el("button", { type: "button", class: "hero-dot" + (i === heroSlideIdx ? " active" : ""), "data-hero-dot": i, "aria-label": `${dict().hero.switchWatch} ${i + 1}` })
+  ));
+}
+
+function setHeroSlide(index) {
+  heroSlideIdx = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+  const slide = HERO_SLIDES[heroSlideIdx];
+  const btn = $("#hero-watch-btn");
+  const img = $("#hero-img");
+  btn.classList.add("swapping");
+  setTimeout(() => {
+    if (slide.type === "studio") {
+      img.src = safeUrl(slide.src, true);
+      img.alt = slide.name;
+      $("#hero-piece-name").textContent = slide.name;
+      $("#hero-piece-price").textContent = slide.sub;
+    } else {
+      const p = products.find(x => x.id === slide.id);
+      if (p) {
+        img.src = safeUrl(p.image, true);
+        img.alt = `${p.brand} ${p.name}`;
+        $("#hero-piece-name").textContent = `${p.brand} · ${p.name}`;
+        $("#hero-piece-price").textContent = p.price === null ? dict().collection.priceOnRequest : euro(p.price);
+      }
+    }
+    btn.classList.remove("swapping");
+    renderHeroDots();
+  }, 240);
+}
+
+// Ambient Gold Dust Particle Canvas
+function initHeroCanvas() {
+  if (reducedMotion) return;
+  const canvas = $("#hero-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  let w = 0, h = 0;
+  const resize = () => { w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; };
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  const motes = Array.from({ length: 40 }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: 0.8 + Math.random() * 2.2,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: -0.15 - Math.random() * 0.35,
+    a: 0.16 + Math.random() * 0.45
+  }));
+  const tick = () => {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, w, h);
+      for (const m of motes) {
+        m.x += m.vx; m.y += m.vy;
+        if (m.y < -6) { m.y = h + 6; m.x = Math.random() * w; }
+        if (m.x < -6) m.x = w + 6;
+        if (m.x > w + 6) m.x = -6;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220, 190, 128, ${m.a})`;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// AI Advisor
+function populateAiControls() {
+  const t = dict().advisor;
+  const style = $("#ai-style"), budget = $("#ai-budget"), occ = $("#ai-occasion");
+  const ps = style.value || "any", pb = budget.value || "any", po = occ.value || "any";
+  style.replaceChildren(...Object.entries(t.styles).map(([k, v]) => el("option", { value: k }, v)));
+  budget.replaceChildren(...Object.entries(t.budgets).map(([k, v]) => el("option", { value: k }, v)));
+  occ.replaceChildren(...Object.entries(t.occasions).map(([k, v]) => el("option", { value: k }, v)));
+  style.value = ps; budget.value = pb; occ.value = po;
+  $("#ai-chips").replaceChildren(...t.quickPrompts.map(q =>
+    el("button", { type: "button", class: "ai-chip", "data-ai-prompt": q }, q)
+  ));
+}
+
+function runAiAdvisor() {
+  const query = $("#ai-input").value.trim();
+  const filters = {
+    style: $("#ai-style").value || "any",
+    budget: $("#ai-budget").value || "any",
+    occasion: $("#ai-occasion").value || "any"
+  };
+  const recs = AI.recommend(products, query, filters, lang);
+  const t = dict();
+  $("#ai-results").replaceChildren(...recs.map(({ product: p, match, reasons }) => {
+    const fill = el("div", { class: "ai-match-fill" });
+    fill.style.width = match + "%";
+    return el("article", { class: "ai-card" },
+      el("div", { class: "ai-card-img" },
+        imgEl(p.image, `${p.brand} ${p.name}`, { loading: "lazy" }),
+        el("span", { class: "ai-match-badge" }, `${match}%`)
+      ),
+      el("div", { class: "ai-card-body" },
+        el("small", {}, p.brand),
+        el("h4", {}, p.name),
+        el("div", { class: "ai-card-price" }, p.price === null ? t.collection.priceOnRequest : (p.priceType === "verified" ? euro(p.price) : "≈ " + euro(p.price))),
+        el("div", { class: "ai-match-bar" }, fill),
+        el("ul", { class: "ai-reasons" }, ...reasons.map(r => el("li", {}, r))),
+        el("div", { class: "ai-card-actions" },
+          el("button", { type: "button", "data-detail": p.id }, t.actions.details),
+          el("button", { type: "button", class: "primary", "data-add": p.id }, t.actions.quickAdd)
+        )
+      )
+    );
+  }));
+}
+
+// Studio 10-Angle Showcase
+function renderStudio() {
+  const t = dict().studio;
+  const frames = studioShowcase.frames || [];
+  if (!frames.length) return;
+  const cur = frames[activeStudioIdx] || frames[0];
+  const meta = t.frames[activeStudioIdx] || { label: "", caption: "" };
+  const img = $("#studio-featured-img");
+  img.src = safeUrl(cur.src, true);
+  img.alt = `${studioShowcase.name} — ${meta.label}`;
+  $("#studio-frame-label").textContent = meta.label;
+  $("#studio-frame-caption").textContent = meta.caption;
+
+  $("#studio-filmstrip").replaceChildren(...frames.map((frame, i) => {
+    const fm = t.frames[i] || { label: `0${i + 1}`, caption: "" };
+    return el("button", {
+      type: "button", role: "option",
+      class: "filmstrip-item" + (i === activeStudioIdx ? " active" : ""),
+      "aria-selected": String(i === activeStudioIdx),
+      "data-studio-index": i
+    },
+      imgEl(frame.src, fm.label, { loading: "lazy" }),
+      el("div", { class: "filmstrip-meta" }, el("b", {}, fm.label), el("small", {}, frame.type === "crop" ? "Macro" : "Studio"))
+    );
+  }));
+}
+
+// Timeline
+function renderTimeline() {
+  $("#timeline-track").replaceChildren(...TIMELINE_DATA.map(item => {
+    const p = products.find(x => x.id === item.id);
+    if (!p) return null;
+    return el("button", { type: "button", class: "timeline-item", "data-detail": p.id },
+      el("span", { class: "tl-year" }, item.year),
+      el("div", { class: "tl-thumb" }, imgEl(p.image, `${p.brand} ${p.name}`, { loading: "lazy" })),
+      el("small", {}, p.brand),
+      el("b", {}, p.name)
+    );
+  }).filter(Boolean));
+}
+
+function renderSecurity() {
+  $("#security-grid").replaceChildren(...dict().security.pillars.map(p =>
+    el("article", { class: "sec-card reveal in" }, el("span", { class: "sec-code" }, p.code), el("h3", {}, p.title), el("p", {}, p.desc))
+  ));
+}
+
+function renderBook() {
+  $("#book-grid").replaceChildren(...dict().book.chapters.map(c =>
+    el("article", { class: "book-card reveal in" }, el("span", { class: "book-num" }, c.num), el("h3", {}, c.title), el("p", {}, c.body))
+  ));
+}
+
+// Tilt Helper
+function attachTilt(card) {
+  if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
+  let raf = 0;
+  card.addEventListener("pointermove", e => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
+      card.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
+      card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      raf = 0;
+    });
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
+  });
+}
+
+// Product Card (60 real watches, multi-angle hover, Favorite, Compare, Add to Cart, Atelier 10)
+function productCard(p, index) {
+  const t = dict();
+  const isFav = favorites.includes(p.id);
+  const isCmp = compareIds.includes(p.id);
+  const gal = (p.gallery || []).map(u => safeUrl(u, true)).filter(Boolean);
+  const hasAlt = gal.length >= 2;
+  const priceTag = p.orderable === true ? t.collection.priceVerifiedBadge : (p.price === null ? t.collection.priceRequestBadge : t.collection.priceEstimateBadge);
+
+  const imgBox = el("div", { class: "product-image" },
+    imgEl(p.image, `${p.brand} ${p.name}`, { loading: "lazy", class: "primary-photo" }),
+    hasAlt ? imgEl(gal[1], `${p.brand} ${p.name} — angle 2`, { loading: "lazy", class: "alt-photo" }) : false,
+    el("span", { class: "tag" }, p.brand),
+    el("span", { class: "atelier-badge" }, "✦ 10-VIEW ATELIER"),
+    el("span", { class: "price-badge" + (p.orderable === true ? " verified" : "") }, priceTag)
+  );
+
+  const card = el("article", { class: "product-card tilt-card" + (hasAlt ? " has-alt" : "") },
+    el("div", { class: "tilt-sheen", "aria-hidden": "true" }),
+    el("div", { class: "card-tools-overlay" },
+      el("button", { type: "button", class: "tool-pill fav" + (isFav ? " active" : ""), "data-fav": p.id, "aria-label": t.actions.favoriteBtn, title: t.actions.favoriteBtn }, isFav ? "♥" : "♡"),
+      el("button", { type: "button", class: "tool-pill cmp" + (isCmp ? " active" : ""), "data-compare": p.id, "aria-label": t.actions.compareBtn, title: t.actions.compareBtn }, "⇄")
+    ),
+    el("button", { type: "button", class: "product-open", "data-detail": p.id },
+      imgBox,
+      el("div", { class: "product-info" },
+        el("div", { class: "product-meta" }, `${t.collection.categories[p.category] || p.category} · ${p.reference}`),
+        el("h3", {}, p.name),
+        el("div", { class: "product-desc" }, `${p.movement} · ${t.collection.cardReserve}: ${p.power} · ${p.water}`)
+      )
+    ),
+    el("div", { class: "product-card-footer" },
+      el("span", { class: "price" + (p.price === null ? " on-request" : "") },
+        p.price === null ? t.collection.priceOnRequest : (p.priceType === "verified" ? euro(p.price) : "≈ " + euro(p.price))
+      ),
+      el("div", { class: "card-actions" },
+        el("button", { type: "button", class: "mini-btn primary", "data-add": p.id }, t.actions.quickAdd),
+        el("button", { type: "button", class: "mini-btn", "data-detail": p.id }, t.actions.details)
+      )
+    )
+  );
+  card.style.animationDelay = Math.min(index * 40, 360) + "ms";
+  attachTilt(card);
+  return card;
+}
+
+function getFilteredProducts() {
+  const q = (ui.search?.value || "").trim().toLowerCase();
+  const list = products.filter(p => {
+    const catOk =
+      activeCategory === "Tous" ||
+      (activeCategory === "Favoris" ? favorites.includes(p.id) : p.category === activeCategory);
+    const brandOk = activeBrand === "Toutes" || p.brand === activeBrand;
+    const availOk =
+      activeAvail === "all" ||
+      (activeAvail === "orderable" && p.orderable === true) ||
+      (activeAvail === "estimate" && p.price !== null && p.orderable !== true) ||
+      (activeAvail === "request" && p.price === null);
+    const qOk = !q || `${p.name} ${p.brand} ${p.category} ${p.reference} ${p.movement}`.toLowerCase().includes(q);
+    return catOk && brandOk && availOk && qOk;
+  });
+  if (sortMode === "price-asc") list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  if (sortMode === "price-desc") list.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+  if (sortMode === "name") list.sort((a, b) => a.name.localeCompare(b.name, lang));
+  if (sortMode === "brand") list.sort((a, b) => a.brand.localeCompare(b.brand, lang) || a.name.localeCompare(b.name, lang));
+  return list;
+}
+
+function renderProducts() {
+  const t = dict().collection;
+  const list = getFilteredProducts();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  currentPage = Math.min(currentPage, pages);
+  const shown = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  ui.grid.classList.toggle("compact", viewMode === "compact");
+  ui.count.textContent = `${list.length} ${list.length > 1 ? t.countSuffixMany : t.countSuffixOne} · ${t.pageWord} ${currentPage} / ${pages}`;
+  ui.favCount.textContent = favorites.length;
+  const emptyMsg = activeCategory === "Favoris" ? t.emptyFavs : t.empty;
+  ui.grid.replaceChildren(...(shown.length ? shown.map((p, i) => productCard(p, i)) : [el("p", { class: "empty" }, emptyMsg)]));
+  ui.pagination.replaceChildren(...(pages > 1 ? [
+    el("button", { type: "button", "data-page": currentPage - 1, disabled: currentPage === 1 }, dict().actions.prev),
+    el("span", {}, `${t.pageWord} ${currentPage} ${t.pageOf} ${pages}`),
+    el("button", { type: "button", "data-page": currentPage + 1, disabled: currentPage === pages }, dict().actions.next)
+  ] : []));
+}
+
+// UNIVERSAL 10-VIEW ATELIER MODAL
+function renderAtelierStage() {
+  const t = dict().atelier;
+  const root = $("#detail-image");
+  const view = activeAtelierViews[activeAtelierIdx];
+  if (!view) return;
+
+  const mainImg = imgEl(view.src, view.label, {
+    loading: "eager",
+    class: "detail-main-image" + (activeIsStudio ? " dark-studio" : "")
+  });
+
+  const stage = el("div", { class: "gallery-stage " + (view.modeClass || "") },
+    mainImg,
+    el("div", { class: "gallery-controls" },
+      el("button", { type: "button", "data-gallery": "prev", "aria-label": t.prevImg }, "‹"),
+      el("button", { type: "button", "data-gallery": "next", "aria-label": t.nextImg }, "›")
+    ),
+    el("span", { class: "gallery-mode-label" }, view.label),
+    el("span", { class: "gallery-counter" }, `${activeAtelierIdx + 1} / ${activeAtelierViews.length}`)
+  );
+
+  if (view.type === "blueprint" && activeDetailProduct) {
+    stage.append(el("div", { class: "blueprint-hud" },
+      el("div", { class: "blueprint-row" }, el("span", {}, `CASE: ${activeDetailProduct.case}`), el("span", {}, `REF: ${activeDetailProduct.reference}`)),
+      el("div", { class: "blueprint-row" }, el("span", {}, `WATER: ${activeDetailProduct.water}`), el("span", {}, `RESERVE: ${activeDetailProduct.power}`))
+    ));
+  }
+  if (view.type === "calibre") {
+    stage.append(el("div", { class: "calibre-viz" },
+      buildBalanceWheelSvg(),
+      el("b", {}, activeDetailProduct ? activeDetailProduct.movement : "Concept Mechanical Calibre"),
+      el("small", {}, "28,800 VPH · 4 HZ · LIVE VISUALIZER")
+    ));
+  }
+
+  // Interactive ×2.4 optical watchmaker loupe
+  stage.addEventListener("pointermove", e => {
+    if (window.matchMedia("(pointer: coarse)").matches || view.type === "calibre") return;
+    const r = stage.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    mainImg.style.setProperty("--lx", x.toFixed(1) + "%");
+    mainImg.style.setProperty("--ly", y.toFixed(1) + "%");
+  });
+  stage.addEventListener("pointerenter", () => {
+    if (!window.matchMedia("(pointer: coarse)").matches && view.type !== "calibre") stage.classList.add("loupe-active");
+  });
+  stage.addEventListener("pointerleave", () => stage.classList.remove("loupe-active"));
+
+  let tx = 0;
+  stage.addEventListener("touchstart", e => { tx = e.changedTouches[0]?.screenX || 0; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    const dx = (e.changedTouches[0]?.screenX || 0) - tx;
+    if (Math.abs(dx) > 40) {
+      activeAtelierIdx = (activeAtelierIdx + (dx < 0 ? 1 : -1) + activeAtelierViews.length) % activeAtelierViews.length;
+      renderAtelierStage();
+    }
+  }, { passive: true });
+
+  const thumbs = el("div", { class: "gallery-thumbs" }, ...activeAtelierViews.map((v, i) =>
+    el("button", {
+      type: "button",
+      class: "gallery-thumb" + (i === activeAtelierIdx ? " active" : ""),
+      "data-gallery-index": i,
+      "aria-label": `${t.showImg}${i + 1}: ${v.label}`
+    },
+      imgEl(v.src, v.label, { loading: "lazy" }),
+      el("span", {}, `${String(i + 1).padStart(2, "0")} · ${v.label}`)
+    )
+  ));
+
+  $("#detail-mode-pill").textContent = view.badge;
+  root.replaceChildren(stage, thumbs);
+}
+
+function openDetails(id, startIdx = 0) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const t = dict();
+  activeIsStudio = false;
+  activeDetailProduct = p;
+  activeAtelierViews = buildAtelierViews(p);
+  activeAtelierIdx = Math.min(Math.max(0, startIdx), activeAtelierViews.length - 1);
+
+  const aura = $("#atelier-aura");
+  aura.className = "atelier-aura cat-" + (p.category.startsWith("Haute") ? "Haute" : p.category);
+  $("#detail-brand").textContent = p.brand;
+  $("#detail-name").textContent = p.name;
+  $("#detail-ref").textContent = t.atelier.refPrefix + p.reference;
+  $("#detail-price").textContent = formatPrice(p);
+  $("#detail-history").textContent = loc(p.history);
+  $("#detail-year").textContent = loc(p.year);
+  $("#detail-loupe-hint").textContent = t.atelier.loupeHint;
+  $("#detail-confidence").textContent = loc(p.confidence);
+
+  const specs = [
+    [t.atelier.labels.movement, p.movement],
+    [t.atelier.labels.power, p.power],
+    [t.atelier.labels.case, p.case],
+    [t.atelier.labels.water, p.water],
+    [t.atelier.labels.dial, loc(p.dial)],
+    [t.atelier.labels.bezel, loc(p.bezel)],
+    [t.atelier.labels.category, t.collection.categories[p.category] || p.category],
+    [t.atelier.labels.status, p.orderable === true ? t.atelier.statusOrderable : t.atelier.statusQuote]
+  ];
+  $("#detail-specs").replaceChildren(...specs.map(([k, v]) => el("div", { class: "spec-row" }, el("span", {}, k), el("b", {}, v))));
+
+  const add = $("#detail-add");
+  add.hidden = false;
+  add.dataset.add = String(p.id);
+  const cmp = $("#detail-compare");
+  cmp.hidden = false;
+  cmp.dataset.compare = String(p.id);
+  cmp.textContent = compareIds.includes(p.id) ? `⇄ ${t.actions.comparingBtn}` : `⇄ ${t.actions.compareBtn}`;
+  cmp.classList.toggle("active", compareIds.includes(p.id));
+  const fav = $("#detail-fav");
+  fav.hidden = false;
+  fav.dataset.fav = String(p.id);
+  fav.textContent = favorites.includes(p.id) ? `♥ ${t.actions.favoriteBtn}` : `♡ ${t.actions.favoriteBtn}`;
+  fav.classList.toggle("active", favorites.includes(p.id));
+  const srcLink = $("#detail-source");
+  const validSrc = safeUrl(p.source, false);
+  srcLink.hidden = !validSrc;
+  if (validSrc) srcLink.href = validSrc;
+
+  renderAtelierStage();
+  ui.modal.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function openStudioModal(startIdx = 0) {
+  const t = dict();
+  activeIsStudio = true;
+  activeDetailProduct = null;
+  activeAtelierViews = (studioShowcase.frames || []).map((f, i) => ({
+    src: safeUrl(f.src, true),
+    label: t.studio.frames[i]?.label || `Angle ${i + 1}`,
+    badge: f.type === "crop" ? t.atelier.badgeZoom : t.atelier.badgeReal,
+    modeClass: "dark-bg",
+    type: f.type
+  })).filter(v => v.src);
+  activeAtelierIdx = Math.min(Math.max(0, startIdx), activeAtelierViews.length - 1);
+
+  $("#atelier-aura").className = "atelier-aura cat-Prestige";
+  $("#detail-brand").textContent = "TIME LUX STUDIO";
+  $("#detail-name").textContent = studioShowcase.name;
+  $("#detail-ref").textContent = t.studio.watchRef;
+  $("#detail-price").textContent = t.collection.priceOnRequest;
+  $("#detail-history").textContent = t.studio.subtitle;
+  $("#detail-year").textContent = t.studio.note;
+  $("#detail-loupe-hint").textContent = t.atelier.loupeHint;
+  $("#detail-confidence").textContent = t.studio.note;
+
+  const specs = [
+    [t.atelier.labels.case, "18k Rose Gold & Brushed Titanium, 41 mm"],
+    [t.atelier.labels.dial, "Midnight Sunburst Blue Guilloché"],
+    [t.atelier.labels.movement, "Concept Mechanical Calibre"],
+    [t.atelier.labels.status, "10/10 Local Studio Showcase"]
+  ];
+  $("#detail-specs").replaceChildren(...specs.map(([k, v]) => el("div", { class: "spec-row" }, el("span", {}, k), el("b", {}, v))));
+  $("#detail-add").hidden = true;
+  $("#detail-compare").hidden = true;
+  $("#detail-fav").hidden = true;
+  $("#detail-source").hidden = true;
+
+  renderAtelierStage();
+  ui.modal.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+// Dual Cart Drawer (ALL 60 watches addable; Verified IDs 3–5 separated from Private Quote items!)
+function saveCart() { saveStore("timelux-cart-v3", cart); renderCart(); }
+function renderCart() {
+  const t = dict().cart;
+  const verifiedLines = [];
+  const quoteLines = [];
+  let verifiedSum = 0, quoteSum = 0, count = 0;
+
+  for (const x of cart) {
+    const p = products.find(z => z.id === x.id);
+    if (!p) continue;
+    count += x.qty;
+    const priceNum = Number.isFinite(p.price) ? p.price : 0;
+    const lineEl = el("div", { class: "cart-line" },
+      imgEl(p.image, p.name, { loading: "lazy" }),
+      el("div", {},
+        el("h4", {}, `${p.brand} · ${p.name}`),
+        el("small", {}, p.price === null ? dict().collection.priceOnRequest : euro(p.price)),
+        el("div", { class: "qty" },
+          el("button", { type: "button", "data-qty": p.id, "data-delta": -1 }, "−"),
+          String(x.qty),
+          el("button", { type: "button", "data-qty": p.id, "data-delta": 1 }, "+")
+        )
+      ),
+      el("b", {}, p.price === null ? "—" : euro(priceNum * x.qty))
+    );
+    if (p.orderable === true) { verifiedSum += priceNum * x.qty; verifiedLines.push(lineEl); }
+    else { quoteSum += priceNum * x.qty; quoteLines.push(lineEl); }
+  }
+
+  ui.cartCount.textContent = count;
+  ui.cartVerifiedTotal.textContent = euro(verifiedSum);
+  ui.cartQuoteTotal.textContent = euro(quoteSum);
+  ui.cartTotal.textContent = euro(verifiedSum + quoteSum);
+  ui.cartVerifiedRow.hidden = verifiedLines.length === 0;
+  ui.cartQuoteRow.hidden = quoteLines.length === 0;
+  ui.checkoutVerifiedBtn.hidden = verifiedLines.length === 0;
+  ui.checkoutQuoteBtn.hidden = quoteLines.length === 0;
+
+  const content = [];
+  if (verifiedLines.length) {
+    content.push(el("div", { class: "cart-group-title" }, t.verifiedTitle), ...verifiedLines);
+  }
+  if (quoteLines.length) {
+    content.push(el("div", { class: "cart-group-title" }, t.quoteTitle), ...quoteLines);
+  }
+  ui.cartItems.replaceChildren(...(content.length ? content : [el("div", { class: "empty" }, t.empty)]));
+}
+
+// Compare Bar & Matrix
+function renderCompareBar() {
+  ui.compareBar.classList.toggle("show", compareIds.length > 0);
+  const items = compareIds.map(id => products.find(p => p.id === id)).filter(Boolean);
+  $("#compare-bar-items").replaceChildren(...items.map(p => imgEl(p.image, p.name, { class: "cmp-thumb" })));
+  $("#compare-bar-count").textContent = `${items.length} / 3 ${dict().compare.barLabel}`;
+}
+
+function openCompareModal() {
+  const t = dict().compare;
+  const items = compareIds.map(id => products.find(p => p.id === id)).filter(Boolean);
+  const host = $("#compare-matrix");
+  if (!items.length) { host.replaceChildren(el("p", { class: "empty" }, t.empty)); ui.compareModal.classList.add("show"); return; }
+  const thead = el("thead", {}, el("tr", {},
+    el("th", {}, "—"),
+    ...items.map(p => el("th", { class: "compare-watch-head" }, imgEl(p.image, p.name), el("b", {}, `${p.brand} ${p.name}`)))
+  ));
+  const rowDefs = [
+    p => p.brand,
+    p => p.reference,
+    p => dict().collection.categories[p.category] || p.category,
+    p => p.price === null ? dict().collection.priceOnRequest : euro(p.price),
+    p => p.movement,
+    p => p.power,
+    p => p.case,
+    p => p.water,
+    p => loc(p.dial)
+  ];
+  const tbody = el("tbody", {}, ...t.rows.map((label, idx) =>
+    el("tr", {}, el("th", {}, label), ...items.map(p => el("td", {}, rowDefs[idx](p))))
+  ));
+  host.replaceChildren(el("table", { class: "compare-table" }, thead, tbody));
+  ui.compareModal.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAll() {
+  ui.modal.classList.remove("show");
+  ui.compareModal.classList.remove("show");
+  ui.checkoutModal.classList.remove("show");
+  ui.conciergeModal.classList.remove("show");
+  ui.drawer.classList.remove("open");
+  ui.overlay.classList.remove("show");
+  document.body.style.overflow = "";
+}
+function openCart() { ui.drawer.classList.add("open"); ui.overlay.classList.add("show"); document.body.style.overflow = "hidden"; }
+
+// Global Click Delegation
+document.addEventListener("click", e => {
+  const langBtn = e.target.closest(".lang-btn");
+  if (langBtn) {
+    const next = langBtn.dataset.lang === "en" ? "en" : "fr";
+    if (next !== lang) { lang = next; saveStore("timelux-lang", lang); applyTranslations(); }
+    return;
+  }
+  const dot = e.target.closest("[data-hero-dot]");
+  if (dot) { setHeroSlide(Number(dot.dataset.heroDot)); return; }
+  const mChip = e.target.closest("[data-maison]");
+  if (mChip) {
+    activeBrand = mChip.dataset.maison;
+    ui.brand.value = activeBrand;
+    currentPage = 1;
+    renderMaisonsRibbon();
+    renderProducts();
+    $("#collection").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  const aiPrompt = e.target.closest("[data-ai-prompt]");
+  if (aiPrompt) { $("#ai-input").value = aiPrompt.dataset.aiPrompt; runAiAdvisor(); return; }
+  const st = e.target.closest("[data-studio-index]");
+  if (st) { activeStudioIdx = Number(st.dataset.studioIndex); renderStudio(); return; }
+  const gBtn = e.target.closest("[data-gallery]");
+  if (gBtn && activeAtelierViews.length > 1) {
+    activeAtelierIdx = (activeAtelierIdx + (gBtn.dataset.gallery === "next" ? 1 : -1) + activeAtelierViews.length) % activeAtelierViews.length;
+    renderAtelierStage();
+    return;
+  }
+  const gThumb = e.target.closest("[data-gallery-index]");
+  if (gThumb) { activeAtelierIdx = Number(gThumb.dataset.galleryIndex); renderAtelierStage(); return; }
+  const favBtn = e.target.closest("[data-fav]");
+  if (favBtn) {
+    const id = Number(favBtn.dataset.fav);
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    if (favorites.includes(id)) {
+      favorites = favorites.filter(x => x !== id);
+      showToast(dict().cart.favRemovedToast);
+    } else {
+      favorites.push(id);
+      showToast(dict().cart.favAddedToast + p.name);
+    }
+    saveStore("timelux-favs-v2", favorites);
+    renderProducts();
+    if (activeDetailProduct?.id === id) {
+      const df = $("#detail-fav");
+      df.classList.toggle("active", favorites.includes(id));
+      df.textContent = (favorites.includes(id) ? "♥ " : "♡ ") + dict().actions.favoriteBtn;
+    }
+    return;
+  }
+  const cmpBtn = e.target.closest("[data-compare]");
+  if (cmpBtn) {
+    const id = Number(cmpBtn.dataset.compare);
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    if (compareIds.includes(id)) compareIds = compareIds.filter(x => x !== id);
+    else if (compareIds.length >= 3) { showToast(dict().compare.maxToast); return; }
+    else { compareIds.push(id); showToast(dict().compare.addedToast + p.name); }
+    saveStore("timelux-compare-v2", compareIds);
+    renderCompareBar();
+    renderProducts();
+    if (activeDetailProduct?.id === id) {
+      const dc = $("#detail-compare");
+      dc.classList.toggle("active", compareIds.includes(id));
+      dc.textContent = "⇄ " + (compareIds.includes(id) ? dict().actions.comparingBtn : dict().actions.compareBtn);
+    }
+    return;
+  }
+  const det = e.target.closest("[data-detail]");
+  if (det) { openDetails(Number(det.dataset.detail)); return; }
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const id = Number(add.dataset.add);
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const item = cart.find(x => x.id === id);
+    if (item) {
+      if (item.qty >= 5) { showToast(dict().cart.maxQtyToast); return; }
+      item.qty += 1;
+    } else cart.push({ id, qty: 1 });
+    saveCart();
+    ui.modal.classList.remove("show");
+    showToast(dict().cart.addedToast + p.name);
+    openCart();
+    return;
+  }
+  const qty = e.target.closest("[data-qty]");
+  if (qty) {
+    const item = cart.find(x => x.id === Number(qty.dataset.qty));
+    if (item) {
+      const delta = Number(qty.dataset.delta);
+      if (delta !== -1 && delta !== 1) return;
+      const next = item.qty + delta;
+      if (next <= 0) cart = cart.filter(x => x !== item);
+      else if (next <= 5) item.qty = next;
+      else showToast(dict().cart.maxQtyToast);
+      saveCart();
+    }
+  }
 });
-document.querySelector("#menu-toggle").onclick=()=>{const n=document.querySelector("nav");n.style.display=n.style.display==="flex"?"none":"flex"};
-document.querySelector("#search-toggle").onclick=()=>{document.querySelector("#search-row").scrollIntoView({behavior:"smooth"});document.querySelector("#search-input").focus()};
-populateBrandFilter();renderProducts();renderCart();
+
+// Controls Wiring
+$("#hero-watch-btn").addEventListener("click", () => {
+  const s = HERO_SLIDES[heroSlideIdx];
+  if (s.type === "studio") openStudioModal(0);
+  else openDetails(s.id);
+});
+$("#studio-open-btn").addEventListener("click", () => openStudioModal(activeStudioIdx));
+$("#ai-form").addEventListener("submit", e => { e.preventDefault(); runAiAdvisor(); });
+["#ai-style", "#ai-budget", "#ai-occasion"].forEach(id => $(id).addEventListener("change", runAiAdvisor));
+
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest("[data-category]");
+  if (!b) return;
+  activeCategory = b.dataset.category;
+  currentPage = 1;
+  document.querySelectorAll("#filters .filter").forEach(x => {
+    const a = x === b; x.classList.toggle("active", a); x.setAttribute("aria-selected", String(a));
+  });
+  renderProducts();
+});
+let sTimer = 0;
+ui.search.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(() => { currentPage = 1; renderProducts(); }, 140); });
+ui.brand.addEventListener("change", e => { activeBrand = e.target.value; currentPage = 1; renderMaisonsRibbon(); renderProducts(); });
+ui.avail.addEventListener("change", e => { activeAvail = e.target.value; currentPage = 1; renderProducts(); });
+ui.sort.addEventListener("change", e => { sortMode = e.target.value; currentPage = 1; renderProducts(); });
+$("#reset-filters").addEventListener("click", () => {
+  activeCategory = "Tous"; activeBrand = "Toutes"; activeAvail = "all"; sortMode = "featured"; ui.search.value = ""; currentPage = 1;
+  document.querySelectorAll("#filters .filter").forEach(x => x.classList.toggle("active", x.dataset.category === "Tous"));
+  ui.brand.value = "Toutes"; ui.avail.value = "all"; ui.sort.value = "featured";
+  renderMaisonsRibbon(); renderProducts();
+});
+$("#view-grid-btn").addEventListener("click", () => { viewMode = "grid"; $("#view-grid-btn").classList.add("active"); $("#view-compact-btn").classList.remove("active"); renderProducts(); });
+$("#view-compact-btn").addEventListener("click", () => { viewMode = "compact"; $("#view-compact-btn").classList.add("active"); $("#view-grid-btn").classList.remove("active"); renderProducts(); });
+$("#fav-jump").addEventListener("click", () => {
+  activeCategory = "Favoris"; currentPage = 1;
+  document.querySelectorAll("#filters .filter").forEach(x => x.classList.toggle("active", x.dataset.category === "Favoris"));
+  renderProducts();
+  $("#collection").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("#pagination").addEventListener("click", e => {
+  const b = e.target.closest("[data-page]");
+  if (!b || b.disabled) return;
+  currentPage = Number(b.dataset.page);
+  renderProducts();
+  $("#collection").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("#cart-open").addEventListener("click", openCart);
+$("#cart-close").addEventListener("click", closeAll);
+ui.overlay.addEventListener("click", closeAll);
+$("#detail-close").addEventListener("click", closeAll);
+$("#compare-close").addEventListener("click", closeAll);
+$("#compare-open-btn").addEventListener("click", openCompareModal);
+$("#compare-clear-btn").addEventListener("click", () => { compareIds = []; saveStore("timelux-compare-v2", []); renderCompareBar(); renderProducts(); });
+ui.modal.addEventListener("click", e => { if (e.target.id === "product-modal") closeAll(); });
+ui.compareModal.addEventListener("click", e => { if (e.target.id === "compare-modal") closeAll(); });
+$("#modal-close").addEventListener("click", closeAll);
+$("#concierge-close").addEventListener("click", closeAll);
+
+// Verified Checkout (strictly IDs 3–5 -> Supabase Edge Function)
+ui.checkoutVerifiedBtn.addEventListener("click", () => {
+  const verifiedItems = cart.filter(x => products.find(p => p.id === x.id)?.orderable === true);
+  if (!verifiedItems.length) return;
+  ui.drawer.classList.remove("open");
+  ui.overlay.classList.remove("show");
+  ui.checkoutModal.classList.add("show");
+  const msg = $("#form-message");
+  if (!dbReady || !dbConfig.turnstileSiteKey) { msg.textContent = dict().checkout.disabledMsg; return; }
+  if (!window.turnstile) { msg.textContent = dict().checkout.turnstileMissing; return; }
+  if (turnstileWidgetId === null) {
+    turnstileWidgetId = window.turnstile.render("#turnstile-container", {
+      sitekey: dbConfig.turnstileSiteKey,
+      callback: tok => { turnstileToken = tok; },
+      "expired-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileExpired; },
+      "error-callback": () => { turnstileToken = ""; msg.textContent = dict().checkout.turnstileError; }
+    });
+  }
+});
+
+$("#checkout-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = dict().checkout;
+  const msg = $("#form-message");
+  const btn = e.target.querySelector('button[type="submit"]');
+  if (btn.disabled) return;
+  const verifiedItems = cart.filter(x => products.find(p => p.id === x.id)?.orderable === true);
+  if (!dbReady || !dbConfig.turnstileSiteKey) { msg.textContent = t.disabledMsg; return; }
+  if (!turnstileToken) { msg.textContent = t.needCaptcha; return; }
+  if (!verifiedItems.length) { msg.textContent = t.emptyCart; return; }
+  btn.disabled = true; msg.textContent = t.sending;
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    const res = await fetch(dbConfig.url.replace(/\/$/, "") + "/functions/v1/create-order", {
+      method: "POST",
+      headers: { apikey: dbConfig.anonKey, Authorization: "Bearer " + dbConfig.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ customer: data, items: verifiedItems.map(x => ({ id: x.id, qty: x.qty })), turnstileToken }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const out = await res.json();
+    if (!res.ok || !out || typeof out.order_id !== "string") throw new Error("Failed");
+    msg.textContent = `${t.successPrefix}${out.order_id}.${t.totalPrefix}${euro(Number(out.total))}.${t.noPayment}`;
+    cart = cart.filter(x => !verifiedItems.some(v => v.id === x.id));
+    saveCart(); e.target.reset();
+  } catch { msg.textContent = t.fail; }
+  finally {
+    turnstileToken = "";
+    if (turnstileWidgetId !== null) window.turnstile?.reset(turnstileWidgetId);
+    btn.disabled = false;
+  }
+});
+
+// Private Quote / Reservation Cart Request
+ui.checkoutQuoteBtn.addEventListener("click", () => {
+  const quotes = cart.filter(x => products.find(p => p.id === x.id)?.orderable !== true);
+  if (!quotes.length) return;
+  const lines = quotes.map(x => {
+    const p = products.find(z => z.id === x.id);
+    return `• ${x.qty}× ${p.brand} ${p.name} (${p.reference})`;
+  });
+  ui.drawer.classList.remove("open"); ui.overlay.classList.remove("show");
+  $("#concierge-watch").textContent = lines.join("\n");
+  $("#concierge-message").textContent = "";
+  ui.conciergeModal.classList.add("show");
+});
+$("#concierge-form").addEventListener("submit", e => {
+  e.preventDefault();
+  $("#concierge-message").textContent = dict().concierge.sent;
+  showToast(dict().concierge.sent);
+  e.target.reset();
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeAll(); return; }
+  if (ui.modal.classList.contains("show") && activeAtelierViews.length > 1) {
+    if (e.key === "ArrowRight") { activeAtelierIdx = (activeAtelierIdx + 1) % activeAtelierViews.length; renderAtelierStage(); }
+    if (e.key === "ArrowLeft") { activeAtelierIdx = (activeAtelierIdx - 1 + activeAtelierViews.length) % activeAtelierViews.length; renderAtelierStage(); }
+  }
+});
+
+// Mobile Nav & Search
+$("#menu-toggle").addEventListener("click", () => {
+  const open = ui.nav.classList.toggle("open");
+  $("#menu-toggle").setAttribute("aria-expanded", String(open));
+});
+ui.nav.addEventListener("click", e => { if (e.target.tagName === "A") ui.nav.classList.remove("open"); });
+$("#search-toggle").addEventListener("click", () => {
+  $("#search-row").scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => ui.search.focus(), 300);
+});
+
+// Live Geneva Clock
+function updateClock() {
+  try {
+    $("#clock-time").textContent = new Intl.DateTimeFormat("fr-CH", {
+      timeZone: "Europe/Zurich", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    }).format(new Date());
+  } catch {}
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Scroll Progress & Header Shrink
+let scRaf = 0;
+window.addEventListener("scroll", () => {
+  if (scRaf) return;
+  scRaf = requestAnimationFrame(() => {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    ui.progress.style.setProperty("--scroll-ratio", Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
+    ui.header.classList.toggle("scrolled", window.scrollY > 40);
+    scRaf = 0;
+  });
+}, { passive: true });
+
+// Custom Gold Cursor Halo (desktop pointer fine)
+if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
+  const ring = $("#cursor-ring"), dot = $("#cursor-dot");
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  window.addEventListener("pointermove", e => {
+    document.body.classList.add("cursor-on");
+    mx = e.clientX; my = e.clientY;
+    dot.style.setProperty("--cx", mx + "px");
+    dot.style.setProperty("--cy", my + "px");
+    document.body.classList.toggle("cursor-hover", !!e.target.closest("a, button, input, select, .product-card"));
+  }, { passive: true });
+  const follow = () => {
+    rx += (mx - rx) * 0.14;
+    ry += (my - ry) * 0.14;
+    ring.style.setProperty("--cx", rx.toFixed(1) + "px");
+    ring.style.setProperty("--cy", ry.toFixed(1) + "px");
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+}
+
+// Scroll Reveal
+if ("IntersectionObserver" in window && !reducedMotion) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+} else {
+  document.querySelectorAll(".reveal").forEach(n => n.classList.add("in"));
+}
+
+// Boot
+attachTilt($("#studio-stage-card"));
+initHeroCanvas();
+applyTranslations();
+if (!reducedMotion) {
+  heroTimer = setInterval(() => { if (!document.hidden && !ui.modal.classList.contains("show")) setHeroSlide(heroSlideIdx + 1); }, 5500);
+}
+const done = () => { document.body.classList.add("loaded"); ui.preloader?.classList.add("done"); };
+if (reducedMotion) done(); else setTimeout(done, 480);
