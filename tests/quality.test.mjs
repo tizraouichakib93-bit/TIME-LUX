@@ -123,7 +123,7 @@ test("catalogue state module validates cart and saved product IDs", () => {
 
 test("HTML contains unique IDs and every local resource resolves", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length, "duplicate HTML id attributes detected");
   const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
     .map(match => match[1].split("?")[0])
@@ -135,11 +135,11 @@ test("HTML contains unique IDs and every local resource resolves", () => {
 
 test("loaded scripts only query IDs that exist in the document", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const ids = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
   const scripts = ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js"];
   for (const file of scripts) {
     const source = fs.readFileSync(file, "utf8");
-    for (const match of source.matchAll(/\\$\\(["']#([A-Za-z0-9_-]+)["']\\)/g)) {
+    for (const match of source.matchAll(/\$\(["']#([A-Za-z0-9_-]+)["']\\)/g)) {
       assert.ok(ids.has(match[1]), file + " queries missing #" + match[1]);
     }
   }
