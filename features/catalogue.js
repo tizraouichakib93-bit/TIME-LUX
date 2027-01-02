@@ -7,6 +7,7 @@ function renderStudio() {
   const meta = t.frames[activeStudioIdx] || { label: "", caption: "" };
   const img = $("#studio-featured-img");
   img.src = safeUrl(cur.src, true);
+  img.loading = "lazy";
   img.alt = `${studioShowcase.name} — ${meta.label}`;
   $("#studio-frame-label").textContent = meta.label;
   $("#studio-frame-caption").textContent = meta.caption;
