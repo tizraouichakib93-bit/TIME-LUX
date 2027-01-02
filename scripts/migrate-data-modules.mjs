@@ -7,9 +7,26 @@ const migrated = fs.existsSync("data/catalog/index.js") &&
   fs.existsSync("data/catalog/finalize.js") &&
   fs.existsSync("i18n/index.js") &&
   fs.existsSync("data/studio.js");
+const slug = value => value.toLowerCase()
+  .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss")
+  .replace(/é/g, "e").replace(/è/g, "e").replace(/ê/g, "e").replace(/à/g, "a")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 if (!fs.existsSync(oldCatalog) && !fs.existsSync(oldLocales) && migrated) {
-  console.log("PASS: data sources are already split by responsibility.");
+  // Repair any previously generated file names from their embedded brand, not from a lossy slug.
+  const dir = "data/catalog/brands";
+  for (const filename of fs.readdirSync(dir).filter(file => file.endsWith(".js"))) {
+    const context = { window: { TIME_LUX_PRODUCTS: [] } };
+    vm.runInNewContext(fs.readFileSync(dir + "/" + filename, "utf8"), context, { timeout: 1000 });
+    const brand = context.window.TIME_LUX_PRODUCTS[0]?.brand;
+    if (!brand) throw new Error("Brand module has no product identity: " + filename);
+    const target = slug(brand) + ".js";
+    if (target !== filename) {
+      if (fs.existsSync(dir + "/" + target)) throw new Error("Brand module target already exists: " + target);
+      fs.renameSync(dir + "/" + filename, dir + "/" + target);
+    }
+  }
+  console.log("PASS: data sources are modular and brand filenames are normalized.");
   process.exit(0);
 }
 if (!fs.existsSync(oldCatalog) || !fs.existsSync(oldLocales)) {
@@ -48,8 +65,6 @@ fs.writeFileSync("data/studio.js",
   "// Editorial Studio frames are separate from the commercial 60-watch catalogue.\nwindow.TIME_LUX_STUDIO = " +
   JSON.stringify(studio, null, 2) + ";\n");
 
-const slug = value => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const brands = [...new Set(products.map(p => p.brand))];
 for (const brand of brands) {
   const rows = products.filter(p => p.brand === brand);
