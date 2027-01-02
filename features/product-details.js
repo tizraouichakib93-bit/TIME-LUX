@@ -1,3 +1,5 @@
+// Displays the currently selected studio frame and keeps its caption/index synchronized.
+// Frame navigation wraps within the validated ten-view collection.
 function renderAtelierStage() {
   const t = dict().atelier;
   const root = $("#detail-image");
@@ -73,6 +75,8 @@ function renderAtelierStage() {
   root.replaceChildren(stage, thumbs);
 }
 
+// Opens a product detail view using the canonical catalogue record for the selected ID.
+// Unknown IDs are ignored rather than rendering partial or untrusted product data.
 function openDetails(id, startIdx = 0) {
   const p = products.find(x => x.id === id);
   if (!p) return;
