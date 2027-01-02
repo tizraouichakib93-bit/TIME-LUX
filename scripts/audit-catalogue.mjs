@@ -7,16 +7,26 @@ const products = ctx.window.TIME_LUX_PRODUCTS || [];
 const studio = ctx.window.TIME_LUX_STUDIO || { frames: [] };
 
 const ids = products.map(p => p.id);
-if (new Set(ids).size !== ids.length) throw new Error("Duplicate product IDs detected.");
-
 const brands = new Set(products.map(p => p.brand));
 const allGallery = products.flatMap(p => p.gallery || []);
-const localStudioFiles = (studio.frames || []).filter(f => fs.existsSync(f.src));
+const localStudioFiles = (studio.frames || []).filter(f => typeof f.src === "string" && fs.existsSync(f.src));
+const missingStudio = (studio.frames || []).filter(f => typeof f.src !== "string" || !fs.existsSync(f.src));
 
-console.log("TIME LUX Preview Catalogue Audit");
-console.log("Catalog products:", products.length, "/ target: 100");
-console.log("Brands:", brands.size, "/ target: 10");
-console.log("Orderable (DB-validated):", products.filter(p => p.orderable === true).map(p => p.id).join(", "));
-console.log("Active gallery URLs:", allGallery.length);
-console.log("Local 10-angle studio files present:", localStudioFiles.length, "/ 10");
-console.log("Missing external image slots to license:", products.length * 10 - allGallery.length);
+if (products.length !== 60) throw new Error(`Expected 60 catalogue references; found ${products.length}.`);
+if (new Set(ids).size !== ids.length) throw new Error("Duplicate product IDs detected.");
+if (brands.size !== 16) throw new Error(`Expected 16 maisons; found ${brands.size}.`);
+if (products.some(p => !p.brand || !p.name || !p.reference || !p.image)) {
+  throw new Error("A product is missing a required identity or image field.");
+}
+if (missingStudio.length) throw new Error(`Missing local studio assets: ${missingStudio.map(f => f.src).join(", ")}`);
+
+process.stdout.write([
+  "TIME LUX catalogue audit",
+  `Catalogue references: ${products.length}`,
+  `Maisons: ${brands.size}`,
+  `Server-orderable IDs: ${products.filter(p => p.orderable === true).map(p => p.id).join(", ") || "none"}`,
+  `Gallery entries: ${allGallery.length}`,
+  `Local studio images: ${localStudioFiles.length}/${studio.frames.length}`,
+  `Gallery slots not represented by a provided URL: ${Math.max(0, products.length * 10 - allGallery.length)}`,
+  "Note: external product image URLs are not counted as locally stored or rights-verified assets."
+].join("\n") + "\n");

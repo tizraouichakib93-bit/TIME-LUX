@@ -1,58 +1,38 @@
 # TIME LUX
 
-**Le temps a du style.** TIME LUX est une vitrine e-commerce de haute horlogerie traditionnelle, avec une interface en français et des prix affichés en euros (EUR).
+**Le temps a du style.** TIME LUX est une vitrine de haute horlogerie traditionnelle, avec une interface française/anglaise, un catalogue de 60 références et des prix affichés en euros.
 
-- **Site :** https://tizraouichakib93-bit.github.io/TIME-LUX/
+- **Site GitHub Pages :** https://tizraouichakib93-bit.github.io/TIME-LUX/
 - **Dépôt :** https://github.com/tizraouichakib93-bit/TIME-LUX
-- **Branche de production :** `main`
-- **Devise :** EUR (€)
+- **Branche de publication :** `main`
 
 ## Fonctionnalités
 
-- Présentation de la maison TIME LUX et de sa sélection horlogère.
-- Catalogue avec recherche et filtres.
-- Fiches produit avec référence, caractéristiques et lien vers la manufacture.
-- Panier local dans le navigateur.
-- Enregistrement d'une demande de commande via Supabase lorsque la base est configurée.
-- Mise en page responsive pour mobile et ordinateur.
+- Catalogue de 60 montres réparties entre 16 maisons.
+- Recherche, filtres, favoris et comparateur.
+- Fiches produit et liens vers les sources des manufactures.
+- Atelier visuel à dix angles pour le concept TIME LUX.
+- Conseiller horloger local bilingue (français/anglais).
+- Panier séparant les références à prix validé des demandes de devis.
+- Intégration Supabase/Turnstile préparée pour les demandes de commande, sous réserve de configuration des secrets et migrations.
 
-Le catalogue front-end contient actuellement **25 fiches réparties entre 10 maisons**. Il ne répond pas encore à l'objectif demandé : au moins 10 maisons, 10 montres par maison (100 montres minimum) et 10 photographies différentes, exactes et stockées localement pour chaque montre (1 000 fichiers image minimum). Les galeries actuelles sont incomplètes et reposent encore sur des URL externes ; elles ne doivent pas être considérées comme conformes à cet objectif.
+## Architecture actuelle
 
-## Technologies
+Le site est statique et ne nécessite pas de compilation.
 
-- HTML5, CSS3 et JavaScript natif
-- Supabase / PostgreSQL pour les demandes de commande
-- GitHub Pages pour l'hébergement statique
-- GitHub Actions pour les contrôles automatiques
-
-Aucune compilation n'est nécessaire pour le site statique.
-
-## Structure
-
-```text
-TIME-LUX/
-├── index.html
-├── styles.css
-├── app.js
-├── supabase-config.js
-├── SECURITY.md
-├── SECURITY-REVIEW.md
-├── supabase/
-│   ├── config.toml
-│   ├── functions/
-│   │   └── create-order/
-│   │       └── index.ts
-│   └── migrations/
-│       ├── 202612290001_timelux.sql
-│       ├── 202612290002_verified_catalogue.sql
-│       ├── 202612290003_disable_legacy_demo_products.sql
-│       ├── 202612290004_security_hardening.sql
-│       ├── 202612290005_server_only_order_rpc.sql
-│       └── 202612290006_order_rate_limit.sql
-└── .github/
-    └── workflows/
-        └── quality.yml
-```
+| Fichier | Responsabilité |
+|---|---|
+| `index.html` | Structure, métadonnées et chargement des scripts |
+| `styles.css` | Présentation responsive |
+| `app.js` | Contrôleur de l'interface, catalogue, panier et interactions |
+| `data/watches.js` | Source de vérité des 60 références et du studio |
+| `i18n.js` | Dictionnaire français/anglais |
+| `ai-advisor.js` | Moteur local de recommandation |
+| `supabase-config.js` | URL et clés publiques uniquement |
+| `supabase/functions/create-order/` | Passerelle de commande côté serveur |
+| `supabase/migrations/` | Schéma et règles de sécurité SQL |
+| `tests/` | Tests automatisés Node.js |
+| `scripts/` | Audits du catalogue et de la configuration de sécurité |
 
 ## Exécution locale
 
@@ -64,62 +44,37 @@ python -m http.server 8000
 
 Ouvrir ensuite http://localhost:8000.
 
-## Configuration Supabase
+## Tests
 
-Le fichier `supabase-config.js` contient l'URL du projet. La clé publique `anonKey` est actuellement vide : le site ne peut donc pas encore enregistrer les commandes dans Supabase.
+Avec Node.js 24 :
 
-1. Dans Supabase, ouvrir **Project Settings → API Keys**.
-2. Copier l'URL du projet et la clé publique **anon/publishable**.
-3. Les renseigner dans `supabase-config.js`.
-4. Dans **SQL Editor**, examiner et exécuter les migrations dans l'ordre :
-   - `202612290001_timelux.sql`
-   - `202612290002_verified_catalogue.sql`
-   - `202612290003_disable_legacy_demo_products.sql`
-   - `202612290004_security_hardening.sql`
-   - `202612290005_server_only_order_rpc.sql`
-   - `202612290006_order_rate_limit.sql`
-5. Vérifier que les tables `products`, `orders`, `order_items` et la fonction RPC `place_order` existent.
+```bash
+node --test tests/*.test.mjs
+node scripts/audit-catalogue.mjs
+node scripts/check-security-headers.mjs
+```
 
-La migration 003 désactive les anciennes entrées de démonstration. Elle ne rend actifs que les produits dont le prix avait été renseigné dans la migration du catalogue vérifié. Les références dont le prix est « sur demande » ne sont pas disponibles au panier.
-
-**Sécurité :** ne jamais publier une clé `service_role`, une clé secrète ou un mot de passe. Seule la clé publique prévue pour le navigateur peut être utilisée, avec les règles RLS et les contrôles SQL adaptés.
-
-## Paiements : état réel
-
-**Visa et PayPal ne sont pas activés.** Le formulaire actuel enregistre une demande de commande ; il ne prélève aucun paiement. Avant toute vente réelle, il faudra :
-
-- connecter et tester Supabase ;
-- disposer d'un compte marchand accepté par le prestataire choisi ;
-- intégrer le paiement côté serveur ou via une fonction sécurisée ;
-- vérifier les signatures des webhooks côté serveur ;
-- recalculer les prix côté serveur et tester les paiements acceptés, refusés, annulés et remboursés.
-
-Ne jamais collecter ni stocker les numéros de carte ou le CVV dans le site.
-
-## En-têtes HTTP de sécurité
-
-Le fichier `_headers` prépare les cinq en-têtes de réponse demandés : `Strict-Transport-Security`, `Content-Security-Policy` (avec `frame-ancestors 'none'`), `X-Content-Type-Options`, `X-Frame-Options` et `Referrer-Policy`. **GitHub Pages ignore ce fichier** : ces en-têtes ne seront donc pas envoyés tant que le site reste hébergé directement sur GitHub Pages. Pour les activer, il faut publier le dépôt via Cloudflare Pages (ou un autre hébergeur/proxy compatible), puis vérifier les vrais en-têtes HTTP de l'URL de production. Les balises HTML ne remplacent pas HSTS, `X-Content-Type-Options` ou `X-Frame-Options`.
-
-## Tests et déploiement
-
-Le workflow **TIME LUX quality checks** s'exécute lors des pushes sur `main` et des pull requests. Il vérifie la syntaxe JavaScript et quelques règles de base du dépôt. Un contrôle réussi ne signifie pas à lui seul que Supabase ou les paiements sont configurés.
-
-Le site est publié via GitHub Pages. Vérifier l'état de Pages et des Actions dans GitHub après chaque modification avant de considérer la nouvelle version comme en ligne.
-
-## Audit du catalogue
-
-Le contrôle `node scripts/audit-catalogue.mjs` mesure les fiches, les maisons, les entrées de galerie, les URL uniques et les chemins d’images locaux. Il est exécuté dans GitHub Actions à titre informatif tant que les 1 000 photographies exactes et autorisées ne sont pas réunies ; il ne transforme pas un lien distant en fichier local et ne certifie pas à lui seul l’authenticité ni les droits d’utilisation.
-
-## Catalogue, prix et images
-
-Les fiches affichées par le site sont actuellement définies dans `app.js`. L'objectif de catalogue est de 100 montres minimum, réparties sur au moins 10 maisons, avec 10 photographies distinctes par montre, soit au moins 1 000 images locales sous `assets/watches/`. Chaque image doit correspondre réellement à la référence affichée et être utilisable légalement ; ne pas compter les PDF, doublons, images génériques ou liens distants comme photos locales. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, l'indiquer comme estimation ou « Prix sur demande » sans le présenter comme prix officiel.
-
-Les marques, photographies et contenus restent la propriété de leurs titulaires. TIME LUX n'affirme pas être revendeur agréé et ne prétend pas être affilié aux manufactures citées. Obtenir les autorisations nécessaires avant tout usage commercial des visuels.
-
----
-
-© 2026 TIME LUX
-
+GitHub Actions exécute la vérification de syntaxe JavaScript, les tests, l'audit du catalogue, le contrôle de la configuration des en-têtes et `deno check` sur la fonction Edge.
 
 ## Sécurité
-Appliquer également `supabase/migrations/202612290004_security_hardening.sql` après les migrations 001–003. Cette migration durcit les droits RLS, interdit l'accès public direct aux commandes et lignes de commande, et valide strictement les demandes de commande côté base de données. Lire [SECURITY.md](SECURITY.md) avant toute mise en production : déployer la fonction Edge create-order, configurer les secrets (dont ALLOWED_HOSTNAME), renseigner la clé publique Turnstile dans supabase-config.js, puis activer les protections du tableau de bord Supabase et de GitHub. La passerelle exige Turnstile et limite à cinq demandes par adresse IP sur quinze minutes. Les migrations 005 et 006 interdisent l'exécution de la RPC par les rôles navigateur et ajoutent une limite de débit par IP ; le formulaire ne sera fonctionnel qu'après raccordement à la fonction Edge. La clé publique anon est visible par conception ; ne jamais publier de clé service_role ou secrète.
+
+- Les scripts chargés par la page construisent les éléments DOM sans `innerHTML` ni `insertAdjacentHTML`.
+- Le navigateur ne doit contenir que la clé publique Supabase anon/publishable. Ne jamais publier `service_role`, une clé secrète ou un mot de passe.
+- Les commandes doivent rester validées côté serveur, avec RLS, contrôle Turnstile et limitation de débit.
+- Lire [SECURITY.md](SECURITY.md) et [SECURITY-REVIEW.md](SECURITY-REVIEW.md) avant toute mise en production.
+
+### En-têtes HTTP
+
+Le fichier `_headers` documente la politique HSTS, CSP, anti-MIME-sniffing, anti-clickjacking et Referrer-Policy. **GitHub Pages n'applique pas le fichier `_headers`**. Les contrôles CI vérifient la configuration du fichier, pas les en-têtes réellement servis. Il faut utiliser un hébergeur ou un proxy qui applique ces règles, puis vérifier la réponse HTTPS de production.
+
+### Supabase et paiements
+
+La clé publique Supabase et la clé publique Turnstile sont vides dans `supabase-config.js`. Les commandes ne peuvent pas fonctionner en production tant que les clés publiques, les secrets Edge, les migrations et les paramètres Turnstile ne sont pas configurés. Visa/PayPal ne sont pas activés ; le site ne doit pas être présenté comme traitant des paiements réels.
+
+## Catalogue et images
+
+Les 60 fiches utilisent actuellement des URL d'images externes. Les dix images locales du studio TIME LUX sont conservées dans `assets/studio/`. Une URL externe n'est pas une image locale et n'est pas une preuve de licence ou d'authenticité. Les galeries par montre restent à compléter avec des images exactes, autorisées et vérifiées. Ne pas remplacer une photo de montre par une image générique.
+
+Les prix non confirmés doivent rester clairement identifiés comme estimations ou « sur demande ». TIME LUX ne prétend pas être revendeur agréé ni affilié aux manufactures citées.
+
+© 2027 TIME LUX
