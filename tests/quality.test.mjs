@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { CLIENT_FILES } from "../scripts/client-files.mjs";
 
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync("data/watches.js", "utf8"), context);
@@ -34,7 +35,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of CLIENT_FILES) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -42,13 +43,9 @@ test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
 
 test("index loads the data modules before the application", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const order = ["supabase-config.js", "i18n.js", "data/watches.js", "ai-advisor.js", "app.js"];
-  let previous = -1;
-  for (const file of order) {
-    const position = html.indexOf(file);
-    assert.ok(position > previous, file + " is missing or loaded out of order");
-    previous = position;
-  }
+  assert.match(html, /<script src="app\\.min\\.js\\?v=[^"]+" defer><\\/script>/);
+  assert.equal((html.match(/<script\\b/g) || []).length, 1);
+  assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
 });
 
 test("application controller stays small and feature modules are separated", () => {
@@ -68,29 +65,9 @@ test("application controller stays small and feature modules are separated", () 
 
 test("classic script dependencies are loaded before their consumers", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const order = [
-    "core/persistence.js",
-    "supabase-config.js",
-    "i18n.js",
-    "data/watches.js",
-    "core/catalog-state.js",
-    "core/catalog-query.js",
-    "ai-advisor.js",
-    "features/translations.js",
-    "features/hero.js",
-    "features/advisor.js",
-    "features/catalogue.js",
-    "features/product-details.js",
-    "features/commerce.js",
-    "features/events.js",
-    "app.js"
-  ];
-  let previous = -1;
-  for (const file of order) {
-    const position = html.indexOf(file);
-    assert.ok(position > previous, file + " is missing or loaded out of order");
-    previous = position;
-  }
+  assert.equal((html.match(/<script\\b/g) || []).length, 1, "one bundled script should be loaded");
+  assert.ok(CLIENT_FILES.indexOf("core/persistence.js") < CLIENT_FILES.indexOf("supabase-config.js"));
+  assert.equal(CLIENT_FILES[CLIENT_FILES.length - 1], "app.js");
 });
 
 test("persistence module exposes a frozen and safe core API", () => {
@@ -138,7 +115,7 @@ test("HTML contains unique IDs and every local resource resolves", () => {
 test("loaded scripts only query IDs that exist in the document", () => {
   const html = fs.readFileSync("index.html", "utf8");
   const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
-  const scripts = ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js"];
+  const scripts = CLIENT_FILES;
   for (const file of scripts) {
     const source = fs.readFileSync(file, "utf8");
     for (const match of source.matchAll(/\$\(["']#([A-Za-z0-9_-]+)["']\)/g)) {
@@ -412,4 +389,21 @@ test("ordinary users cannot self-promote or directly access customer orders", ()
   assert.doesNotMatch(migration, /grant\s+(?:insert|update|delete|all)\s+on\s+(?:table\s+)?public\.admin_users\s+to\s+(?:anon|authenticated)/i);
   assert.match(migration, /using \(\(select public\.is_time_lux_admin\(\)\)\)/i);
   assert.match(migration, /with check \(\(select public\.is_time_lux_admin\(\)\)\)/i);
+});
+
+test("the single browser bundle and isolated Wasmer package are generated", () => {
+  const bundle = fs.readFileSync("app.min.js", "utf8");
+  assert.ok(bundle.length > 10000 && bundle.length < 350000, "unexpected browser bundle size");
+  assert.equal(fs.readFileSync("public/index.html", "utf8"), fs.readFileSync("index.html", "utf8"));
+  assert.equal(fs.readFileSync("public/app.min.js", "utf8"), bundle);
+  assert.equal(fs.existsSync("public/supabase"), false, "database files must not be web-accessible");
+  assert.equal(fs.existsSync("public/.github"), false, "repository metadata must not be web-accessible");
+});
+
+test("Turnstile is loaded only when verified checkout opens", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  const events = fs.readFileSync("features/events.js", "utf8");
+  assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
+  assert.match(events, /function loadTurnstile\\(\\)/);
+  assert.match(events, /await loadTurnstile\\(\\)/);
 });
