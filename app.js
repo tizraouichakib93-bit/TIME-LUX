@@ -11,31 +11,9 @@ const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-m
 const PAGE_SIZE = 12;
 
 // Safe URL sanitizer (external HTTPS or strict local assets/)
-function safeUrl(value, allowLocalAsset = false) {
-  if (typeof value !== "string" || !value.trim()) return "";
-  const t = value.trim();
-  if (allowLocalAsset && /^assets\/[a-zA-Z0-9._/-]+\.(jpg|jpeg|png|webp|avif|svg)$/i.test(t) && !t.includes("..")) return t;
-  try {
-    const u = new URL(t);
-    return u.protocol === "https:" ? u.href : "";
-  } catch {
-    return "";
-  }
-}
-
-function loadStore(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
-}
-function saveStore(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-}
-
-function loadLang() {
-  try {
-    const v = localStorage.getItem("timelux-lang");
-    return v === "en" || v === "fr" ? v : "fr";
-  } catch { return "fr"; }
-}
+// Persistence and URL policy live in a dedicated core module.
+if (!window.TIME_LUX_CORE) throw new Error("TIME LUX core module must load before app.js.");
+const { safeUrl, loadStore, saveStore, loadLang } = window.TIME_LUX_CORE;
 
 function loadCart() {
   const raw = loadStore("timelux-cart-v3", []);
