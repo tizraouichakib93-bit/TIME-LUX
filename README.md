@@ -109,3 +109,8 @@ Les 60 fiches utilisent actuellement des URL d'images externes. Les dix images l
 Les prix non confirmés doivent rester clairement identifiés comme estimations ou « sur demande ». TIME LUX ne prétend pas être revendeur agréé ni affilié aux manufactures citées.
 
 © 2027 TIME LUX
+
+
+### Browser delivery
+
+The CI build concatenates the ordered classic-script sources into `app.min.js` without changing their shared global execution model. The Wasmer package publishes only `public/`, not repository-only SQL migrations, tests, or configuration.
