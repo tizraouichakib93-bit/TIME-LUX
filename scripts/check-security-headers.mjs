@@ -67,6 +67,9 @@ for (const [name, policy] of [["index.html", htmlCsp], ["_headers", headerCsp]])
 }
 
 const wasmerConfig = fs.readFileSync("settings/config.toml", "utf8");
+if (!/^security-headers\s*=\s*true\s*$/m.test(wasmerConfig)) {
+  throw new Error("Wasmer built-in security headers must be enabled");
+}
 const wasmerCsp = wasmerConfig.match(/^\s*Content-Security-Policy\s*=\s*"([^"]+)"/im)?.[1] ?? "";
 if (!wasmerCsp) throw new Error("Wasmer response CSP is missing from settings/config.toml");
 if (wasmerCsp !== headerCsp) throw new Error("Wasmer CSP and _headers CSP must stay identical");
