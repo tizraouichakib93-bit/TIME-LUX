@@ -795,3 +795,39 @@ form textarea { min-height: 76px; resize: vertical; }
   .preloader { display: none; }
   .reveal, .reveal-hero { opacity: 1 !important; transform: none !important; }
 }
+
+
+/* Account and administrator experience — additive to the existing visual system. */
+.account-btn, .admin-nav-btn {
+  border: 1px solid var(--line-dark); background: transparent; color: var(--gold-bright);
+  padding: 9px 12px; font: 600 9px "DM Sans", sans-serif; letter-spacing: 1px;
+  cursor: pointer; white-space: nowrap; transition: border-color .2s, background .2s, color .2s;
+}
+.account-btn:hover, .admin-nav-btn:hover { border-color: var(--gold); background: rgba(201,169,110,.09); }
+.admin-nav-btn { color: var(--gold); }
+.account-modal, .admin-modal { z-index: 96; max-width: 560px; max-height: 88vh; overflow: auto; }
+.account-modal h2, .admin-modal h2 { margin-bottom: 8px; }
+.account-status, .admin-notice { color: var(--muted-light); font-size: 11px; margin: 8px 0 20px; }
+.account-form { display: grid; gap: 9px; margin-top: 16px; }
+.account-form h3 { font: 500 18px "Playfair Display", serif; margin: 0 0 4px; }
+.account-form label { color: var(--muted-light); font-size: 10px; letter-spacing: .5px; }
+.account-form input { margin: 0 0 7px; }
+.account-divider { color: var(--muted-light); text-align: center; font-size: 9px; letter-spacing: 2px; margin: 18px 0; }
+.form-message.is-error { color: #b33d3d; }
+.admin-refresh { margin: 8px 0 18px; }
+.admin-orders { display: grid; gap: 12px; }
+.admin-order { border: 1px solid var(--line-light); padding: 14px; background: #fff; color: var(--ink); }
+.admin-order-head, .admin-order-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.admin-order-head small { color: var(--muted-light); }
+.admin-order p { font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-order-items { padding-left: 18px; font-size: 11px; line-height: 1.7; }
+.admin-status { min-width: 110px; padding: 8px; border: 1px solid var(--line-light); background: #fff; color: var(--ink); }
+.admin-save { padding: 8px 12px; font-size: 10px; }
+@media (max-width: 1100px) {
+  .account-btn, .admin-nav-btn { padding: 8px; font-size: 8px; }
+}
+@media (max-width: 760px) {
+  .account-btn, .admin-nav-btn { padding: 7px 8px; }
+  .admin-order-foot { flex-wrap: wrap; }
+  .account-modal, .admin-modal { width: min(94vw, 560px); padding: 52px 18px 24px; }
+}
