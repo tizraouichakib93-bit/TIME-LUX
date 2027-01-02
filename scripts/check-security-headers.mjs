@@ -67,6 +67,10 @@ for (const [name, policy] of [["index.html", htmlCsp], ["_headers", headerCsp]])
 }
 
 const wasmerConfig = fs.readFileSync("settings/config.toml", "utf8");
+// Root requests may be matched before or after index.html resolution by the host.
+for (const route of ['source = "/"', 'source = "/index.html"', 'source = "**"']) {
+  if (!wasmerConfig.includes(route)) throw new Error("Wasmer response headers missing route coverage: " + route);
+}
 if (!/^security-headers\s*=\s*true\s*$/m.test(wasmerConfig)) {
   throw new Error("Wasmer built-in security headers must be enabled");
 }
