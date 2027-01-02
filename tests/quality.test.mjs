@@ -228,16 +228,26 @@ test("URL policy rejects embedded credentials while preserving valid HTTPS and l
   assert.equal(safeUrl("javascript:alert(1)", true), "");
 });
 
-test("CSP permits every external catalogue image and gallery origin", () => {
-  const html = fs.readFileSync("_headers", "utf8");
-  const directive = html.match(/img-src ([^;]+)/);
-  assert.ok(directive, "img-src directive must exist");
-  const allowed = new Set(directive[1].split(/\s+/));
-  const externalUrls = products.flatMap(product => [
+test("both enforced CSP policies permit every external catalogue image and gallery origin", () => {
+  const headers = fs.readFileSync("_headers", "utf8");
+  const html = fs.readFileSync("index.html", "utf8");
+  const metaTag = html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0] ?? "";
+  const metaPolicy = metaTag.match(/content=["']([^"']+)["']/i)?.[1] ?? "";
+  const headerPolicy = headers.match(/Content-Security-Policy:\s*([^\n]+)/i)?.[1] ?? "";
+  assert.ok(metaPolicy, "index.html CSP meta policy must exist");
+  assert.ok(headerPolicy, "_headers CSP response policy must exist");
+
+  const origins = [...new Set(products.flatMap(product => [
     product.image,
     ...(Array.isArray(product.gallery) ? product.gallery : [])
-  ]).filter(value => typeof value === "string" && /^https:\/\//i.test(value));
-  const blocked = [...new Set(externalUrls.map(value => new URL(value).origin))]
-    .filter(origin => !allowed.has(origin));
-  assert.deepEqual(blocked, [], "catalogue image origins missing from CSP");
+  ]).filter(value => typeof value === "string" && /^https:\/\//i.test(value))
+    .map(value => new URL(value).origin))];
+
+  for (const [name, policy] of [["index.html", metaPolicy], ["_headers", headerPolicy]]) {
+    const directive = policy.match(/(?:^|;\s*)img-src\s+([^;]+)/i);
+    assert.ok(directive, name + " must define img-src");
+    const allowed = new Set(directive[1].split(/\s+/));
+    const blocked = origins.filter(origin => !allowed.has(origin));
+    assert.deepEqual(blocked, [], name + " CSP blocks catalogue image origins");
+  }
 });
