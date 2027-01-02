@@ -1,6 +1,8 @@
 name: TIME LUX production security smoke test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "23 5 * * *"
@@ -18,24 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check production HTTPS response
+      - name: Check production HTTPS response (allow deployment propagation)
         run: |
           node --input-type=module <<'NODE'
           const url = "https://time-lux.wasmer.app/";
-          const response = await fetch(url, {
-            method: "GET",
-            redirect: "follow",
-            signal: AbortSignal.timeout(20000),
-            headers: { "User-Agent": "TIME-LUX-production-security-check/1.0" }
-          });
-
-          if (!response.ok) {
-            throw new Error(`Production endpoint returned HTTP ${response.status}`);
-          }
-          if (new URL(response.url).protocol !== "https:") {
-            throw new Error("Production endpoint did not remain on HTTPS");
-          }
-
           const expected = {
             "strict-transport-security": "max-age=31536000",
             "x-content-type-options": "nosniff",
@@ -47,29 +35,49 @@ jobs:
             "cross-origin-opener-policy": "same-origin"
           };
 
-          const failures = [];
-          for (const [name, value] of Object.entries(expected)) {
-            const actual = response.headers.get(name);
-            if (actual !== value) failures.push(`${name}: expected "${value}", received ${JSON.stringify(actual)}`);
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+          let lastFailures = [];
+
+          for (let attempt = 1; attempt <= 6; attempt++) {
+            const response = await fetch(url, {
+              method: "GET",
+              redirect: "follow",
+              signal: AbortSignal.timeout(20000),
+              headers: { "User-Agent": "TIME-LUX-production-security-check/1.0" }
+            });
+
+            const failures = [];
+            if (!response.ok) failures.push(`HTTP status: expected success, received ${response.status}`);
+            if (new URL(response.url).protocol !== "https:") failures.push("Final response URL is not HTTPS");
+
+            for (const [name, value] of Object.entries(expected)) {
+              const actual = response.headers.get(name);
+              if (actual !== value) failures.push(`${name}: expected "${value}", received ${JSON.stringify(actual)}`);
+            }
+
+            const csp = response.headers.get("content-security-policy") || "";
+            for (const required of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
+              if (!csp.includes(required)) failures.push(`Content-Security-Policy missing: ${required}`);
+            }
+            if (csp.includes("'unsafe-inline'") || csp.includes("*")) {
+              failures.push("Content-Security-Policy contains an unsafe inline or wildcard source");
+            }
+
+            await response.body?.cancel();
+            if (failures.length === 0) {
+              console.log("PASS: production HTTPS endpoint returned all expected security headers.");
+              console.log("PASS: CSP has restrictive baseline directives without unsafe-inline or wildcard sources.");
+              console.log("HTTP status:", response.status);
+              console.log("Final URL:", response.url);
+              process.exit(0);
+            }
+
+            lastFailures = failures;
+            console.log(`Attempt ${attempt}/6: deployment not yet passing live security checks.`);
+            if (attempt < 6) await sleep(20000);
           }
 
-          const csp = response.headers.get("content-security-policy") || "";
-          for (const required of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
-            if (!csp.includes(required)) failures.push(`Content-Security-Policy missing: ${required}`);
-          }
-          if (csp.includes("'unsafe-inline'") || csp.includes("*")) {
-            failures.push("Content-Security-Policy contains an unsafe inline or wildcard source");
-          }
-
-          await response.body?.cancel();
-          if (failures.length) {
-            console.error("Production security-header verification FAILED:");
-            for (const failure of failures) console.error(" - " + failure);
-            process.exit(1);
-          }
-
-          console.log("PASS: production HTTPS endpoint returned all expected security headers.");
-          console.log("PASS: CSP includes restrictive baseline directives without unsafe-inline or wildcard sources.");
-          console.log("HTTP status:", response.status);
-          console.log("Final URL:", response.url);
+          console.error("Production security-header verification FAILED after deployment wait:");
+          for (const failure of lastFailures) console.error(" - " + failure);
+          process.exit(1);
           NODE
