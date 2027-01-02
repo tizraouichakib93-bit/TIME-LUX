@@ -270,6 +270,7 @@ jobs:
           set -e
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -path './.git' -prune -o -name '*.js' -type f -print0)
           node --test tests/*.test.mjs
+          node scripts/build-bundle.mjs --check
           node scripts/audit-catalogue.mjs
           node scripts/check-security-headers.mjs
       - name: Commit optimized images
