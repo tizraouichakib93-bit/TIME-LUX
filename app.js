@@ -119,12 +119,16 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// Creates image nodes with safe defaults and defers non-critical image downloads.
+// Callers can override loading for the hero or an image that must be visible immediately.
 function imgEl(src, alt, attrs = {}) {
   const url = safeUrl(src, true);
   const node = el("img", { src: url, alt: alt || "", loading: "lazy", referrerpolicy: "no-referrer", decoding: "async", ...attrs });
   return node;
 }
 
+// Formats display-only prices in the site's EUR locale.
+// This presentation helper never establishes an orderable price or payment authority.
 function formatPrice(p) {
   const t = dict().collection;
   if (p.price === null || !Number.isFinite(p.price)) {
@@ -151,6 +155,8 @@ function updateClock() {
     }).format(new Date());
   } catch {}
 }
+// Starts one Geneva clock timer and avoids duplicate intervals.
+// Visibility changes are handled centrally so hidden tabs do not waste CPU.
 function startClock() {
   if (clockTimer || document.hidden) return;
   updateClock();
@@ -162,6 +168,8 @@ function stopClock() {
   clockTimer = 0;
 }
 
+// Starts the hero carousel only when motion is permitted and the page is visible.
+// The matching stop function owns timer cleanup to prevent duplicate rotations.
 function startHeroRotation() {
   if (reducedMotion || heroTimer || document.hidden) return;
   heroTimer = setInterval(() => {
