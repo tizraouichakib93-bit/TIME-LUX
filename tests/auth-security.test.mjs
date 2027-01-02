@@ -27,8 +27,15 @@ test("browser authentication never trusts client metadata or stores sessions per
   assert.match(auth, /async function resolveRoleSafely\(\)/);
   assert.equal((auth.match(/await resolveRoleSafely\(\)/g) || []).length, 2,
     "signup and sign-in must remain successful when the supplementary admin lookup fails");
-  assert.match(auth, /catch \(error\)[\s\S]*?Création impossible" \+ code \+ " : " \+ detail/,
-    "signup must display the actual Supabase or network error instead of hiding it");
+  assert.match(auth, /function authFailureMessage\(error, action\)/,
+    "provider errors must be mapped to safe, actionable user messages");
+  assert.match(auth, /code === "invalid_credentials"/);
+  assert.match(auth, /code === "email_not_confirmed"/);
+  assert.match(auth, /status === 429/);
+  assert.match(auth, /authFailureMessage\(error, "login"\)/);
+  assert.match(auth, /authFailureMessage\(error, "signup"\)/);
+  assert.doesNotMatch(auth, /message\(output, "Création impossible" \+ code \+ " : " \+ detail/,
+    "raw provider descriptions must not be exposed to visitors");
 });
 
 test("database grants administrator access through an explicit UUID allow-list and RLS", () => {
