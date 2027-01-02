@@ -34,7 +34,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "core/catalog-query.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -63,6 +63,7 @@ test("application controller stays small and feature modules are separated", () 
   assert.ok(fs.existsSync("features/events.js"));
   assert.ok(fs.existsSync("core/persistence.js"));
   assert.ok(fs.existsSync("core/catalog-state.js"));
+  assert.ok(fs.existsSync("core/catalog-query.js"));
 });
 
 test("classic script dependencies are loaded before their consumers", () => {
@@ -73,6 +74,7 @@ test("classic script dependencies are loaded before their consumers", () => {
     "i18n.js",
     "data/watches.js",
     "core/catalog-state.js",
+    "core/catalog-query.js",
     "ai-advisor.js",
     "features/translations.js",
     "features/hero.js",
@@ -147,4 +149,32 @@ test("loaded scripts only query IDs that exist in the document", () => {
 
 test("obsolete nested preview copy is not part of the deployed repository", () => {
   assert.equal(fs.existsSync("TIME-LUX-preview"), false);
+});
+
+
+test("catalogue query rules filter favourites, availability and text without mutating source", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync("core/catalog-query.js", "utf8"), context);
+  const query = context.window.TIME_LUX_CATALOG_QUERY;
+  const sample = [
+    { id: 1, name: "Alpha", brand: "Rolex", category: "Sport", reference: "A1", movement: "Auto", price: 100, orderable: true },
+    { id: 2, name: "Beta", brand: "Omega", category: "Prestige", reference: "B2", movement: "Manual", price: 200, orderable: false },
+    { id: 3, name: "Gamma", brand: "Rolex", category: "Sport", reference: "C3", movement: "Auto", price: null, orderable: false }
+  ];
+  const originalOrder = sample.map(product => product.id);
+  assert.deepEqual(Array.from(query.filterProducts(sample, { category: "Favoris", favorites: [3] }), p => p.id), [3]);
+  assert.deepEqual(Array.from(query.filterProducts(sample, { availability: "orderable" }), p => p.id), [1]);
+  assert.deepEqual(Array.from(query.filterProducts(sample, { query: "manual" }), p => p.id), [2]);
+  assert.deepEqual(Array.from(query.filterProducts(sample, { brand: "Rolex", sort: "name" }), p => p.id), [1, 3]);
+  assert.deepEqual(sample.map(product => product.id), originalOrder, "sorting must not mutate the source catalogue");
+});
+
+test("catalogue query preserves null-price ordering semantics", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync("core/catalog-query.js", "utf8"), context);
+  const sample = [
+    { id: 1, name: "A", brand: "X", category: "Sport", reference: "1", movement: "Auto", price: null },
+    { id: 2, name: "B", brand: "X", category: "Sport", reference: "2", movement: "Auto", price: 50 }
+  ];
+  assert.deepEqual(Array.from(context.window.TIME_LUX_CATALOG_QUERY.filterProducts(sample, { sort: "price-asc" }), p => p.id), [2, 1]);
 });
