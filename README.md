@@ -1,125 +1,178 @@
 # TIME LUX
 
-**Le temps a du style.** TIME LUX est une vitrine e-commerce de haute horlogerie traditionnelle, avec une interface en français et des prix affichés en euros (EUR).
+**Le temps a du style.** TIME LUX est une vitrine horlogère responsive, avec catalogue, fiches détaillées, panier local et passerelle de demandes de commande via Supabase.
 
-- **Site :** https://tizraouichakib93-bit.github.io/TIME-LUX/
-- **Dépôt :** https://github.com/tizraouichakib93-bit/TIME-LUX
-- **Branche de production :** `main`
-- **Devise :** EUR (€)
+- **Production:** https://tizraouichakib93-bit.github.io/TIME-LUX/
+- **Repository:** https://github.com/tizraouichakib93-bit/TIME-LUX
+- **Production branch:** `main`
+- **Currency:** EUR (€)
 
-## Fonctionnalités
+> **Project status:** this is a security-focused incremental refactor. Catalogue, cart persistence and checkout transport are now separated into explicit modules with unit tests. The legacy DOM composition in `app.js` is being migrated incrementally; the whole application is not yet a complete Clean Architecture implementation or security certification.
 
-- Présentation de la maison TIME LUX et de sa sélection horlogère.
-- Catalogue avec recherche et filtres.
-- Fiches produit avec référence, caractéristiques et lien vers la manufacture.
-- Panier local dans le navigateur.
-- Enregistrement d'une demande de commande via Supabase lorsque la base est configurée.
-- Mise en page responsive pour mobile et ordinateur.
+## Features
 
-Le catalogue front-end contient actuellement **25 fiches réparties entre 10 maisons**. Il ne répond pas encore à l'objectif demandé : au moins 10 maisons, 10 montres par maison (100 montres minimum) et 10 photographies différentes, exactes et stockées localement pour chaque montre (1 000 fichiers image minimum). Les galeries actuelles sont incomplètes et reposent encore sur des URL externes ; elles ne doivent pas être considérées comme conformes à cet objectif.
+- Responsive storefront and horology catalogue.
+- Search, brand/category filters, sorting, pagination and product details.
+- Browser cart with defensive parsing and quantity limits.
+- Checkout requests through a Supabase Edge Function.
+- Server-side validation, Cloudflare Turnstile, database-side price lookup and order rate limiting.
+- GitHub Actions quality checks, CodeQL analysis and GitHub Pages deployment workflow.
 
-## Technologies
+The current catalogue contains 30 editorial product records across 10 brands. Prices and availability are not uniformly verified. Only records explicitly marked `orderable: true` may enter checkout; the database recalculates every final price. Remote image links are not locally hosted assets and may require licensing review.
 
-- HTML5, CSS3 et JavaScript natif
-- Supabase / PostgreSQL pour les demandes de commande
-- GitHub Pages pour l'hébergement statique
-- GitHub Actions pour les contrôles automatiques
+## Technology
 
-Aucune compilation n'est nécessaire pour le site statique.
+- HTML5, CSS3 and native JavaScript ES modules.
+- Node.js built-in test runner (no runtime npm dependencies).
+- Supabase PostgreSQL and Edge Functions (Deno).
+- Cloudflare Turnstile.
+- GitHub Actions and GitHub Pages.
 
-## Structure
+## Architecture
 
 ```text
 TIME-LUX/
 ├── index.html
+├── app.js                         # Legacy presentation composition; migration in progress
 ├── styles.css
-├── app.js
-├── supabase-config.js
-├── SECURITY.md
-├── SECURITY-REVIEW.md
+├── supabase-config.js             # Public browser configuration only
+├── src/
+│   ├── domain/
+│   │   ├── catalog/products.js    # Catalogue data
+│   │   ├── cart/cart-policy.js    # Pure cart invariants
+│   │   └── order/order-policy.js  # Pure order input validation
+│   ├── application/checkout/
+│   │   └── submit-order.js        # Checkout use case
+│   └── infrastructure/
+│       ├── browser/cart-storage.js
+│       └── http/order-gateway.js
+├── tests/                          # Node built-in unit tests
+├── scripts/
 ├── supabase/
-│   ├── config.toml
-│   ├── functions/
-│   │   └── create-order/
-│   │       └── index.ts
+│   ├── functions/create-order/index.ts
 │   └── migrations/
-│       ├── 202612290001_timelux.sql
-│       ├── 202612290002_verified_catalogue.sql
-│       ├── 202612290003_disable_legacy_demo_products.sql
-│       ├── 202612290004_security_hardening.sql
-│       ├── 202612290005_server_only_order_rpc.sql
-│       └── 202612290006_order_rate_limit.sql
 └── .github/
+    ├── ISSUE_TEMPLATE/
+    ├── PULL_REQUEST_TEMPLATE.md
     └── workflows/
-        └── quality.yml
 ```
 
-## Exécution locale
+### Layer responsibilities
+
+- **Domain:** pure policies and catalogue data; no DOM, network, browser storage or Supabase dependencies.
+- **Application:** use cases coordinate domain rules with gateway interfaces.
+- **Infrastructure:** browser storage and HTTP adapters implement external boundaries.
+- **Presentation:** DOM rendering and event handling are still concentrated in `app.js`; controller extraction is a planned next step.
+- **Backend:** the Edge Function is the public order boundary; PostgreSQL owns authoritative prices, persistence and access control.
+
+### SOLID / Clean Architecture direction
+
+- **SRP:** catalogue, cart rules, order validation, storage and HTTP transport are separate responsibilities.
+- **OCP:** replace adapters without rewriting domain policies.
+- **LSP / ISP:** keep future repository/gateway contracts narrow and substitutable.
+- **DIP:** application code receives the gateway as a dependency; domain code stays framework-independent.
+- **Dependency rule:** dependencies point inward; domain modules must never import browser APIs, network clients or UI code.
+
+This is an incremental migration to reduce the risk of replacing the live storefront in one change. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Requirements and local setup
+
+- Node.js 20+ (CI uses Node 24).
+- Python 3 for the static local server.
+- Supabase CLI and Deno only when changing/deploying backend functions.
 
 ```bash
 git clone https://github.com/tizraouichakib93-bit/TIME-LUX.git
 cd TIME-LUX
+npm test
+npm run check
 python -m http.server 8000
 ```
 
-Ouvrir ensuite http://localhost:8000.
+Open `http://localhost:8000`. Do not open `index.html` through `file://`; ES modules require an HTTP server.
 
-## Configuration Supabase
+## Configuration
 
-Le fichier `supabase-config.js` contient l'URL du projet. La clé publique `anonKey` est actuellement vide : le site ne peut donc pas encore enregistrer les commandes dans Supabase.
+### Browser-safe values in `supabase-config.js`
 
-1. Dans Supabase, ouvrir **Project Settings → API Keys**.
-2. Copier l'URL du projet et la clé publique **anon/publishable**.
-3. Les renseigner dans `supabase-config.js`.
-4. Dans **SQL Editor**, examiner et exécuter les migrations dans l'ordre :
-   - `202612290001_timelux.sql`
-   - `202612290002_verified_catalogue.sql`
-   - `202612290003_disable_legacy_demo_products.sql`
-   - `202612290004_security_hardening.sql`
-   - `202612290005_server_only_order_rpc.sql`
-   - `202612290006_order_rate_limit.sql`
-5. Vérifier que les tables `products`, `orders`, `order_items` et la fonction RPC `place_order` existent.
+| Property | Purpose | Secret? |
+|---|---|---|
+| `url` | Supabase project URL | No |
+| `anonKey` | anon/publishable key | No; RLS remains mandatory |
+| `turnstileSiteKey` | Turnstile site key | No |
 
-La migration 003 désactive les anciennes entrées de démonstration. Elle ne rend actifs que les produits dont le prix avait été renseigné dans la migration du catalogue vérifié. Les références dont le prix est « sur demande » ne sont pas disponibles au panier.
+Never place `service_role`, secret API keys, database passwords or private signing keys in browser code.
 
-**Sécurité :** ne jamais publier une clé `service_role`, une clé secrète ou un mot de passe. Seule la clé publique prévue pour le navigateur peut être utilisée, avec les règles RLS et les contrôles SQL adaptés.
+### Supabase Edge Function secrets
 
-## Paiements : état réel
+Set these in the Supabase Function secret store, never in Git:
 
-**Visa et PayPal ne sont pas activés.** Le formulaire actuel enregistre une demande de commande ; il ne prélève aucun paiement. Avant toute vente réelle, il faudra :
+| Secret | Purpose |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only database access |
+| `TURNSTILE_SECRET_KEY` | CAPTCHA verification |
+| `ALLOWED_ORIGIN` | Exact production origin including scheme |
+| `ALLOWED_HOSTNAME` | Exact hostname expected from Turnstile |
 
-- connecter et tester Supabase ;
-- disposer d'un compte marchand accepté par le prestataire choisi ;
-- intégrer le paiement côté serveur ou via une fonction sécurisée ;
-- vérifier les signatures des webhooks côté serveur ;
-- recalculer les prix côté serveur et tester les paiements acceptés, refusés, annulés et remboursés.
+Example (use real values only in the secure secret store):
 
-Ne jamais collecter ni stocker les numéros de carte ou le CVV dans le site.
+```bash
+supabase secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... TURNSTILE_SECRET_KEY=... ALLOWED_ORIGIN=... ALLOWED_HOSTNAME=...
+```
 
-## En-têtes HTTP de sécurité
+## Database migrations
 
-Le fichier `_headers` prépare les cinq en-têtes de réponse demandés : `Strict-Transport-Security`, `Content-Security-Policy` (avec `frame-ancestors 'none'`), `X-Content-Type-Options`, `X-Frame-Options` et `Referrer-Policy`. **GitHub Pages ignore ce fichier** : ces en-têtes ne seront donc pas envoyés tant que le site reste hébergé directement sur GitHub Pages. Pour les activer, il faut publier le dépôt via Cloudflare Pages (ou un autre hébergeur/proxy compatible), puis vérifier les vrais en-têtes HTTP de l'URL de production. Les balises HTML ne remplacent pas HSTS, `X-Content-Type-Options` ou `X-Frame-Options`.
+Review and apply migrations in order:
 
-## Tests et déploiement
+1. `202612290001_timelux.sql`
+2. `202612290002_verified_catalogue.sql`
+3. `202612290003_disable_legacy_demo_products.sql`
+4. `202612290004_security_hardening.sql`
+5. `202612290005_server_only_order_rpc.sql`
+6. `202612290006_order_rate_limit.sql`
 
-Le workflow **TIME LUX quality checks** s'exécute lors des pushes sur `main` et des pull requests. Il vérifie la syntaxe JavaScript et quelques règles de base du dépôt. Un contrôle réussi ne signifie pas à lui seul que Supabase ou les paiements sont configurés.
+Files in GitHub do not prove that migrations have been applied to the live database. Verify schema, RLS policies, grants and function privileges in Supabase before accepting orders.
 
-Le site est publié via GitHub Pages. Vérifier l'état de Pages et des Actions dans GitHub après chaque modification avant de considérer la nouvelle version comme en ligne.
+## Tests and CI
 
-## Audit du catalogue
+```bash
+npm test
+npm run check
+npm run audit:catalogue
+npm run check:headers
+```
 
-Le contrôle `node scripts/audit-catalogue.mjs` mesure les fiches, les maisons, les entrées de galerie, les URL uniques et les chemins d’images locaux. Il est exécuté dans GitHub Actions à titre informatif tant que les 1 000 photographies exactes et autorisées ne sont pas réunies ; il ne transforme pas un lien distant en fichier local et ne certifie pas à lui seul l’authenticité ni les droits d’utilisation.
+- Unit tests cover cart normalization, invalid stored data, order validation and HTTP gateway behavior.
+- CI checks JavaScript syntax, Deno types, catalogue safeguards, security invariants and header configuration.
+- CodeQL performs static analysis; Dependabot checks GitHub Actions dependencies.
+- The Pages workflow publishes only the static frontend and required modules from `main`.
 
-## Catalogue, prix et images
+Passing static checks is not a penetration test, accessibility audit, live database verification or payment certification.
 
-Les fiches affichées par le site sont actuellement définies dans `app.js`. L'objectif de catalogue est de 100 montres minimum, réparties sur au moins 10 maisons, avec 10 photographies distinctes par montre, soit au moins 1 000 images locales sous `assets/watches/`. Chaque image doit correspondre réellement à la référence affichée et être utilisable légalement ; ne pas compter les PDF, doublons, images génériques ou liens distants comme photos locales. Ajouter une montre seulement après vérification de son nom exact, de sa référence et de ses caractéristiques auprès de la manufacture. Si le prix n'est pas confirmé, l'indiquer comme estimation ou « Prix sur demande » sans le présenter comme prix officiel.
+## Security model
 
-Les marques, photographies et contenus restent la propriété de leurs titulaires. TIME LUX n'affirme pas être revendeur agréé et ne prétend pas être affilié aux manufactures citées. Obtenir les autorisations nécessaires avant tout usage commercial des visuels.
+- The browser contains public configuration only.
+- The Edge Function checks method, exact origin, body size, payload shape, Turnstile token and hostname.
+- The Edge Function uses server-side credentials to call the database.
+- PostgreSQL validates customer data and product IDs/quantities, reads authoritative prices, applies RLS and rate-limits requests.
+- Cart state is untrusted and is revalidated on load and at the server boundary.
+- Browser-facing errors are generic; sensitive details must stay in protected logs.
 
----
+Read [SECURITY.md](SECURITY.md) and [SECURITY-REVIEW.md](SECURITY-REVIEW.md) before deployment.
 
-© 2026 TIME LUX
+## Hosting and response headers
 
+The repository includes a `_headers` file for hosts that support that convention. GitHub Pages does **not** apply it as HTTP response headers. HSTS, CSP `frame-ancestors`, clickjacking protection and other response headers must be enforced by a compatible CDN/proxy/host and verified against the live response.
 
-## Sécurité
-Appliquer également `supabase/migrations/202612290004_security_hardening.sql` après les migrations 001–003. Cette migration durcit les droits RLS, interdit l'accès public direct aux commandes et lignes de commande, et valide strictement les demandes de commande côté base de données. Lire [SECURITY.md](SECURITY.md) avant toute mise en production : déployer la fonction Edge create-order, configurer les secrets (dont ALLOWED_HOSTNAME), renseigner la clé publique Turnstile dans supabase-config.js, puis activer les protections du tableau de bord Supabase et de GitHub. La passerelle exige Turnstile et limite à cinq demandes par adresse IP sur quinze minutes. Les migrations 005 et 006 interdisent l'exécution de la RPC par les rôles navigateur et ajoutent une limite de débit par IP ; le formulaire ne sera fonctionnel qu'après raccordement à la fonction Edge. La clé publique anon est visible par conception ; ne jamais publier de clé service_role ou secrète.
+## Payments
+
+Visa and PayPal are **not active**. The current flow records an order request only; it does not charge a card or transfer money. Do not collect card numbers or CVV in this website. Real payments require an approved merchant account, server-side provider integration, signed webhook verification, reconciliation and end-to-end testing.
+
+## Contributing
+
+Use the issue templates for bugs and feature requests. Pull requests should include tests, describe security implications and avoid unrelated formatting changes. Never include customer data, credentials or private configuration in issues or pull requests.
+
+## License
+
+The repository includes the MIT License for project software. Third-party trademarks, product photographs, brand assets and manufacturer content are not relicensed; their owners retain their rights. Confirm image licences and permissions before commercial use.
