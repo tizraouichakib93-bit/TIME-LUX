@@ -14,7 +14,8 @@
 - Atelier visuel à dix angles pour le concept TIME LUX.
 - Conseiller horloger local bilingue (français/anglais).
 - Panier séparant les références à prix validé des demandes de devis.
-- Authentification Supabase (création de compte, connexion et déconnexion) avec session limitée à l’onglet.
+- Authentification Supabase (création de compte, connexion et déconnexion) avec session limitée à l’onglet et messages d’erreur utilisateur contrôlés.
+- Chargement différé des scripts first-party (`defer` en ordre de dépendance), des images non prioritaires (`loading=lazy`) et du script Turnstile uniquement lorsqu’un checkout vérifié est configuré.
 - Console Admin de commandes protégée par un rôle attribué en base, avec lecture des commandes et mise à jour contrôlée de leur statut.
 - Intégration Supabase/Turnstile pour les demandes de commande, sous réserve de configuration des clés, secrets et migrations.
 
