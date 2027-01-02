@@ -34,7 +34,7 @@ test("all ten local studio images exist", () => {
 });
 
 test("loaded application scripts contain no dynamic HTML parsing sinks", () => {
-  for (const file of ["app.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
+  for (const file of ["app.js", "features/rendering.js", "features/events.js", "core/persistence.js", "core/catalog-state.js", "ai-advisor.js", "data/watches.js", "i18n.js"]) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /\.innerHTML\s*=|insertAdjacentHTML\s*\(/, file);
   }
@@ -49,4 +49,62 @@ test("index loads the data modules before the application", () => {
     assert.ok(position > previous, file + " is missing or loaded out of order");
     previous = position;
   }
+});
+
+test("application controller stays small and feature modules are separated", () => {
+  const app = fs.readFileSync("app.js", "utf8");
+  assert.ok(app.split("\n").length < 260, "app.js should remain a small bootstrap/controller");
+  assert.ok(fs.existsSync("features/rendering.js"));
+  assert.ok(fs.existsSync("features/events.js"));
+  assert.ok(fs.existsSync("core/persistence.js"));
+  assert.ok(fs.existsSync("core/catalog-state.js"));
+});
+
+test("classic script dependencies are loaded before their consumers", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  const order = [
+    "core/persistence.js",
+    "supabase-config.js",
+    "i18n.js",
+    "data/watches.js",
+    "core/catalog-state.js",
+    "ai-advisor.js",
+    "features/rendering.js",
+    "app.js",
+    "features/events.js"
+  ];
+  let previous = -1;
+  for (const file of order) {
+    const position = html.indexOf(file);
+    assert.ok(position > previous, file + " is missing or loaded out of order");
+    previous = position;
+  }
+});
+
+test("persistence module exposes a frozen and safe core API", () => {
+  const context = {
+    window: { localStorage: {
+      getItem: key => key === "timelux-lang" ? "en" : null,
+      setItem: () => {}
+    } }
+  };
+  vm.runInNewContext(fs.readFileSync("core/persistence.js", "utf8"), context);
+  const core = context.window.TIME_LUX_CORE;
+  assert.equal(core.loadLang(), "en");
+  assert.equal(core.safeUrl("https://example.com/a.jpg"), "https://example.com/a.jpg");
+  assert.equal(core.safeUrl("javascript:alert(1)"), "");
+  assert.ok(Object.isFrozen(core));
+});
+
+test("catalogue state module validates cart and saved product IDs", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync("core/catalog-state.js", "utf8"), context);
+  const products = [{ id: 1 }, { id: 2 }];
+  const storage = {
+    "timelux-cart-v3": [{ id: 1, qty: 2 }, { id: 99, qty: 1 }, { id: 2, qty: 8 }],
+    "timelux-favs-v2": [1, 99, 2, 1]
+  };
+  const state = context.window.TIME_LUX_CATALOG_STATE.create(products, key => storage[key] || []);
+  assert.deepEqual(Array.from(state.loadCart(), item => [item.id, item.qty]), [[1, 2]]);
+  assert.deepEqual(Array.from(state.loadIdSet("timelux-favs-v2")), [1, 2]);
 });

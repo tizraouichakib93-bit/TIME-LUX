@@ -18,13 +18,17 @@
 
 ## Architecture actuelle
 
-Le site est statique et ne nécessite pas de compilation.
+Le site est statique et ne nécessite pas de compilation. Les responsabilités sont séparées en couches `core`, `data` et `features`; les scripts classiques sont chargés explicitement dans l'ordre de leurs dépendances.
 
 | Fichier | Responsabilité |
 |---|---|
 | `index.html` | Structure, métadonnées et chargement des scripts |
 | `styles.css` | Présentation responsive |
-| `app.js` | Contrôleur de l'interface, catalogue, panier et interactions |
+| `app.js` | Bootstrap, état de page et initialisation |
+| `core/persistence.js` | Accès protégé au stockage local et validation des URL |
+| `core/catalog-state.js` | Validation du panier, des favoris et des comparaisons |
+| `features/rendering.js` | Traductions, rendu du catalogue, fiches, studio et modales |
+| `features/events.js` | Délégation des clics, formulaires et événements clavier |
 | `data/watches.js` | Source de vérité des 60 références et du studio |
 | `i18n.js` | Dictionnaire français/anglais |
 | `ai-advisor.js` | Moteur local de recommandation |
