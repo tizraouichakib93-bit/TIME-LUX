@@ -139,7 +139,7 @@ test("loaded scripts only query IDs that exist in the document", () => {
   const scripts = ["app.js", "features/atelier-utils.js", "features/translations.js", "features/hero.js", "features/advisor.js", "features/catalogue.js", "features/product-details.js", "features/commerce.js", "features/events.js"];
   for (const file of scripts) {
     const source = fs.readFileSync(file, "utf8");
-    for (const match of source.matchAll(/\$\(["']#([A-Za-z0-9_-]+)["']\\)/g)) {
+    for (const match of source.matchAll(/\$\(["']#([A-Za-z0-9_-]+)["'])/g)) {
       assert.ok(ids.has(match[1]), file + " queries missing #" + match[1]);
     }
   }
