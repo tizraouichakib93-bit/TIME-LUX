@@ -317,3 +317,15 @@ test("hero canvas pauses when hidden or outside the viewport and caps render res
   assert.match(implementation, /IntersectionObserver/);
   assert.match(implementation, /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/);
 });
+
+
+test("custom cursor animation runs only while the pointer is moving", () => {
+  const app = fs.readFileSync("app.js", "utf8");
+  const start = app.indexOf("// Custom Gold Cursor Halo");
+  const end = app.indexOf("// Scroll Reveal", start);
+  const cursor = app.slice(start, end);
+  assert.match(cursor, /let cursorRaf = 0/);
+  assert.match(cursor, /if \(!cursorRaf\) cursorRaf = requestAnimationFrame\(follow\)/);
+  assert.match(cursor, /cursorRaf = 0/);
+  assert.doesNotMatch(cursor, /requestAnimationFrame\(follow\);\s*\n\s*\}/);
+});
