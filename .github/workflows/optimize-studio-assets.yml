@@ -1,4 +1,5 @@
 name: Optimize oversized local studio images
+# This one-time workflow runs only when its own definition changes on the remediation branch.
 
 on:
   push:
