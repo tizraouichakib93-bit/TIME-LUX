@@ -5,6 +5,7 @@ import { validateOrderInput } from "../src/domain/order/order-policy.js";
 import { loadCart, saveCart, CART_STORAGE_KEY } from "../src/infrastructure/browser/cart-storage.js";
 import { createOrderGateway } from "../src/infrastructure/http/order-gateway.js";
 import { submitOrder } from "../src/application/checkout/submit-order.js";
+import { bindCheckoutForm } from "../src/presentation/checkout/checkout-controller.js";
 
 const products = [
   { id: 1, orderable: true, price: 100 },
@@ -77,6 +78,29 @@ test("application use case rejects invalid data before calling the gateway", asy
   });
   assert.equal(result.ok, false);
   assert.equal(called, false);
+});
+
+test("checkout presentation controller handles a successful submit", async () => {
+  let handler;
+  const button = { disabled: false };
+  const form = {
+    querySelector: () => button,
+    addEventListener: (event, callback) => { handler = callback; }
+  };
+  const message = { textContent: "" };
+  let succeeded = false;
+  let finalized = false;
+  bindCheckoutForm({
+    form, message,
+    getPayload: () => validOrder,
+    submit: async () => ({ ok: true, result: { order_id: "order-1", total: 200 } }),
+    onSuccess: () => { succeeded = true; },
+    onFinally: () => { finalized = true; }
+  });
+  await handler({ preventDefault() {} });
+  assert.equal(succeeded, true);
+  assert.equal(finalized, true);
+  assert.equal(button.disabled, false);
 });
 
 test("order gateway refuses non-HTTPS service URLs", async () => {
