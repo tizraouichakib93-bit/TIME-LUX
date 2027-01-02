@@ -1,3 +1,5 @@
+// Hero controls initialize once; reduced-motion preferences take precedence over decorative animation.
+// The featured image is high priority while secondary Studio frames remain lazy-loaded.
 // Hero animation and navigation are initialized once; reduced-motion preferences take precedence.
 // Featured imagery is high priority while secondary Studio imagery stays lazy-loaded.
 function populateBrandFilter() {
