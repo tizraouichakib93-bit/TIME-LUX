@@ -171,14 +171,25 @@ if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
     dot.style.setProperty("--cy", my + "px");
     document.body.classList.toggle("cursor-hover", !!e.target.closest("a, button, input, select, .product-card"));
   }, { passive: true });
+  let cursorRaf = 0;
   const follow = () => {
     rx += (mx - rx) * 0.14;
     ry += (my - ry) * 0.14;
     ring.style.setProperty("--cx", rx.toFixed(1) + "px");
     ring.style.setProperty("--cy", ry.toFixed(1) + "px");
-    requestAnimationFrame(follow);
+    if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.2) {
+      cursorRaf = requestAnimationFrame(follow);
+    } else {
+      rx = mx;
+      ry = my;
+      ring.style.setProperty("--cx", mx + "px");
+      ring.style.setProperty("--cy", my + "px");
+      cursorRaf = 0;
+    }
   };
-  requestAnimationFrame(follow);
+  window.addEventListener("pointermove", () => {
+    if (!cursorRaf) cursorRaf = requestAnimationFrame(follow);
+  }, { passive: true });
 }
 
 // Scroll Reveal
