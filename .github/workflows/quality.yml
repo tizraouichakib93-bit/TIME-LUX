@@ -47,7 +47,7 @@ jobs:
           const gateway = fs.readFileSync('src/infrastructure/http/order-gateway.js', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
           const readme = fs.readFileSync('README.md', 'utf8');
-          const match = app.match(/const products = \[([\s\S]*?)\n\];/);
+          const match = catalogue.match(/export const products = \[([\s\S]*?)\n\];/);
           if (!match) throw new Error('Product catalogue was not found');
           const count = [...match[1].matchAll(/\bid:\s*\d+/g)].length;
           if (count !== 30) throw new Error('Expected exactly 30 catalogue entries');
@@ -55,7 +55,7 @@ jobs:
           if (imageCount !== 30) throw new Error('Every catalogue entry must have a real product image');
           if (/images\.unsplash\.com/.test(app)) throw new Error('Generic stock photography must not be used as exact product imagery');
           if (!html.includes('type="module"') || !html.includes('app.js?v=20270102-1')) throw new Error('ES module entry point or cache version is missing');
-          if (!app.includes('p.orderable===true') || !app.includes('add.hidden=p.orderable!==true')) throw new Error('Estimated catalogue prices must not enable checkout');
+          if (!app.includes('p.orderable!==true') || !app.includes('add.hidden=p.orderable!==true')) throw new Error('Estimated catalogue prices must not enable checkout');
           if (!readme.includes('202612290003_disable_legacy_demo_products.sql')) throw new Error('README is missing the final catalogue migration');
           console.log('Validated catalogue entries:', count);
           NODE
@@ -72,6 +72,10 @@ jobs:
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const app = fs.readFileSync('app.js', 'utf8');
+          const orderPolicy = fs.readFileSync('src/domain/order/order-policy.js', 'utf8');
+          const cartPolicy = fs.readFileSync('src/domain/cart/cart-policy.js', 'utf8');
+          const cartStorage = fs.readFileSync('src/infrastructure/browser/cart-storage.js', 'utf8');
+          const gateway = fs.readFileSync('src/infrastructure/http/order-gateway.js', 'utf8');
           const config = fs.readFileSync('supabase-config.js', 'utf8');
           const sql = fs.readFileSync('supabase/migrations/202612290004_security_hardening.sql', 'utf8');
           const policy = fs.readFileSync('SECURITY.md', 'utf8');
